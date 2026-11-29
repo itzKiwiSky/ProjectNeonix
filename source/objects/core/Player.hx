@@ -78,7 +78,7 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
             return;
             
         if (hitbox.isTouching(DOWN) && FlxG.keys.anyPressed([UP, SPACE, Z, W]))
-            hitbox.velocity.y = -480;
+            hitbox.velocity.y = -440;
             
         activeGamepad = FlxG.gamepads.lastActive;
         var gamepadAxis:Float = 0;

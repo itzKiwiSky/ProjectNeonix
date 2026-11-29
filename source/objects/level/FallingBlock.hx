@@ -5,8 +5,10 @@ import flixel.FlxG;
 import flixel.FlxSprite;
 import core.utils.Collision;
 import core.managers.ActorManager;
+import core.managers.EffectManager;
 import core.managers.ActorManager.EventCategory;
 import core.managers.ActorManager.FieldKind;
+import core.Shared;
 import flixel.FlxBasic;
 import core.LevelActor;
 
@@ -18,18 +20,19 @@ class FallingBlock extends LevelActor
     var warningBaseScaleX:Float;
     var warningBaseScaleY:Float;
     var blockBaseScale:Float;
-    var canBounce:Bool = true;
+    var fallEase:Float->Float;
     
     static inline final sizeBase:Int = 128;
     static inline final WARNING_ANIMATION_MS:Float = 200;
     static inline final START_Y:Float = -sizeBase * 0.5;
     
-    public function new(x:Float, stopY:Float, time:Float = 0, warningTime:Float = 1000, fallDuration:Float = 500, outroDuration:Float = 200)
+    public function new(x:Float, stopY:Float, time:Float = 0, warningTime:Float = 1000, fallDuration:Float = 500, outroDuration:Float = 200, easing:String = "bounceOut")
     {
         super(x, stopY, time, warningTime, fallDuration, outroDuration);
         this.cx = x;
         this.cy = START_Y;
         this.stopY = stopY;
+        fallEase = Shared.easingFunctions.get(easing) ?? FlxEase.bounceOut;
         
         warningSprite = new FlxSprite();
         warningSprite.loadGraphic("assets/images/game/warning.png");
@@ -54,45 +57,52 @@ class FallingBlock extends LevelActor
     
     public static function selfRegister():Void
     {
-        ActorManager.registerActor("falling_block", e -> new FallingBlock(ActorManager.posX(e), ActorManager.num(e, "stopY", FlxG.height - sizeBase * 0.5), e.time, e.lead ?? 750, ActorManager.num(e, "duration", 500), ActorManager.num(e, "outro", 200)), EventCategory.Obstacle, [
-            {
-                key: "x",
-                label: "X",
-                kind: FieldKind.Number,
-                defaultValue: 640
-            },
-            {
-                key: "useRandomX",
-                label: "Random X",
-                kind: Checkbox,
-                defaultValue: false
-            },
-            {
-                key: "canBounce",
-                label: "Bounce Animation",
-                kind: Checkbox,
-                defaultValue: true
-            },
-            {
-                key: "stopY",
-                label: "Stop Y",
-                kind: FieldKind.Number,
-                defaultValue: FlxG.height - sizeBase * 0.5
-            },
-            {
-                key: "duration",
-                label: "Fall duration",
-                kind: FieldKind.Number,
-                step: 100,
-                defaultValue: 500
-            },
-            {
-                key: "outro",
-                label: "Outro",
-                kind: FieldKind.Number,
-                step: 100,
-                defaultValue: 200
-            }
+        ActorManager.registerActor("falling_block", e ->
+        {
+            var easing:Dynamic = e.params == null ? null : Reflect.field(e.params, "easing");
+            if (easing == null)
+                easing = e.params != null && Reflect.field(e.params, "canBounce") == false ? "sineOut" : "bounceOut";
+            return new FallingBlock(ActorManager.posX(e), ActorManager.num(e, "stopY", FlxG.height - sizeBase * 0.5), e.time, e.lead ?? 750, ActorManager.num(e, "duration", 500), ActorManager.num(e, "outro", 200), Std.string(easing));
+        }, EventCategory.Obstacle, [
+                {
+                    key: "x",
+                    label: "X",
+                    kind: FieldKind.Number,
+                    defaultValue: 640
+                },
+                {
+                    key: "useRandomX",
+                    label: "Random X",
+                    kind: Checkbox,
+                    defaultValue: false
+                },
+                {
+                    key: "easing",
+                    label: "Fall easing",
+                    kind: FieldKind.DropdownString,
+                    options: EffectManager.easingNames(),
+                    defaultValue: "bounceOut"
+                },
+                {
+                    key: "stopY",
+                    label: "Stop Y",
+                    kind: FieldKind.Number,
+                    defaultValue: FlxG.height - sizeBase * 0.5
+                },
+                {
+                    key: "duration",
+                    label: "Fall duration",
+                    kind: FieldKind.Number,
+                    step: 100,
+                    defaultValue: 500
+                },
+                {
+                    key: "outro",
+                    label: "Outro",
+                    kind: FieldKind.Number,
+                    step: 100,
+                    defaultValue: 200
+                }
         ]);
     }
     
@@ -162,7 +172,7 @@ class FallingBlock extends LevelActor
     override function onActiveUpdate()
     {
         var t = progress(currentTime, time, duration);
-        cy = START_Y + (stopY - START_Y) * (canBounce ? FlxEase.bounceOut(t) : FlxEase.sineOut(t));
+        cy = START_Y + (stopY - START_Y) * fallEase(t);
         syncBlock();
     }
     

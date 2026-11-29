@@ -16,6 +16,9 @@ class EditorTimelineEvent
     public var naturalNameWidth(default, null):Float;
     public var lane:Int = 0;
     public var laneIsManual:Bool = false;
+    public var drawOrder:Int = 0;
+    public var inView:Bool = false;
+    public var displayed:Bool = false;
     
     var baseColor:FlxColor = FlxColor.WHITE;
     

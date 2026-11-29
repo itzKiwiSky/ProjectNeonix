@@ -22,17 +22,25 @@ class LevelRuntime
     public var effects(default, null):EffectManager;
     public var active(default, null):FlxTypedGroup<LevelActor>; // só quem está dentro da janela de tempo
     public var actorsColor(default, null):FlxColor = FlxColor.WHITE; // a cor do momento, decidida pelo efeito
+    public var cameraOffsetX(default, null):Float = 0;
+    public var cameraOffsetY(default, null):Float = 0;
     
     var all:Array<LevelActor> = [];
+    var activeActors:Map<LevelActor, Bool> = [];
     var timelineEvents:Array<TimelineEvent> = [];
     var nextTimelineEvent:Int = 0;
     var currentTime:Float = 0;
     var lastTimelineTime:Null<Float>;
+    var actorsNeedSync:Bool = true;
     
     public function new(background:FlxSprite, platform:FlxSprite, camera:FlxCamera)
     {
         active = new FlxTypedGroup<LevelActor>();
-        effects = EffectManager.createDefault(background, platform, camera, c -> actorsColor = c);
+        effects = EffectManager.createDefault(background, platform, camera, c -> actorsColor = c, (offsetX, offsetY) ->
+        {
+            cameraOffsetX = offsetX;
+            cameraOffsetY = offsetY;
+        });
     }
     
     public function load(data:LevelData)
@@ -64,10 +72,12 @@ class LevelRuntime
         for (a in all)
             a.destroy();
         all = [];
+        activeActors = [];
         timelineEvents = [];
         nextTimelineEvent = 0;
         currentTime = 0;
         lastTimelineTime = null;
+        actorsNeedSync = true;
     }
     
     public function eventsChanged()
@@ -82,6 +92,7 @@ class LevelRuntime
         });
         resetAndReplayTimelineEvents(currentTime);
         lastTimelineTime = currentTime;
+        actorsNeedSync = true;
     }
         
     public function rebuildActor(e:TimelineEvent)
@@ -89,7 +100,10 @@ class LevelRuntime
         removeActorOf(e);
         var actor = ActorManager.createActor(e);
         if (actor != null)
+        {
             all.push(actor);
+            actorsNeedSync = true;
+        }
     }
     
     public function removeActorOf(e:TimelineEvent)
@@ -99,6 +113,7 @@ class LevelRuntime
             if (a.event == e)
             {
                 active.remove(a, true);
+                activeActors.remove(a);
                 all.remove(a);
                 a.destroy();
                 return;
@@ -111,26 +126,41 @@ class LevelRuntime
         if (data == null)
             return;
 
-        if (lastTimelineTime == null || now < lastTimelineTime)
+        if (lastTimelineTime == null)
             resetAndReplayTimelineEvents(now);
+        else if (now < lastTimelineTime)
+        {
+            var lastApplied = nextTimelineEvent > 0 ? timelineEvents[nextTimelineEvent - 1] : null;
+            if (lastApplied != null && lastApplied.time > now)
+                resetAndReplayTimelineEvents(now);
+        }
         else
             dispatchTimelineEventsThrough(now);
+
+        if (actorsNeedSync || now != currentTime)
+        {
+            for (a in all)
+            {
+                if (a.isInside(now))
+                {
+                    if (!activeActors.exists(a))
+                    {
+                        active.add(a);
+                        activeActors.set(a, true);
+                    }
+                }
+                else if (activeActors.exists(a))
+                {
+                    active.remove(a);
+                    activeActors.remove(a);
+                    a.phase = null;
+                }
+            }
+            actorsNeedSync = false;
+        }
+
         currentTime = now;
         lastTimelineTime = now;
-            
-        for (a in all)
-        {
-            if (a.isInside(now))
-            {
-                if (!active.members.contains(a))
-                    active.add(a);
-            }
-            else if (active.members.contains(a))
-            {
-                active.remove(a);
-                a.phase = null;
-            }
-        }
         
         effects.apply(now);
         

@@ -27,7 +27,7 @@ import ui.GameUIButton;
 
 class PlayState extends MusicSyncedState
 {
-    public static var levelName:String = "life_is_game";
+    public static var levelName:String = "turn_around";
     public static var needRestart:Bool = false;
     
     var levelPath:String = "";
@@ -49,11 +49,9 @@ class PlayState extends MusicSyncedState
     var objectEditorButton:GameUIButton;
     var cameraMotionTime:Float = 0;
     
-    static inline var CAMERA_SWAY_X:Float = 6;
+    static inline var CAMERA_SWAY_X:Float = 8;
     static inline var CAMERA_SWAY_Y:Float = 4;
     
-    var camFollowX:Float = 0.164;
-    var camFollowY:Float = 0.04;
     var cameraObject:FlxObject;
     
     var grayscale:GrayscaleShader;
@@ -75,6 +73,7 @@ class PlayState extends MusicSyncedState
         ActorManager.randomizePositions = true; // o jogo sempre respeita Random X/Y
         
         cameraObject = new FlxObject();
+        cameraObject.screenCenter();
         
         gameCam = new FlxCamera();
         FlxG.cameras.add(gameCam, true);
@@ -129,15 +128,12 @@ class PlayState extends MusicSyncedState
         
         background.updateHitbox();
         
-        FlxG.debugger.drawDebug = true;
-        
         FlxG.worldBounds.set(-128, 0, FlxG.width + 256, FlxG.height + 32);
         
         updateCameraTarget();
         
         grayscale = new GrayscaleShader(0);
-        gameCam.setScrollBoundsRect(FlxG.worldBounds.x - 256, FlxG.worldBounds.y, FlxG.worldBounds.width + 256, FlxG.worldBounds.height, true);
-        gameCam.follow(cameraObject, PLATFORMER, 0.0376);
+        gameCam.follow(cameraObject, LOCKON, 1);
         var glow:GlowShader = new GlowShader(0.0025, 0.16, 0.14, 0xFFFFFFFF);
         gameCam.filters = [new ShaderFilter(glow), new ShaderFilter(grayscale)];
         
@@ -260,7 +256,7 @@ class PlayState extends MusicSyncedState
             
         runtime.update(Conductor.songPosition);
         
-        gameCam.targetOffset.set(Math.sin(elapsed * 0.45) * CAMERA_SWAY_X, Math.sin(elapsed * 0.32) * CAMERA_SWAY_Y);
+        gameCam.targetOffset.set(runtime.cameraOffsetX, runtime.cameraOffsetY);
         
         super.update(elapsed);
         
@@ -301,7 +297,6 @@ class PlayState extends MusicSyncedState
         #end
         
         player.updatePlayer(elapsed);
-        updateCameraTarget();
         
         resetLevel();
     }
@@ -351,12 +346,9 @@ class PlayState extends MusicSyncedState
     
     function updateCameraTarget()
     {
-        var worldCenterX = FlxG.worldBounds.x + FlxG.worldBounds.width * 0.5 + 128;
+        var worldCenterX = FlxG.worldBounds.x + FlxG.worldBounds.width * 0.5;
         var worldCenterY = FlxG.worldBounds.y + FlxG.worldBounds.height * 0.5;
-        var playerCenterX = player.hitbox.x + player.hitbox.width * 0.5;
-        var playerCenterY = player.hitbox.y + player.hitbox.height * 0.5;
-        
-        cameraObject.setPosition(worldCenterX + (playerCenterX - worldCenterX) * camFollowX - cameraObject.width * 0.5, worldCenterY + (playerCenterY - worldCenterY) * camFollowY - cameraObject.height * 0.5);
+        cameraObject.setPosition(worldCenterX - cameraObject.width * 0.5, worldCenterY - cameraObject.height * 0.5);
     }
     
     #if EDITOR_ALLOWED

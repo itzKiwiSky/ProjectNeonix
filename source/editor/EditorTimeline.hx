@@ -23,7 +23,13 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
     
     var ticks:Array<FlxSprite> = [];
     var eventSprites:Array<EditorTimelineEvent> = [];
+    var sortedEventSprites:Array<EditorTimelineEvent> = [];
+    var prefixMaxEventEnd:Array<Float> = [];
+    var visibleEventSprites:Array<EditorTimelineEvent> = [];
     var laneOffset:Int = 0;
+    var staticMemberCount:Int = 0;
+    var lastLayoutCursorTime:Null<Float>;
+    var layoutDirty:Bool = true;
     
     public function new()
     {
@@ -42,13 +48,21 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
         cursor.y -= 16;
         cursor.screenCenter(X);
         add(cursor);
+        staticMemberCount = members.length;
     }
     
     public function destroyEventSprites()
     {
         for (s in eventSprites)
+        {
+            setEventDisplayed(s, false);
             destroyBars(s);
+        }
         eventSprites = [];
+        sortedEventSprites = [];
+        prefixMaxEventEnd = [];
+        visibleEventSprites = [];
+        layoutDirty = true;
     }
     
     public function eventAt(mouseX:Float, mouseY:Float):Null<TimelineEvent>
@@ -107,15 +121,15 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
     public function addEvent(e:TimelineEvent, doLayout:Bool = true, ?laneOverride:Null<Int>)
     {
         var s = new EditorTimelineEvent(e);
+        s.drawOrder = eventSprites.length;
         if (laneOverride != null && laneOverride >= 0)
         {
             s.lane = laneOverride;
             s.laneIsManual = true;
         }
         s.setColors(colorFor(ActorManager.categoryOf(e.object)));
-        s.addTo(this);
         
-        // barras criadas depois do `cameras = [hudCam]` não herdam a câmera
+        // As barras só entram no grupo gráfico quando estiverem visíveis.
         for (b in [s.warn, s.attack, s.outro, s.nameLabel])
             b.cameras = cameras;
             
@@ -146,7 +160,14 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
     }
     
     public function scrollLanes(delta:Int)
-        laneOffset = Std.int(Math.max(0, laneOffset + delta));
+    {
+        var newOffset = Std.int(Math.max(0, laneOffset + delta));
+        if (newOffset != laneOffset)
+        {
+            laneOffset = newOffset;
+            layoutDirty = true;
+        }
+    }
         
     public function getLaneOverrides():Array<Null<Int>>
         return [for (s in eventSprites) s.laneIsManual ? s.lane : null];
@@ -154,9 +175,15 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
     function ensureLaneVisible(lane:Int)
     {
         if (lane < laneOffset)
+        {
             laneOffset = lane;
+            layoutDirty = true;
+        }
         else if (lane >= laneOffset + VISIBLE_LANES)
+        {
             laneOffset = lane - VISIBLE_LANES + 1;
+            layoutDirty = true;
+        }
     }
     
     public function removeEvent(e:TimelineEvent)
@@ -165,6 +192,8 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
         {
             if (s.event == e)
             {
+                setEventDisplayed(s, false);
+                visibleEventSprites.remove(s);
                 destroyBars(s);
                 eventSprites.remove(s);
                 relayout();
@@ -221,6 +250,7 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
             var d = startOf(a.event) - startOf(b.event);
             return d < 0 ? -1 : (d > 0 ? 1 : 0);
         });
+        sortedEventSprites = sorted;
         
         var laneEvents:Map<Int, Array<EditorTimelineEvent>> = [];
         for (s in sorted)
@@ -234,7 +264,7 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
                 }
                 events.push(s);
             }
-            
+
         for (s in sorted)
         {
             if (s.laneIsManual)
@@ -253,6 +283,15 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
             }
             events.push(s);
         }
+
+        prefixMaxEventEnd = [];
+        var maxEnd = Math.NEGATIVE_INFINITY;
+        for (s in sortedEventSprites)
+        {
+            maxEnd = Math.max(maxEnd, endOf(s.event));
+            prefixMaxEventEnd.push(maxEnd);
+        }
+        layoutDirty = true;
     }
     
     function laneHasOverlap(events:Null<Array<EditorTimelineEvent>>, candidate:EditorTimelineEvent):Bool
@@ -277,8 +316,13 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
     override function update(elapsed:Float)
     {
         super.update(elapsed);
-        updateTicks();
-        updateEvents();
+        if (layoutDirty || lastLayoutCursorTime != cursorMusicTime)
+        {
+            updateTicks();
+            updateEvents();
+            lastLayoutCursorTime = cursorMusicTime;
+            layoutDirty = false;
+        }
     }
     
     inline function createTimelineTicks():Void
@@ -294,38 +338,102 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
         
     function updateEvents()
     {
-        for (s in eventSprites)
+        var previousVisible = visibleEventSprites;
+        for (s in previousVisible)
+            s.inView = false;
+
+        var leftTime = xToTime(0);
+        var rightTime = xToTime(FlxG.width);
+        var low = 0;
+        var high = sortedEventSprites.length;
+        while (low < high)
         {
-            var e = s.event;
-            var lead:Float = e.lead == null ? 0 : e.lead;
-            var duration = param(e, "duration");
-            var outro = param(e, "outro");
-            var isInstant = e.object == "send_event" || e.object == "kill_actor";
-            var visibleLane = s.lane - laneOffset;
-            if (visibleLane < 0 || visibleLane >= VISIBLE_LANES)
-            {
-                s.warn.visible = false;
-                s.attack.visible = false;
-                s.outro.visible = false;
-                s.nameLabel.visible = false;
-                continue;
-            }
-            
-            var barY = this.y + LANES_TOP + visibleLane * LANE_HEIGHT;
-            
-            placeBar(s.warn, e.time - lead, lead, barY);
-            placeBar(s.attack, e.time, duration, barY, 6);
-            placeBar(s.outro, e.time + duration, outro, barY);
-            
-            var startX = timeToX(e.time - lead);
-            var totalWidth = isInstant ? EVENT_LABEL_MS * pixelsPerMs : (lead + duration + outro) * pixelsPerMs;
-            var labelFits = totalWidth >= s.naturalNameWidth;
-            s.nameLabel.fieldWidth = isInstant || labelFits ? s.naturalNameWidth : totalWidth;
-            s.nameLabel.wordWrap = false;
-            s.nameLabel.visible = (isInstant || totalWidth > 0) && startX + totalWidth >= 0 && startX <= FlxG.width;
-            s.nameLabel.x = isInstant ? startX + 8 : (labelFits ? startX + (totalWidth - s.naturalNameWidth) * 0.5 : startX);
-            s.nameLabel.y = barY + (32 - s.nameLabel.height) * 0.5;
+            var mid = (low + high) >> 1;
+            if (startOf(sortedEventSprites[mid].event) <= rightTime)
+                low = mid + 1;
+            else
+                high = mid;
         }
+
+        var currentVisible:Array<EditorTimelineEvent> = [];
+        var i = low - 1;
+        while (i >= 0 && prefixMaxEventEnd[i] >= leftTime)
+        {
+            var s = sortedEventSprites[i];
+            var e = s.event;
+            var visibleLane = s.lane - laneOffset;
+            if (visibleLane >= 0 && visibleLane < VISIBLE_LANES && endOf(e) >= leftTime)
+            {
+                s.inView = true;
+                currentVisible.push(s);
+            }
+
+            i--;
+        }
+
+        currentVisible.sort((a, b) -> a.drawOrder - b.drawOrder);
+        for (s in currentVisible)
+        {
+            setEventDisplayed(s, true);
+            updateEventSprite(s);
+        }
+        for (s in previousVisible)
+            if (!s.inView)
+            {
+                hideEvent(s);
+                setEventDisplayed(s, false);
+            }
+        var memberIndex = staticMemberCount;
+        for (s in currentVisible)
+            for (b in [s.warn, s.attack, s.outro, s.nameLabel])
+                members[memberIndex++] = b;
+        visibleEventSprites = currentVisible;
+    }
+
+    function updateEventSprite(s:EditorTimelineEvent)
+    {
+        var e = s.event;
+        var lead:Float = e.lead == null ? 0 : e.lead;
+        var duration = param(e, "duration");
+        var outro = param(e, "outro");
+        var isInstant = e.object == "send_event" || e.object == "kill_actor";
+        var visibleLane = s.lane - laneOffset;
+        var barY = this.y + LANES_TOP + visibleLane * LANE_HEIGHT;
+
+        placeBar(s.warn, e.time - lead, lead, barY);
+        placeBar(s.attack, e.time, duration, barY, 6);
+        placeBar(s.outro, e.time + duration, outro, barY);
+
+        var startX = timeToX(e.time - lead);
+        var totalWidth = isInstant ? EVENT_LABEL_MS * pixelsPerMs : (lead + duration + outro) * pixelsPerMs;
+        var labelFits = totalWidth >= s.naturalNameWidth;
+        s.nameLabel.fieldWidth = isInstant || labelFits ? s.naturalNameWidth : totalWidth;
+        s.nameLabel.wordWrap = false;
+        s.nameLabel.visible = (isInstant || totalWidth > 0) && startX + totalWidth >= 0 && startX <= FlxG.width;
+        s.nameLabel.x = isInstant ? startX + 8 : (labelFits ? startX + (totalWidth - s.naturalNameWidth) * 0.5 : startX);
+        s.nameLabel.y = barY + (32 - s.nameLabel.height) * 0.5;
+    }
+
+    function setEventDisplayed(s:EditorTimelineEvent, displayed:Bool)
+    {
+        if (s.displayed == displayed)
+            return;
+
+        if (displayed)
+            s.addTo(this);
+        else
+            for (b in [s.warn, s.attack, s.outro, s.nameLabel])
+                remove(b, true);
+
+        s.displayed = displayed;
+    }
+
+    function hideEvent(s:EditorTimelineEvent)
+    {
+        s.warn.visible = false;
+        s.attack.visible = false;
+        s.outro.visible = false;
+        s.nameLabel.visible = false;
     }
     
     function placeBar(bar:FlxSprite, startMs:Float, lenMs:Float, barY:Float, minPx:Float = 0)

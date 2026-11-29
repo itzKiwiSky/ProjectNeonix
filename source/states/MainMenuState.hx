@@ -35,7 +35,6 @@ class MainMenuState extends FlxState
     
     var textTitle:FlxText;
     var currentSelectedItem:String = "";
-    var trail:FlxTrailArea;
     
     final items:Array<MenuItem> = [
         /*{
@@ -53,7 +52,12 @@ class MainMenuState extends FlxState
         {
             title: "Normal Levels",
             iconID: "selectionNormal",
-            onClick: function() {},
+            onClick: () ->
+            {
+                if (FlxG.sound.music != null)
+                    FlxG.sound.music.stop();
+                FlxG.switchState(() -> new PlayState());
+            },
             isLocked: false
         },
         {
@@ -91,7 +95,7 @@ class MainMenuState extends FlxState
     
     override function create()
     {
-        persistentUpdate = true;
+        persistentDraw = persistentUpdate = true;
         camObj = new FlxObject();
         camObj.screenCenter();
         camObj.y = -FlxG.height * 2;
@@ -123,9 +127,6 @@ class MainMenuState extends FlxState
             FlxG.sound.music.play();
         }
         
-        trail = new FlxTrailArea(0, 0, FlxG.width, FlxG.height);
-        add(trail);
-        
         elements = new FlxTypedGroup<FlxSprite>();
         add(elements);
         
@@ -141,7 +142,6 @@ class MainMenuState extends FlxState
             spr.animation.play(item.iconID, true);
             
             elements.add(spr);
-            trail.add(spr);
         }
         
         FlxTween.tween(camObj, {y: FlxG.height * 0.5}, 1.5, {

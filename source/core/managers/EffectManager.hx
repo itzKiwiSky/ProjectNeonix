@@ -61,18 +61,25 @@ class Track
     
     public function valueAt(now:Float):Float
     {
-        var from = base;
-        var result = base;
-        for (k in keys)
+        var low = 0;
+        var high = keys.length;
+        while (low < high)
         {
-            if (k.time > now)
-                break;
-                
-            var t = progress(now, k.time, k.duration);
-            result = from + (k.value - from) * easedProgress(k.easingType, t);
-            from = k.value; // o próximo keyframe parte do destino deste (o salto)
+            var mid = (low + high) >> 1;
+            if (keys[mid].time <= now)
+                low = mid + 1;
+            else
+                high = mid;
         }
-        return result;
+
+        if (low == 0)
+            return base;
+
+        var index = low - 1;
+        var key = keys[index];
+        var from = index == 0 ? base : keys[index - 1].value;
+        var t = progress(now, key.time, key.duration);
+        return from + (key.value - from) * easedProgress(key.easingType, t);
     }
 }
 
@@ -116,13 +123,15 @@ class TrackEffect extends Effect
     var values:Array<Float> = [];
     var onApply:Array<Float>->Void;
     var supportsEasing:Bool;
+    var relativeValues:Bool;
     
-    public function new(id:String, channels:Array<ChannelDef>, onApply:Array<Float>->Void, supportsEasing:Bool = false)
+    public function new(id:String, channels:Array<ChannelDef>, onApply:Array<Float>->Void, supportsEasing:Bool = false, relativeValues:Bool = false)
     {
         super(id);
         this.channels = channels;
         this.onApply = onApply;
         this.supportsEasing = supportsEasing;
+        this.relativeValues = relativeValues;
         for (c in channels)
         {
             var t = new Track();
@@ -175,7 +184,16 @@ class TrackEffect extends Effect
     override function rebuild(events:Array<TimelineEvent>)
     {
         var keys:Array<Array<Keyframe>> = [for (c in channels) []];
-        for (e in events)
+        var sourceEvents:Array<TimelineEvent> = relativeValues ? [for (e in events) if (e.object == id) e] : events;
+        if (relativeValues)
+            sourceEvents.sort((a, b) ->
+            {
+                if (a.time != b.time)
+                    return a.time < b.time ? -1 : 1;
+                return events.indexOf(a) - events.indexOf(b);
+            });
+        var accumulated:Array<Float> = [for (track in tracks) track.base];
+        for (e in sourceEvents)
         {
             if (e.object != id)
                 continue;
@@ -184,10 +202,16 @@ class TrackEffect extends Effect
             for (i in 0...channels.length)
             {
                 var channel = channels[i];
+                var value:Float = Effect.param(e, channel.key, channel.def);
+                if (relativeValues)
+                {
+                    accumulated[i] += value;
+                    value = accumulated[i];
+                }
                 keys[i].push({
                     time: e.time,
                     duration: d,
-                    value: Effect.param(e, channel.key, channel.def),
+                    value: value,
                     easingType: easingType
                 });
             }
@@ -215,12 +239,29 @@ class EffectManager
         return Track.easingNames();
         
     // os efeitos do jogo; editor e jogo chamam isto, então a lista nunca diverge
-    public static function createDefault(background:FlxSprite, platform:FlxSprite, camera:FlxCamera, onActorsColor:FlxColor->Void):EffectManager
+    public static function createDefault(background:FlxSprite, platform:FlxSprite, camera:FlxCamera, onActorsColor:FlxColor->Void,
+        onCameraOffset:(Float, Float)->Void):EffectManager
     {
         var m = new EffectManager();
         m.add(colorEffect("bg_color", background));
         m.add(colorEffect("platform_color", platform));
         m.add(colorEffectFn("actors_color", onActorsColor));
+        m.add(new TrackEffect("camera_offset", [
+            {
+                key: "x",
+                label: "Delta X",
+                def: 0,
+                step: 10,
+                min: -999999
+            },
+            {
+                key: "y",
+                label: "Delta Y",
+                def: 0,
+                step: 10,
+                min: -999999
+            }
+        ], v -> onCameraOffset(v[0], v[1]), true, true));
         m.add(new TrackEffect("camera_zoom", [
             {
                 key: "zoom",

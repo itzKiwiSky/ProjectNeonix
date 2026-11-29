@@ -20,6 +20,7 @@ import lime.ui.FileDialog;
 import ui.GameUIButton;
 import editor.EditorTimeline;
 import flixel.util.FlxColor;
+import flixel.FlxObject;
 import flixel.FlxCamera;
 import flixel.FlxSprite;
 import core.managers.ActorManager;
@@ -59,6 +60,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     var levelData:LevelData;
     var hudCam:FlxCamera;
     var editorGameCamera:FlxCamera;
+    var cameraPreviewTarget:FlxObject;
     var editorTimeline:EditorTimeline;
     
     // decoration objects
@@ -117,9 +119,12 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         
         hudCam = new FlxCamera();
         hudCam.bgColor = FlxColor.TRANSPARENT;
+        hudCam.zoom = 1;
         
         editorGameCamera = FlxG.camera; // a câmera padrão passa a ser a do jogo
         editorGameCamera.bgColor = FlxColor.BLACK;
+        cameraPreviewTarget = new FlxObject(FlxG.width * 0.5, FlxG.height * 0.5);
+        editorGameCamera.follow(cameraPreviewTarget, LOCKON, 1);
         
         FlxG.cameras.add(hudCam, false);
         
@@ -134,7 +139,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         
         createPreviewSprites();
         
-        // os efeitos precisam existir antes de qualquer load: é o que registra bg_color, camera_zoom...
+        // os efeitos precisam existir antes de qualquer load: é o que registra bg_color, camera_offset...
         runtime = new LevelRuntime(background, platformSprite, editorGameCamera);
         add(runtime.active);
         
@@ -458,10 +463,8 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     }
     
     inline function cameraWorldConfig()
-    {
         FlxG.worldBounds.set(0, 0, FlxG.width * 2, FlxG.height * 1.5);
-    }
-    
+        
     // will create the platform and the spritebg //
     function createPreviewSprites()
     {
@@ -492,6 +495,10 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             
         editorTimeline.cursorMusicTime = cursorMusicTime;
         Conductor.songPosition = cursorMusicTime;
+        editorGameCamera.targetOffset.set(runtime.cameraOffsetX, runtime.cameraOffsetY);
+        hudCam.scroll.set(0, 0);
+        hudCam.zoom = 1;
+        hudCam.angle = 0;
         
         var mouseHud = FlxG.mouse.getViewPosition(hudCam);
         var mouseHudX:Float = mouseHud.x;
@@ -815,7 +822,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         
         currentLevelDir = Path.directory(path);
         trace(currentLevelDir);
-        File.saveContent(path, Json.stringify(levelData, null, "    "));
+        File.saveContent(path, Json.stringify(levelData));
     }
     
     function rebuildEventUI()
