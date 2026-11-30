@@ -252,7 +252,7 @@ class PlayState extends MusicSyncedState
             FlxG.watch.add(music, "time", "music time");
         }
         else if (!playtestMode)
-            Conductor.songPosition = 0;
+            Conductor.songPosition = music.length;
             
         runtime.update(Conductor.songPosition);
         
