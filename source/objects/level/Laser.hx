@@ -15,42 +15,37 @@ import flixel.util.FlxSpriteUtil;
 class Laser extends LevelActor
 {
     static inline var DEFAULT_WIDTH:Int = 64;
-
+    
     var warningSprite:FlxSprite;
     var activeSprite:FlxSprite;
     var beamWidth:Int;
     var xPosition:Float;
-
+    
     public function new(x:Float, width:Int, time:Float = 0, warningTime:Float = 1000, duration:Float = 500, outroDuration:Float = 200)
     {
         super(0, 0, time, warningTime, duration, outroDuration);
         xPosition = cx = x;
         cy = FlxG.height * 0.5;
         beamWidth = Std.int(Math.max(1, width));
-
+        
         warningSprite = makeBeam();
         warningSprite.alpha = 0.5;
         warningSprite.visible = false;
+        warningSprite.scrollFactor.set(0, 0);
         add(warningSprite);
-
+        
         activeSprite = makeBeam();
         activeSprite.visible = false;
+        activeSprite.scrollFactor.set(0, 0);
         add(activeSprite);
-
+        
         setBeamScale(warningSprite, 0);
         setBeamScale(activeSprite, 1);
     }
-
+    
     public static function selfRegister():Void
     {
-        ActorManager.registerActor("laser", e -> new Laser(
-            ActorManager.posX(e),
-            Std.int(ActorManager.num(e, "width", DEFAULT_WIDTH)),
-            e.time,
-            e.lead ?? 1000,
-            ActorManager.num(e, "duration", 500),
-            ActorManager.num(e, "outro", 200)
-        ), EventCategory.Obstacle, [
+        ActorManager.registerActor("laser", e -> new Laser(ActorManager.posX(e), Std.int(ActorManager.num(e, "width", DEFAULT_WIDTH)), e.time, e.lead ?? 1000, ActorManager.num(e, "duration", 500), ActorManager.num(e, "outro", 200)), EventCategory.Obstacle, [
             {
                 key: "x",
                 label: "X",
@@ -87,7 +82,7 @@ class Laser extends LevelActor
             }
         ]);
     }
-
+    
     function makeBeam():FlxSprite
     {
         var beam:FlxSprite = new FlxSprite();
@@ -97,25 +92,25 @@ class Laser extends LevelActor
         syncBeam(beam);
         return beam;
     }
-
+    
     inline function syncBeam(beam:FlxSprite):Void
     {
         beam.updateHitbox();
         beam.setPosition(xPosition - beam.width * 0.5, cy - beam.height * 0.5);
     }
-
+    
     function setBeamScale(beam:FlxSprite, scaleX:Float):Void
     {
         beam.scale.set(scaleX, 1);
         syncBeam(beam);
     }
-
+    
     override function onWaiting()
     {
         warningSprite.visible = false;
         activeSprite.visible = false;
     }
-
+    
     override function onWarning()
     {
         warningSprite.visible = true;
@@ -123,7 +118,7 @@ class Laser extends LevelActor
         warningSprite.alpha = 0.5;
         setBeamScale(warningSprite, 0);
     }
-
+    
     override function onActive()
     {
         warningSprite.visible = false;
@@ -131,32 +126,32 @@ class Laser extends LevelActor
         activeSprite.alpha = 1;
         setBeamScale(activeSprite, 1);
     }
-
+    
     override function onOutro()
     {
         warningSprite.visible = false;
         activeSprite.visible = true;
         activeSprite.alpha = 1;
     }
-
+    
     override function onDead()
     {
         warningSprite.visible = false;
         activeSprite.visible = false;
         activeSprite.alpha = 1;
     }
-
+    
     override function onWarningUpdate()
     {
         var opening:Float = progress(currentTime, time - warningTime, warningTime);
         setBeamScale(warningSprite, FlxEase.sineIn(opening));
     }
-
+    
     override function onOutroUpdate()
     {
         activeSprite.alpha = 1 - FlxEase.quadIn(progress(currentTime, outroStartTime, outroDuration));
     }
-
+    
     override function hits(obj:FlxBasic):Bool
     {
         var target:FlxSprite = Std.downcast(obj, FlxSprite);

@@ -100,6 +100,7 @@ class PlayState extends MusicSyncedState
         player = new Player();
         setDefaultPlayerPosition();
         player.cameras = [gameCam];
+        player.particleEmitter.cameras = [gameCam];
         
         // os efeitos precisam existir antes do load, é o que registra bg_color, camera_zoom...
         runtime = new LevelRuntime(background, platformSprite, gameCam);
@@ -108,6 +109,7 @@ class PlayState extends MusicSyncedState
         
         add(background);
         add(player);
+        add(player.particleEmitter);
         add(platformSprite);
         add(runtime.active);
         
@@ -178,6 +180,7 @@ class PlayState extends MusicSyncedState
     {
         player.screenCenter();
         player.y = platformSprite.y - player.hitbox.height;
+        player.hitbox.setPosition(player.x, player.y);
     }
     
     function updateBackground(id:Int)
@@ -258,6 +261,7 @@ class PlayState extends MusicSyncedState
             Conductor.songPosition = music.time;
             
             FlxG.watch.add(music, "time", "music time");
+            FlxG.watch.add(player.hitbox, "y", "player y");
         }
         else if (!playtestMode)
             Conductor.songPosition = music.length;
@@ -272,8 +276,14 @@ class PlayState extends MusicSyncedState
         
         runtime.collide(player.hitbox);
         
+        if (player.hitbox.y > FlxG.height)
+        {
+            player.damage();
+            setDefaultPlayerPosition();
+        }
+        
         if (runtime.hits(player.hitbox))
-            player.testHit();
+            player.damage();
             
         #if EDITOR_ALLOWED
         if (FlxG.keys.justPressed.SEVEN)
@@ -301,7 +311,10 @@ class PlayState extends MusicSyncedState
         
         #if debug
         if (FlxG.keys.justPressed.Q)
+        {
             player.health = 0;
+            player.damage();
+        }
         #end
         
         player.updatePlayer(elapsed);
@@ -347,7 +360,7 @@ class PlayState extends MusicSyncedState
             }
             Conductor.recalculateTimings();
             player.reboot();
-            player.y = platformSprite.y - player.hitbox.height;
+            setDefaultPlayerPosition();
             needRestart = false;
         }
     }

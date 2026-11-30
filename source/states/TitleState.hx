@@ -24,6 +24,7 @@ class TitleState extends MusicSyncedState
     var logoEffectSprites:FlxTypedGroup<FlxSprite>;
     var beats:Int = 0;
     var pressToStart:FlxSprite;
+    var alreadyHitEnter:Bool = false;
     
     var sun:FlxSprite;
     
@@ -40,6 +41,7 @@ class TitleState extends MusicSyncedState
         sun.scale.set(0.5, 0.5);
         sun.updateHitbox();
         sun.screenCenter(X);
+        sun.scrollFactor.set(0.5, 0.5);
         sun.y = 128;
         add(sun);
         
@@ -56,6 +58,7 @@ class TitleState extends MusicSyncedState
         logo.updateHitbox();
         logo.screenCenter(X);
         logo.y = 90;
+        logo.scrollFactor.set(0.9, 0.9);
         add(logo);
         add(logoEffectSprites);
         
@@ -63,6 +66,7 @@ class TitleState extends MusicSyncedState
         {
             FlxG.sound.music = FlxG.sound.create("assets/embed/music/future_base.ogg");
             FlxG.sound.music.persist = true;
+            FlxG.sound.music.looped = true;
             FlxG.sound.music.play();
         }
         
@@ -99,8 +103,9 @@ class TitleState extends MusicSyncedState
         if (logoScale > 0.25)
             logoScale = FlxMath.lerp(logoScale, 0.25, 0.0745);
             
-        if (FlxG.keys.justPressed.ENTER)
+        if (FlxG.keys.justPressed.ENTER && !alreadyHitEnter)
         {
+            alreadyHitEnter = true;
             FlxG.camera.flash(FlxColor.WHITE, 1, () ->
             {
                 FlxTween.tween(camObj, {y: FlxG.height * 2}, 2, {
@@ -123,6 +128,7 @@ class TitleState extends MusicSyncedState
                 obj.updateHitbox();
                 obj.alpha = 1;
                 obj.setPosition(logo.x, logo.y);
+                obj.scrollFactor.set(0.9, 0.9);
                 return obj;
             });
             

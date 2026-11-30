@@ -1,5 +1,8 @@
 package objects.core;
 
+import flixel.graphics.FlxGraphic;
+import flixel.util.FlxSpriteUtil;
+import flixel.effects.particles.FlxEmitter;
 import flixel.input.gamepad.FlxGamepad;
 import core.save.UserPreferences;
 import flixel.FlxG;
@@ -29,6 +32,8 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
     var playerSpeed:Float = 350;
     var playerSize:Int = 48;
     
+    public var particleEmitter:FlxEmitter;
+    
     public var invencible:Bool = false;
     
     public var isKilled:Bool = false;
@@ -48,8 +53,20 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
         hitbox.updateHitbox();
         hitbox.acceleration.y = 1100;
         hitbox.maxVelocity.y = 2400;
-        
         add(hitbox);
+        
+        particleEmitter = new FlxEmitter();
+        
+        final particleSprite:FlxSprite = new FlxSprite();
+        particleSprite.makeGraphic(6, 6, FlxColor.TRANSPARENT);
+        
+        FlxSpriteUtil.drawCircle(particleSprite, -1, -1, 5, FlxColor.WHITE);
+        FlxSpriteUtil.drawCircle(particleSprite, -1, -1, 3, FlxColor.TRANSPARENT);
+        
+        particleEmitter.loadParticles(particleSprite.graphic, 16);
+        particleEmitter.lifespan.set(0.25, 0.5);
+        particleEmitter.speed.set(80, 180);
+        particleEmitter.launchAngle.set(-180, 180);
         
         playerSprite = new FlxSprite();
         playerSprite.loadGraphic('assets/images/skins/char_${UserPreferences.icon}.png');
@@ -115,9 +132,15 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
         
         if (health <= 0 && !isKilled)
         {
-            isKilled = true;
             if (onKill != null)
+            {
+                particleEmitter.start(true, 0, 24);
+                playerFadeSprite.visible = false;
+                playerSprite.visible = false;
+                dialHealth.visible = false;
                 onKill();
+            }
+            isKilled = true;
         }
         
         playerFadeSprite.angle = playerSprite.angle;
@@ -128,12 +151,15 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
     {
         health = maxHealth;
         isKilled = false;
+        playerFadeSprite.visible = true;
+        playerSprite.visible = true;
+        dialHealth.visible = true;
         updateHealthDial();
     }
     
-    public function testHit()
+    public function damage()
     {
-        if (invencible)
+        if (invencible && !wasHit)
         {
             trace("The player was hit! ");
             return;
@@ -146,13 +172,16 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
         cooldown = hitCooldown;
         health--;
         
+        particleEmitter.setPosition(hitbox.x + hitbox.width * 0.5, hitbox.y + hitbox.height * 0.5);
+        particleEmitter.start(true, 0, 12);
+        
         // FlxG.camera.shake(0.1, 0.25);
         
         updateHealthDial();
     }
     
     // o único lugar que mexe no dial; chame de novo se a vida mudar por outro caminho (cura, restart)
-    function updateHealthDial()
+    inline function updateHealthDial()
         dialHealth.setDamage(maxHealth - health, maxHealth);
 }
 

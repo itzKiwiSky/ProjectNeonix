@@ -1,5 +1,6 @@
 package states;
 
+import flixel.util.FlxSpriteUtil;
 import openfl.filters.GlowFilter;
 import flixel.addons.effects.FlxTrailArea;
 import flixel.text.FlxText;
@@ -36,6 +37,7 @@ class MainMenuState extends FlxState
     var textTitle:FlxText;
     var currentSelectedItem:String = "";
     
+    var canPressButtons:Bool = false;
     final items:Array<MenuItem> = [
         /*{
                 title: "Browse Levels",
@@ -117,6 +119,7 @@ class MainMenuState extends FlxState
         sun.scale.set(0.75, 0.75);
         sun.updateHitbox();
         sun.screenCenter();
+        sun.scrollFactor.set(0.5, 0.5);
         sun.color = 0xFF818181;
         add(sun);
         
@@ -124,6 +127,7 @@ class MainMenuState extends FlxState
         {
             FlxG.sound.music = FlxG.sound.create("assets/embed/music/future_base.ogg");
             FlxG.sound.music.persist = true;
+            FlxG.sound.music.looped = true;
             FlxG.sound.music.play();
         }
         
@@ -146,6 +150,7 @@ class MainMenuState extends FlxState
         
         FlxTween.tween(camObj, {y: FlxG.height * 0.5}, 1.5, {
             ease: FlxEase.backOut,
+            onComplete: (t:FlxTween) -> canPressButtons = true,
         });
         
         super.create();
@@ -178,10 +183,10 @@ class MainMenuState extends FlxState
         {
             var sprite:FlxSprite = elements.members[i];
             var dist:Float = i - scroll;
-            var spacing:Float = 300;
+            var spacing:Float = 330;
             
             var x:Float = (FlxG.width - sprite.width) * 0.5 + dist * spacing;
-            var scale:Float = 0.5 - Math.min(Math.abs(dist) * 0.15, 0.05);
+            var scale:Float = 0.5 - Math.min(Math.abs(dist) * 0.15, 0.02);
             
             var selected:Bool = Math.floor(scroll + 0.5) == i;
             
@@ -194,14 +199,35 @@ class MainMenuState extends FlxState
                 sprite.color = selected ? FlxColor.WHITE : 0xFF656565;
         }
         
-        if (FlxG.keys.anyJustPressed([D, RIGHT]))
-            scrollTarget = Math.min(elements.members.length - 1, scrollTarget + 1);
-        else if (FlxG.keys.anyJustPressed([A, LEFT]))
-            scrollTarget = Math.max(0, scrollTarget - 1);
-        else if (FlxG.keys.justPressed.ENTER)
-            if (!items[Math.floor(scrollTarget)].isLocked)
-                items[Math.floor(scrollTarget)].onClick();
-                
+        if (canPressButtons)
+        {
+            if (FlxG.keys.anyJustPressed([D, RIGHT]))
+                scrollTarget = Math.min(elements.members.length - 1, scrollTarget + 1);
+            else if (FlxG.keys.anyJustPressed([A, LEFT]))
+                scrollTarget = Math.max(0, scrollTarget - 1);
+            else if (FlxG.keys.justPressed.ENTER)
+                if (!items[Math.floor(scrollTarget)].isLocked)
+                {
+                    final tint:FlxColor = FlxColor.WHITE;
+                    var color:FlxColor = tint.rgb;
+                    final strength:Float = tint.alphaFloat;
+                    
+                    final options:TweenOptions = {
+                        onComplete: (t:FlxTween) ->
+                        {
+                            canPressButtons = false;
+                            items[Math.floor(scrollTarget)].onClick();
+                        },
+                    };
+                    
+                    FlxTween.num(0, 1, 0.4, options, (n:Float) ->
+                    {
+                        color.alphaFloat = strength * (1 - FlxEase.circIn(n));
+                        FlxSpriteUtil.setTint(elements.members[Math.floor(scrollTarget)], color);
+                    });
+                }
+        }
+        
         textTitle.text = items[Math.floor(scrollTarget)].title;
         textTitle.screenCenter(X);
     }
