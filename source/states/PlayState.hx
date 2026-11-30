@@ -244,8 +244,11 @@ class PlayState extends MusicSyncedState
         {
             if (music.time >= songEndTime)
             {
-                music.pause();
-                music.time = songEndTime;
+                music.fadeOut(1, 0, (t:FlxTween) ->
+                {
+                    music.pause();
+                    music.time = songEndTime;
+                });
             }
             Conductor.songPosition = music.time;
             
