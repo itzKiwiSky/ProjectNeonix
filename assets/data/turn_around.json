@@ -1,1 +1,3225 @@
-{"editorMeta":{"lastSavedTime":0,"audioPath":"","eventLanes":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,null,5,5,5,5,null,null,1,5,5,5,2,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,null,null,null,null,null,null,1,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,7,7,null,null,null,null,null,null,null,null,null,null,3,null,null,null,10,10,10,10,17,10,null,7,7,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,5,null,null,3,4,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,7,9,8,5,5,5]},"meta":{"title":"Turn  Around","platformColor":[35,230,30],"backgroundID":2,"songEnding":-1,"songFilename":"builtin:turn_around.ogg","actorsColor":[0,255,128],"songStarting":0,"backgroundColor":[0,0,0],"bpm":100,"artist":"TreePalm"},"events":[{"lead":750,"params":{"x":640,"y":110,"outro":500,"spread":360,"angle":0,"life":3000,"duration":250,"interval":500,"useRandomX":true,"count":9,"useRandomY":false,"speed":700},"time":1599,"object":"bullet_emitter"},{"lead":750,"params":{"x":640,"y":110,"spread":360,"angle":0,"outro":500,"life":3000,"duration":250,"interval":500,"useRandomX":true,"count":9,"useRandomY":false,"speed":700},"time":2700,"object":"bullet_emitter"},{"lead":750,"params":{"x":640,"y":110,"spread":360,"angle":0,"outro":500,"life":3000,"duration":250,"interval":500,"useRandomX":true,"count":9,"useRandomY":false,"speed":700},"time":3600,"object":"bullet_emitter"},{"lead":750,"params":{"x":640,"y":110,"spread":360,"angle":0,"outro":500,"life":3000,"duration":250,"interval":500,"useRandomX":true,"count":9,"useRandomY":false,"speed":700},"time":4650,"object":"bullet_emitter"},{"lead":750,"params":{"x":640,"y":110,"spread":360,"angle":0,"outro":500,"life":3000,"duration":250,"interval":500,"useRandomX":true,"count":9,"useRandomY":false,"speed":700},"time":5700,"object":"bullet_emitter"},{"lead":750,"params":{"x":640,"y":110,"spread":360,"angle":0,"outro":500,"life":3000,"duration":250,"interval":500,"useRandomX":true,"count":9,"useRandomY":false,"speed":700},"time":6600,"object":"bullet_emitter"},{"lead":750,"params":{"x":640,"y":110,"spread":360,"angle":0,"outro":500,"life":3000,"duration":250,"interval":500,"useRandomX":true,"count":9,"useRandomY":false,"speed":700},"time":7650,"object":"bullet_emitter"},{"lead":750,"params":{"x":640,"y":110,"spread":360,"angle":0,"outro":500,"life":3000,"duration":250,"interval":500,"useRandomX":true,"count":9,"useRandomY":false,"speed":700},"time":8700,"object":"bullet_emitter"},{"lead":750,"params":{"x":640,"y":110,"spread":360,"angle":0,"outro":500,"life":3000,"duration":250,"interval":500,"useRandomX":true,"count":9,"useRandomY":false,"speed":700},"time":9750,"object":"bullet_emitter"},{"lead":750,"params":{"x":640,"y":110,"spread":360,"angle":0,"outro":500,"life":3000,"duration":250,"interval":500,"useRandomX":true,"count":9,"useRandomY":false,"speed":700},"time":10800,"object":"bullet_emitter"},{"lead":750,"params":{"x":640,"y":110,"spread":360,"angle":0,"outro":500,"life":3000,"duration":250,"interval":500,"useRandomX":true,"count":9,"useRandomY":false,"speed":700},"time":11700,"object":"bullet_emitter"},{"lead":750,"params":{"x":640,"y":110,"spread":360,"angle":0,"outro":500,"life":3000,"duration":250,"interval":500,"useRandomX":true,"count":9,"useRandomY":false,"speed":700},"time":12750,"object":"bullet_emitter"},{"lead":750,"params":{"x":640,"y":110,"spread":360,"angle":0,"outro":500,"life":3000,"duration":250,"interval":500,"useRandomX":true,"count":9,"useRandomY":false,"speed":700},"time":13800,"object":"bullet_emitter"},{"lead":750,"params":{"x":640,"y":110,"spread":360,"angle":0,"outro":500,"life":3000,"duration":250,"interval":500,"useRandomX":true,"count":9,"useRandomY":false,"speed":700},"time":14850,"object":"bullet_emitter"},{"lead":750,"params":{"x":640,"y":110,"spread":360,"angle":0,"outro":500,"life":3000,"duration":250,"interval":500,"useRandomX":true,"count":9,"useRandomY":false,"speed":700},"time":15750,"object":"bullet_emitter"},{"lead":750,"params":{"x":640,"y":110,"spread":360,"angle":0,"outro":500,"life":3000,"duration":250,"interval":500,"useRandomX":true,"count":8,"useRandomY":false,"speed":700},"time":16800,"object":"bullet_emitter"},{"lead":1000,"params":{"x":640,"y":110,"spread":360,"angle":0,"outro":500,"life":3000,"duration":250,"interval":500,"useRandomX":true,"count":8,"useRandomY":false,"speed":700},"time":17100,"object":"bullet_emitter"},{"lead":1000,"params":{"x":640,"y":110,"spread":360,"angle":0,"outro":500,"life":3000,"duration":250,"interval":500,"useRandomX":true,"count":8,"useRandomY":false,"speed":700},"time":17250,"object":"bullet_emitter"},{"params":{"duration":1050,"b":100,"r":154,"g":10},"lead":0,"object":"bg_color","time":16931.1111111111},{"params":{"duration":1050,"b":255,"r":255,"g":60},"lead":0,"object":"actors_color","time":16942.4999999999},{"params":{"duration":150,"x":640,"useRandomX":true,"width":24,"outro":500},"lead":750,"object":"laser","time":17977},{"params":{"duration":150,"x":640,"useRandomX":true,"width":24,"outro":200},"lead":750,"object":"laser","time":18827.5555555555},{"params":{"duration":150,"x":640,"useRandomX":true,"width":24,"outro":200},"lead":750,"object":"laser","time":19950},{"params":{"duration":150,"x":640,"useRandomX":true,"width":24,"outro":200},"lead":750,"object":"laser","time":20850},{"params":{"duration":150,"x":640,"useRandomX":true,"width":24,"outro":200},"lead":750,"object":"laser","time":21900},{"params":{"duration":150,"x":640,"useRandomX":true,"width":24,"outro":200},"lead":750,"object":"laser","time":22800},{"params":{"duration":150,"x":640,"useRandomX":true,"width":24,"outro":200},"lead":750,"object":"laser","time":24000},{"params":{"duration":100,"x":640,"useRandomX":true,"width":80,"outro":200},"lead":1000,"object":"laser","time":25072.8333333333},{"params":{"duration":100,"x":640,"useRandomX":true,"width":80,"outro":200},"lead":1000,"object":"laser","time":25183.9444444444},{"params":{"duration":100,"x":640,"useRandomX":true,"width":80,"outro":200},"lead":1000,"object":"laser","time":25281.1666666667},{"params":{"duration":100,"x":640,"useRandomX":true,"width":80,"outro":200},"lead":1000,"object":"laser","time":25427},{"params":{"x":1280,"y":560,"outro":500,"duration":2000,"endX":0,"useRandomX":false,"endY":560,"useRandomY":false,"speed":650},"lead":750,"object":"sawblade","time":25715.2777777778},{"params":{"x":1280,"y":560,"outro":500,"duration":2000,"endX":0,"useRandomX":false,"endY":560,"useRandomY":false,"speed":650},"lead":750,"object":"sawblade","time":26550},{"params":{"x":1280,"y":560,"outro":500,"duration":2000,"endX":0,"useRandomX":false,"endY":560,"useRandomY":false,"speed":650},"lead":750,"object":"sawblade","time":27600},{"params":{"x":1280,"y":560,"outro":500,"duration":2000,"endX":0,"useRandomX":false,"endY":560,"useRandomY":false,"speed":650},"lead":750,"object":"sawblade","time":29100},{"params":{"x":1280,"y":560,"outro":500,"duration":2000,"endX":0,"useRandomX":false,"endY":560,"useRandomY":false,"speed":650},"lead":750,"object":"sawblade","time":30150},{"params":{"x":1280,"y":560,"outro":500,"duration":2000,"endX":0,"useRandomX":false,"endY":560,"useRandomY":false,"speed":650},"lead":750,"object":"sawblade","time":31050},{"params":{"x":1280,"y":560,"outro":500,"duration":1500,"endX":0,"useRandomX":false,"endY":560,"useRandomY":false,"speed":650},"lead":750,"object":"sawblade","time":32100},{"params":{"duration":100,"x":640,"useRandomX":true,"width":80,"outro":200},"lead":1000,"object":"laser","time":33393.0555555556},{"params":{"duration":100,"x":640,"useRandomX":true,"width":80,"outro":200},"lead":1000,"object":"laser","time":33150},{"lead":750,"params":{"x":640,"y":110,"angle":0,"outro":500,"spread":360,"life":3000,"duration":250,"interval":500,"useRandomX":true,"count":8,"useRandomY":false,"speed":700},"time":33150,"object":"bullet_emitter"},{"lead":750,"time":34050,"params":{"duration":1250,"x":1320,"y":510,"useRandomX":false,"outro":400,"useRandomY":false},"object":"pulse_square","id":"move_block","persistent":true},{"params":{"duration":9000,"relative":true,"value":-1000,"property":"move_x","target":"move_block","easing":"linear"},"lead":0,"object":"transform_actor","time":33409.5555555555},{"params":{"duration":850,"relative":true,"value":-300,"property":"move_y","target":"move_block","easing":"sineIn"},"lead":0,"object":"transform_actor","time":33900},{"params":{"duration":450,"relative":true,"value":300,"property":"move_y","target":"move_block","easing":"bounceOut"},"lead":0,"object":"transform_actor","time":35144},{"params":{"duration":850,"relative":true,"value":-300,"property":"move_y","target":"move_block","easing":"sineIn"},"lead":0,"object":"transform_actor","time":35587.7222222222},{"params":{"duration":450,"relative":true,"value":300,"property":"move_y","target":"move_block","easing":"bounceOut"},"lead":0,"object":"transform_actor","time":37116.5555555555},{"params":{"duration":600,"x":640,"useRandomX":true,"width":112,"outro":200},"lead":1000,"object":"laser","time":36677.9444444444},{"params":{"duration":600,"x":640,"useRandomX":true,"width":112,"outro":200},"lead":1000,"object":"laser","time":36677.9444444444},{"lead":750,"time":34050,"params":{"duration":1250,"x":1800,"y":510,"useRandomX":false,"outro":400,"useRandomY":false},"object":"pulse_square","id":"move_block","persistent":true},{"params":{"duration":850,"relative":true,"value":-300,"property":"move_y","target":"move_block","easing":"sineIn"},"lead":0,"object":"transform_actor","time":37567.611111111},{"params":{"duration":450,"relative":true,"value":300,"property":"move_y","target":"move_block","easing":"bounceOut"},"lead":0,"object":"transform_actor","time":39021.7777777778},{"params":{"duration":850,"relative":true,"value":-300,"property":"move_y","target":"move_block","easing":"sineIn"},"lead":0,"object":"transform_actor","time":39480.1666666666},{"lead":1200,"time":34050,"params":{"duration":1250,"x":750,"y":510,"useRandomX":false,"outro":400,"useRandomY":false},"object":"pulse_square","id":"move_block","persistent":true},{"params":{"duration":100,"x":640,"useRandomX":true,"width":80,"outro":200},"lead":1000,"object":"laser","time":41250},{"params":{"duration":100,"x":640,"useRandomX":true,"width":80,"outro":200},"lead":1000,"object":"laser","time":41361.1111111111},{"params":{"duration":100,"x":640,"useRandomX":true,"width":80,"outro":200},"lead":1000,"object":"laser","time":41458.3333333334},{"params":{"duration":100,"x":640,"useRandomX":true,"width":80,"outro":200},"lead":1000,"object":"laser","time":41573.1666666667},{"params":{"duration":450,"relative":true,"value":300,"property":"move_y","target":"move_block","easing":"bounceOut"},"lead":0,"object":"transform_actor","time":40922},{"lead":0,"params":{"target":"move_block"},"time":41700,"object":"kill_actor"},{"lead":0,"params":{"r":255,"b":180,"duration":1250,"g":30},"time":16957.4444444451,"object":"platform_color"},{"params":{"duration":350,"b":100,"r":154,"g":10},"lead":0,"object":"bg_color","time":18941.4444444445},{"params":{"duration":50,"b":185,"r":189,"g":50},"lead":0,"object":"bg_color","time":18872},{"params":{"duration":50,"b":185,"r":189,"g":50},"lead":0,"object":"bg_color","time":19950},{"params":{"duration":350,"b":100,"r":154,"g":10},"lead":0,"object":"bg_color","time":20019.4444444445},{"params":{"duration":50,"b":185,"r":189,"g":50},"lead":0,"object":"bg_color","time":20850},{"params":{"duration":350,"b":100,"r":154,"g":10},"lead":0,"object":"bg_color","time":20919.4444444445},{"params":{"duration":50,"b":185,"r":189,"g":50},"lead":0,"object":"bg_color","time":21900},{"params":{"duration":350,"b":100,"r":154,"g":10},"lead":0,"object":"bg_color","time":21969.4444444445},{"params":{"duration":50,"b":185,"r":189,"g":50},"lead":0,"object":"bg_color","time":22800},{"params":{"duration":350,"b":100,"r":154,"g":10},"lead":0,"object":"bg_color","time":22869.4444444445},{"params":{"duration":50,"b":185,"r":189,"g":50},"lead":0,"object":"bg_color","time":24000},{"params":{"duration":350,"b":100,"r":154,"g":10},"lead":0,"object":"bg_color","time":24069.4444444445},{"params":{"duration":50,"b":185,"r":189,"g":50},"lead":0,"object":"bg_color","time":25050},{"params":{"duration":350,"b":100,"r":154,"g":10},"lead":0,"object":"bg_color","time":25119.4444444445},{"params":{"duration":50,"b":185,"r":189,"g":50},"lead":0,"object":"bg_color","time":25200},{"params":{"duration":350,"b":100,"r":154,"g":10},"lead":0,"object":"bg_color","time":25269.4444444445},{"params":{"duration":50,"b":185,"r":189,"g":50},"lead":0,"object":"bg_color","time":25350},{"params":{"duration":750,"b":189,"r":40,"g":120},"lead":0,"object":"bg_color","time":25419.4444444445},{"lead":0,"params":{"r":45,"b":245,"duration":250,"g":205},"time":25416.111111111,"object":"actors_color"},{"params":{"duration":50,"b":185,"r":189,"g":50},"lead":0,"object":"bg_color","time":18872},{"params":{"duration":350,"b":100,"r":154,"g":10},"lead":0,"object":"bg_color","time":18941.4444444445},{"lead":0,"params":{"r":30,"b":220,"duration":250,"g":220},"time":25416.111111111,"object":"platform_color"},{"params":{"duration":350,"b":100,"r":154,"g":10},"lead":0,"object":"bg_color","time":27073.3888888889},{"params":{"duration":350,"b":189,"r":40,"g":120},"lead":0,"object":"bg_color","time":28050},{"params":{"duration":350,"b":100,"r":154,"g":10},"lead":0,"object":"bg_color","time":29100},{"params":{"duration":350,"b":189,"r":40,"g":120},"lead":0,"object":"bg_color","time":30150},{"params":{"duration":350,"b":100,"r":154,"g":10},"lead":0,"object":"bg_color","time":31050},{"params":{"duration":350,"b":189,"r":40,"g":120},"lead":0,"object":"bg_color","time":32100},{"params":{"duration":350,"b":85,"r":54,"g":195},"lead":0,"object":"bg_color","time":33450},{"lead":0,"params":{"r":255,"b":0,"duration":50,"g":0},"time":41250,"object":"bg_color"},{"lead":0,"params":{"r":0,"b":0,"duration":50,"g":255},"time":41378.7222222222,"object":"bg_color"},{"lead":0,"params":{"r":0,"b":255,"duration":50,"g":0},"time":41489.8333333334,"object":"bg_color"},{"lead":0,"params":{"r":100,"b":100,"duration":150,"g":100},"time":41828.3333333333,"object":"bg_color"},{"lead":0,"params":{"r":255,"b":0,"duration":50,"g":255},"time":41594,"object":"bg_color"},{"lead":0,"params":{"r":180,"b":180,"duration":150,"g":180},"time":41828.3333333333,"object":"platform_color"},{"lead":0,"params":{"r":200,"b":200,"duration":150,"g":200},"time":41828.3333333333,"object":"actors_color"},{"lead":500,"params":{"x":640,"y":100,"spread":360,"angle":0,"outro":200,"life":5000,"duration":50,"interval":250,"useRandomX":true,"count":8,"useRandomY":false,"speed":300},"time":42327.1111111111,"object":"bullet_emitter"},{"lead":500,"params":{"x":640,"y":100,"angle":0,"outro":200,"spread":360,"life":5000,"duration":50,"interval":250,"useRandomX":true,"count":8,"useRandomY":false,"speed":300},"time":43350,"object":"bullet_emitter"},{"lead":500,"params":{"x":640,"y":100,"angle":0,"outro":200,"spread":360,"life":5000,"duration":50,"interval":250,"useRandomX":true,"count":8,"useRandomY":false,"speed":300},"time":44250,"object":"bullet_emitter"},{"lead":500,"params":{"x":640,"y":100,"angle":0,"outro":200,"spread":360,"life":5000,"duration":50,"interval":250,"useRandomX":true,"count":8,"useRandomY":false,"speed":300},"time":45300,"object":"bullet_emitter"},{"lead":500,"params":{"x":640,"y":100,"angle":0,"outro":200,"spread":360,"life":5000,"duration":50,"interval":250,"useRandomX":true,"count":8,"useRandomY":false,"speed":300},"time":46350,"object":"bullet_emitter"},{"lead":500,"params":{"x":640,"y":100,"angle":0,"outro":200,"spread":360,"life":5000,"duration":50,"interval":250,"useRandomX":true,"count":8,"useRandomY":false,"speed":300},"time":47400,"object":"bullet_emitter"},{"lead":500,"params":{"x":640,"y":100,"angle":0,"outro":200,"spread":360,"life":5000,"duration":50,"interval":250,"useRandomX":true,"count":8,"useRandomY":false,"speed":300},"time":48300,"object":"bullet_emitter"},{"lead":500,"params":{"x":640,"y":100,"angle":0,"outro":200,"spread":360,"life":5000,"duration":50,"interval":250,"useRandomX":true,"count":8,"useRandomY":false,"speed":300},"time":49350,"object":"bullet_emitter"},{"lead":750,"time":49800,"params":{"x":640,"duration":950,"useRandomX":true,"stopY":496,"easing":"bounceOut","outro":500},"persistent":false,"object":"falling_block"},{"lead":750,"time":51150,"params":{"x":640,"duration":950,"useRandomX":true,"stopY":496,"easing":"bounceOut","outro":500},"persistent":false,"object":"falling_block"},{"lead":750,"time":51600,"params":{"x":640,"duration":950,"useRandomX":true,"stopY":496,"easing":"bounceOut","outro":500},"persistent":false,"object":"falling_block"},{"lead":750,"time":52500,"params":{"x":640,"duration":950,"useRandomX":true,"stopY":496,"easing":"bounceOut","outro":500},"persistent":false,"object":"falling_block"},{"lead":750,"time":53550,"params":{"x":640,"duration":950,"useRandomX":true,"stopY":496,"easing":"bounceOut","outro":500},"persistent":false,"object":"falling_block"},{"lead":750,"time":54300,"params":{"x":640,"duration":950,"useRandomX":true,"stopY":496,"easing":"bounceOut","outro":500},"persistent":false,"object":"falling_block"},{"params":{"duration":0,"easing":"linear","zoom":1.6},"lead":0,"object":"camera_zoom","time":0},{"params":{"duration":1200,"easing":"backOut","zoom":1},"lead":0,"object":"camera_zoom","time":69.4444444444444},{"params":{"duration":50,"x":0,"easing":"backOut","y":30},"lead":0,"object":"camera_offset","time":17991.4444444444},{"params":{"duration":350,"x":0,"easing":"backOut","y":-30},"lead":0,"object":"camera_offset","time":18065.4444444445},{"params":{"duration":50,"x":0,"easing":"backOut","y":30},"lead":0,"object":"camera_offset","time":18900},{"params":{"duration":350,"x":0,"easing":"backOut","y":-30},"lead":0,"object":"camera_offset","time":18974.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":30},"lead":0,"object":"camera_offset","time":19950},{"params":{"duration":350,"x":0,"easing":"backOut","y":-30},"lead":0,"object":"camera_offset","time":20024.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":30},"lead":0,"object":"camera_offset","time":20850},{"params":{"duration":350,"x":0,"easing":"backOut","y":-30},"lead":0,"object":"camera_offset","time":20924.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":30},"lead":0,"object":"camera_offset","time":21900},{"params":{"duration":350,"x":0,"easing":"backOut","y":-30},"lead":0,"object":"camera_offset","time":21974.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":30},"lead":0,"object":"camera_offset","time":22800},{"params":{"duration":350,"x":0,"easing":"backOut","y":-30},"lead":0,"object":"camera_offset","time":22874.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":30},"lead":0,"object":"camera_offset","time":24000},{"params":{"duration":350,"x":0,"easing":"backOut","y":-30},"lead":0,"object":"camera_offset","time":24074.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":30},"lead":0,"object":"camera_offset","time":25050},{"params":{"duration":350,"x":0,"easing":"backOut","y":-30},"lead":0,"object":"camera_offset","time":25124.0000000001},{"lead":0,"time":25104,"params":{"duration":20,"x":30,"easing":"linear","y":0},"object":"camera_offset","persistent":true},{"lead":0,"time":25145.6666666667,"params":{"duration":20,"x":-30,"easing":"linear","y":0},"object":"camera_offset","persistent":true},{"lead":0,"time":25200,"params":{"duration":20,"x":30,"easing":"linear","y":0},"object":"camera_offset","persistent":true},{"lead":0,"time":25241.6666666667,"params":{"duration":20,"x":-30,"easing":"linear","y":0},"object":"camera_offset","persistent":true},{"lead":0,"time":25350,"params":{"duration":20,"x":30,"easing":"linear","y":0},"object":"camera_offset","persistent":true},{"lead":0,"time":25391.6666666667,"params":{"duration":20,"x":-30,"easing":"linear","y":0},"object":"camera_offset","persistent":true},{"params":{"r":19,"b":95,"duration":350,"g":235},"lead":0,"object":"platform_color","time":33450},{"params":{"r":4,"b":150,"duration":350,"g":255},"lead":0,"object":"actors_color","time":33450},{"lead":0,"time":36636.3888888889,"params":{"duration":350,"zoom":1.1,"easing":"linear"},"persistent":true,"object":"camera_zoom"},{"lead":0,"time":37165.6111111111,"params":{"duration":550,"zoom":1,"easing":"linear"},"persistent":true,"object":"camera_zoom"},{"params":{"duration":50,"x":0,"easing":"backOut","y":30},"lead":0,"object":"camera_offset","time":35250},{"params":{"duration":350,"x":0,"easing":"backOut","y":-30},"lead":0,"object":"camera_offset","time":35324.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":30},"lead":0,"object":"camera_offset","time":37050},{"params":{"duration":350,"x":0,"easing":"backOut","y":-30},"lead":0,"object":"camera_offset","time":37124.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":30},"lead":0,"object":"camera_offset","time":39150},{"params":{"duration":350,"x":0,"easing":"backOut","y":-30},"lead":0,"object":"camera_offset","time":39224.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":30},"lead":0,"object":"camera_offset","time":41250},{"params":{"duration":350,"x":0,"easing":"backOut","y":-30},"lead":0,"object":"camera_offset","time":41324.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":10},"lead":0,"object":"camera_offset","time":50100},{"params":{"duration":350,"x":0,"easing":"backOut","y":-10},"lead":0,"object":"camera_offset","time":50174.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":10},"lead":0,"object":"camera_offset","time":51450},{"params":{"duration":350,"x":0,"easing":"backOut","y":-10},"lead":0,"object":"camera_offset","time":51524.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":10},"lead":0,"object":"camera_offset","time":51900},{"params":{"duration":350,"x":0,"easing":"backOut","y":-10},"lead":0,"object":"camera_offset","time":51974.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":10},"lead":0,"object":"camera_offset","time":52800},{"params":{"duration":350,"x":0,"easing":"backOut","y":-10},"lead":0,"object":"camera_offset","time":52874.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":10},"lead":0,"object":"camera_offset","time":53850},{"params":{"duration":350,"x":0,"easing":"backOut","y":-10},"lead":0,"object":"camera_offset","time":53924.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":10},"lead":0,"object":"camera_offset","time":54600},{"params":{"duration":350,"x":0,"easing":"backOut","y":-10},"lead":0,"object":"camera_offset","time":54674.0000000001},{"params":{"duration":150,"x":0,"easing":"sineOut","y":140},"lead":0,"object":"camera_offset","time":55800},{"params":{"duration":1250,"x":0,"easing":"backOut","y":-140},"lead":0,"object":"camera_offset","time":56654.5},{"params":{"duration":200,"b":0,"r":0,"g":0},"lead":0,"object":"bg_color","time":55800},{"params":{"duration":150,"zoom":2.9,"easing":"backOut"},"lead":0,"object":"camera_zoom","time":55800},{"params":{"duration":2000,"zoom":1,"easing":"backOut"},"lead":0,"object":"camera_zoom","time":56349.8888888889},{"lead":1350,"params":{"x":640,"y":200,"outro":500,"spread":360,"angle":45,"life":3000,"duration":250,"interval":250,"useRandomX":false,"count":9,"useRandomY":false,"speed":475},"time":57582.5000000001,"object":"bullet_emitter"},{"lead":1350,"params":{"x":200,"y":200,"spread":360,"angle":0,"outro":500,"life":3000,"duration":250,"interval":250,"useRandomX":false,"count":9,"useRandomY":false,"speed":475},"time":57457.5000000001,"object":"bullet_emitter"},{"lead":1350,"params":{"x":1000,"y":200,"spread":360,"angle":90,"outro":500,"life":3000,"duration":250,"interval":250,"useRandomX":false,"count":9,"useRandomY":false,"speed":475},"time":57686.6666666668,"object":"bullet_emitter"},{"lead":10,"time":57948,"params":{"x":-128,"y":560,"outro":500,"duration":3000,"endX":1342,"useRandomX":false,"endY":560,"speed":450,"useRandomY":false},"persistent":true,"object":"sawblade"},{"lead":10,"time":59100,"params":{"x":1300,"y":560,"outro":500,"duration":3000,"endX":-128,"useRandomX":false,"endY":560,"speed":450,"useRandomY":false},"persistent":true,"object":"sawblade"},{"lead":10,"time":60900,"params":{"x":1300,"y":560,"outro":500,"duration":3000,"endX":-128,"useRandomX":false,"endY":560,"speed":450,"useRandomY":false},"persistent":true,"object":"sawblade"},{"lead":10,"time":63229.3888888896,"params":{"x":1300,"y":560,"outro":500,"duration":3000,"endX":-128,"useRandomX":false,"endY":560,"speed":450,"useRandomY":false},"persistent":true,"object":"sawblade"},{"lead":10,"time":64350,"params":{"x":1300,"y":560,"outro":500,"duration":3000,"endX":-128,"useRandomX":false,"endY":560,"speed":450,"useRandomY":false},"persistent":true,"object":"sawblade"},{"lead":10,"time":62250,"params":{"x":-128,"y":560,"outro":500,"duration":3000,"endX":1342,"useRandomX":false,"endY":560,"speed":450,"useRandomY":false},"persistent":true,"object":"sawblade"},{"lead":10,"time":61200,"params":{"x":-128,"y":560,"outro":500,"duration":3000,"endX":1342,"useRandomX":false,"endY":560,"speed":450,"useRandomY":false},"persistent":true,"object":"sawblade"},{"lead":1350,"params":{"x":200,"y":200,"angle":0,"outro":500,"spread":360,"life":3000,"duration":250,"interval":250,"useRandomX":false,"count":6,"useRandomY":false,"speed":525},"time":65886.0000000005,"object":"bullet_emitter"},{"lead":1350,"params":{"x":640,"y":200,"spread":360,"angle":45,"outro":500,"life":3000,"duration":250,"interval":250,"useRandomX":false,"count":6,"useRandomY":false,"speed":525},"time":65983.2222222226,"object":"bullet_emitter"},{"lead":1350,"params":{"x":1000,"y":200,"angle":90,"outro":500,"spread":360,"life":3000,"duration":250,"interval":250,"useRandomX":false,"count":6,"useRandomY":false,"speed":525},"time":66149.8888888891,"object":"bullet_emitter"},{"params":{"duration":50,"x":0,"easing":"backOut","y":10},"lead":0,"object":"camera_offset","time":58200},{"params":{"duration":350,"x":0,"easing":"backOut","y":-10},"lead":0,"object":"camera_offset","time":58274.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":10},"lead":0,"object":"camera_offset","time":59100},{"params":{"duration":350,"x":0,"easing":"backOut","y":-10},"lead":0,"object":"camera_offset","time":59174.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":10},"lead":0,"object":"camera_offset","time":60000},{"params":{"duration":350,"x":0,"easing":"backOut","y":-10},"lead":0,"object":"camera_offset","time":60074.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":10},"lead":0,"object":"camera_offset","time":61050},{"params":{"duration":350,"x":0,"easing":"backOut","y":-10},"lead":0,"object":"camera_offset","time":61124.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":10},"lead":0,"object":"camera_offset","time":62100},{"params":{"duration":350,"x":0,"easing":"backOut","y":-10},"lead":0,"object":"camera_offset","time":62174.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":10},"lead":0,"object":"camera_offset","time":63150},{"params":{"duration":350,"x":0,"easing":"backOut","y":-10},"lead":0,"object":"camera_offset","time":63224.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":10},"lead":0,"object":"camera_offset","time":64200},{"params":{"duration":350,"x":0,"easing":"backOut","y":-10},"lead":0,"object":"camera_offset","time":64274.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":10},"lead":0,"object":"camera_offset","time":65250},{"params":{"duration":350,"x":0,"easing":"backOut","y":-10},"lead":0,"object":"camera_offset","time":65324.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":10},"lead":0,"object":"camera_offset","time":66150},{"params":{"duration":350,"x":0,"easing":"backOut","y":-10},"lead":0,"object":"camera_offset","time":66224.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":10},"lead":0,"object":"camera_offset","time":67200},{"params":{"duration":350,"x":0,"easing":"backOut","y":-10},"lead":0,"object":"camera_offset","time":67274.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":10},"lead":0,"object":"camera_offset","time":68250},{"params":{"duration":350,"x":0,"easing":"backOut","y":-10},"lead":0,"object":"camera_offset","time":68324.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":10},"lead":0,"object":"camera_offset","time":69150},{"params":{"duration":350,"x":0,"easing":"backOut","y":-10},"lead":0,"object":"camera_offset","time":69224.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":10},"lead":0,"object":"camera_offset","time":70200},{"params":{"duration":350,"x":0,"easing":"backOut","y":-10},"lead":0,"object":"camera_offset","time":70274.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":10},"lead":0,"object":"camera_offset","time":71250},{"params":{"duration":350,"x":0,"easing":"backOut","y":-10},"lead":0,"object":"camera_offset","time":71324.0000000001},{"params":{"duration":50,"x":0,"easing":"backOut","y":10},"lead":0,"object":"camera_offset","time":72150},{"params":{"duration":350,"x":0,"easing":"backOut","y":-10},"lead":0,"object":"camera_offset","time":72224.0000000001},{"lead":10,"time":64050,"params":{"x":1300,"y":560,"outro":500,"duration":3000,"endX":-128,"useRandomX":false,"endY":560,"speed":450,"useRandomY":false},"persistent":true,"object":"sawblade"},{"lead":10,"time":67200,"params":{"x":1300,"y":560,"outro":500,"duration":3000,"endX":-128,"useRandomX":false,"endY":560,"speed":450,"useRandomY":false},"persistent":true,"object":"sawblade"},{"lead":10,"time":68700,"params":{"x":1300,"y":560,"outro":500,"duration":3000,"endX":-128,"useRandomX":false,"endY":560,"speed":450,"useRandomY":false},"persistent":true,"object":"sawblade"},{"lead":10,"time":69601.3333333339,"params":{"x":1300,"y":560,"outro":500,"duration":3000,"endX":-128,"useRandomX":false,"endY":560,"speed":450,"useRandomY":false},"persistent":true,"object":"sawblade"},{"lead":10,"time":69784.6666666676,"params":{"x":-128,"y":560,"outro":500,"duration":3000,"endX":1342,"useRandomX":false,"endY":560,"speed":450,"useRandomY":false},"persistent":true,"object":"sawblade"},{"params":{"duration":150,"x":640,"useRandomX":true,"width":24,"outro":200},"lead":750,"object":"laser","time":66750},{"params":{"duration":150,"x":640,"useRandomX":true,"width":24,"outro":200},"lead":750,"object":"laser","time":67800},{"params":{"duration":150,"x":640,"useRandomX":true,"width":24,"outro":200},"lead":750,"object":"laser","time":68700},{"params":{"duration":150,"x":640,"useRandomX":true,"width":24,"outro":200},"lead":750,"object":"laser","time":69750},{"params":{"duration":150,"x":640,"useRandomX":true,"width":24,"outro":200},"lead":750,"object":"laser","time":70650},{"params":{"duration":150,"x":640,"useRandomX":true,"width":24,"outro":200},"lead":750,"object":"laser","time":71700},{"lead":0,"time":72600,"params":{"duration":1250,"zoom":1.3,"easing":"backInOut"},"persistent":true,"object":"camera_zoom"},{"lead":0,"params":{"r":81,"b":125,"duration":850,"g":44},"time":57973.4444444444,"object":"bg_color"},{"lead":0,"params":{"r":171,"b":230,"duration":850,"g":124},"time":57973.4444444444,"object":"platform_color"},{"lead":0,"params":{"r":211,"b":230,"duration":850,"g":124},"time":57973.4444444444,"object":"actors_color"},{"lead":0,"time":63545.8333333333,"params":{"duration":650,"zoom":0.8,"easing":"sineIn"},"persistent":true,"object":"camera_zoom"},{"lead":0,"time":64198.5,"params":{"duration":650,"zoom":1,"easing":"sineOut"},"persistent":true,"object":"camera_zoom"},{"lead":0,"params":{"r":156,"b":194,"duration":50,"g":126},"time":72300,"object":"bg_color"},{"lead":0,"params":{"r":81,"b":125,"duration":550,"g":44},"time":72363.8888888891,"object":"bg_color"},{"lead":0,"params":{"r":0,"b":0,"duration":850,"g":0},"time":72930.5000000003,"object":"bg_color"},{"lead":0,"params":{"r":0,"b":0,"duration":850,"g":0},"time":72930.5000000003,"object":"platform_color"},{"lead":0,"params":{"r":0,"b":0,"duration":850,"g":0},"time":72930.5000000003,"object":"actors_color"}]}
+{
+    "editorMeta": {
+        "lastSavedTime": 0,
+        "audioPath": "",
+        "eventLanes": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            0,
+            null,
+            5,
+            5,
+            5,
+            5,
+            null,
+            null,
+            1,
+            5,
+            5,
+            5,
+            2,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            0,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            1,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            7,
+            7,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            3,
+            null,
+            null,
+            null,
+            10,
+            10,
+            10,
+            10,
+            17,
+            10,
+            null,
+            7,
+            7,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            5,
+            null,
+            null,
+            3,
+            4,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            7,
+            9,
+            8,
+            5,
+            5,
+            5
+        ]
+    },
+    "meta": {
+        "title": "Turn Around",
+        "platformColor": [
+            35,
+            230,
+            30
+        ],
+        "backgroundID": 6,
+        "songEnding": -1,
+        "songFilename": "builtin:turn_around.ogg",
+        "actorsColor": [
+            0,
+            255,
+            128
+        ],
+        "songStarting": 0,
+        "backgroundColor": [
+            0,
+            0,
+            0
+        ],
+        "bpm": 100,
+        "artist": "TreePalm"
+    },
+    "events": [
+        {
+            "lead": 750,
+            "params": {
+                "x": 640,
+                "y": 110,
+                "outro": 500,
+                "spread": 360,
+                "angle": 0,
+                "life": 3000,
+                "duration": 250,
+                "interval": 500,
+                "useRandomX": true,
+                "count": 9,
+                "useRandomY": false,
+                "speed": 700
+            },
+            "time": 1599,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 750,
+            "params": {
+                "x": 640,
+                "y": 110,
+                "spread": 360,
+                "angle": 0,
+                "outro": 500,
+                "life": 3000,
+                "duration": 250,
+                "interval": 500,
+                "useRandomX": true,
+                "count": 9,
+                "useRandomY": false,
+                "speed": 700
+            },
+            "time": 2700,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 750,
+            "params": {
+                "x": 640,
+                "y": 110,
+                "spread": 360,
+                "angle": 0,
+                "outro": 500,
+                "life": 3000,
+                "duration": 250,
+                "interval": 500,
+                "useRandomX": true,
+                "count": 9,
+                "useRandomY": false,
+                "speed": 700
+            },
+            "time": 3600,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 750,
+            "params": {
+                "x": 640,
+                "y": 110,
+                "spread": 360,
+                "angle": 0,
+                "outro": 500,
+                "life": 3000,
+                "duration": 250,
+                "interval": 500,
+                "useRandomX": true,
+                "count": 9,
+                "useRandomY": false,
+                "speed": 700
+            },
+            "time": 4650,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 750,
+            "params": {
+                "x": 640,
+                "y": 110,
+                "spread": 360,
+                "angle": 0,
+                "outro": 500,
+                "life": 3000,
+                "duration": 250,
+                "interval": 500,
+                "useRandomX": true,
+                "count": 9,
+                "useRandomY": false,
+                "speed": 700
+            },
+            "time": 5700,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 750,
+            "params": {
+                "x": 640,
+                "y": 110,
+                "spread": 360,
+                "angle": 0,
+                "outro": 500,
+                "life": 3000,
+                "duration": 250,
+                "interval": 500,
+                "useRandomX": true,
+                "count": 9,
+                "useRandomY": false,
+                "speed": 700
+            },
+            "time": 6600,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 750,
+            "params": {
+                "x": 640,
+                "y": 110,
+                "spread": 360,
+                "angle": 0,
+                "outro": 500,
+                "life": 3000,
+                "duration": 250,
+                "interval": 500,
+                "useRandomX": true,
+                "count": 9,
+                "useRandomY": false,
+                "speed": 700
+            },
+            "time": 7650,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 750,
+            "params": {
+                "x": 640,
+                "y": 110,
+                "spread": 360,
+                "angle": 0,
+                "outro": 500,
+                "life": 3000,
+                "duration": 250,
+                "interval": 500,
+                "useRandomX": true,
+                "count": 9,
+                "useRandomY": false,
+                "speed": 700
+            },
+            "time": 8700,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 750,
+            "params": {
+                "x": 640,
+                "y": 110,
+                "spread": 360,
+                "angle": 0,
+                "outro": 500,
+                "life": 3000,
+                "duration": 250,
+                "interval": 500,
+                "useRandomX": true,
+                "count": 9,
+                "useRandomY": false,
+                "speed": 700
+            },
+            "time": 9750,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 750,
+            "params": {
+                "x": 640,
+                "y": 110,
+                "spread": 360,
+                "angle": 0,
+                "outro": 500,
+                "life": 3000,
+                "duration": 250,
+                "interval": 500,
+                "useRandomX": true,
+                "count": 9,
+                "useRandomY": false,
+                "speed": 700
+            },
+            "time": 10800,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 750,
+            "params": {
+                "x": 640,
+                "y": 110,
+                "spread": 360,
+                "angle": 0,
+                "outro": 500,
+                "life": 3000,
+                "duration": 250,
+                "interval": 500,
+                "useRandomX": true,
+                "count": 9,
+                "useRandomY": false,
+                "speed": 700
+            },
+            "time": 11700,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 750,
+            "params": {
+                "x": 640,
+                "y": 110,
+                "spread": 360,
+                "angle": 0,
+                "outro": 500,
+                "life": 3000,
+                "duration": 250,
+                "interval": 500,
+                "useRandomX": true,
+                "count": 9,
+                "useRandomY": false,
+                "speed": 700
+            },
+            "time": 12750,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 750,
+            "params": {
+                "x": 640,
+                "y": 110,
+                "spread": 360,
+                "angle": 0,
+                "outro": 500,
+                "life": 3000,
+                "duration": 250,
+                "interval": 500,
+                "useRandomX": true,
+                "count": 9,
+                "useRandomY": false,
+                "speed": 700
+            },
+            "time": 13800,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 750,
+            "params": {
+                "x": 640,
+                "y": 110,
+                "spread": 360,
+                "angle": 0,
+                "outro": 500,
+                "life": 3000,
+                "duration": 250,
+                "interval": 500,
+                "useRandomX": true,
+                "count": 9,
+                "useRandomY": false,
+                "speed": 700
+            },
+            "time": 14850,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 750,
+            "params": {
+                "x": 640,
+                "y": 110,
+                "spread": 360,
+                "angle": 0,
+                "outro": 500,
+                "life": 3000,
+                "duration": 250,
+                "interval": 500,
+                "useRandomX": true,
+                "count": 9,
+                "useRandomY": false,
+                "speed": 700
+            },
+            "time": 15750,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 750,
+            "params": {
+                "x": 640,
+                "y": 110,
+                "spread": 360,
+                "angle": 0,
+                "outro": 500,
+                "life": 3000,
+                "duration": 250,
+                "interval": 500,
+                "useRandomX": true,
+                "count": 8,
+                "useRandomY": false,
+                "speed": 700
+            },
+            "time": 16800,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 1000,
+            "params": {
+                "x": 640,
+                "y": 110,
+                "spread": 360,
+                "angle": 0,
+                "outro": 500,
+                "life": 3000,
+                "duration": 250,
+                "interval": 500,
+                "useRandomX": true,
+                "count": 8,
+                "useRandomY": false,
+                "speed": 700
+            },
+            "time": 17100,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 1000,
+            "params": {
+                "x": 640,
+                "y": 110,
+                "spread": 360,
+                "angle": 0,
+                "outro": 500,
+                "life": 3000,
+                "duration": 250,
+                "interval": 500,
+                "useRandomX": true,
+                "count": 8,
+                "useRandomY": false,
+                "speed": 700
+            },
+            "time": 17250,
+            "object": "bullet_emitter"
+        },
+        {
+            "params": {
+                "duration": 1050,
+                "b": 100,
+                "r": 154,
+                "g": 10
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 16931.1111111111
+        },
+        {
+            "params": {
+                "duration": 1050,
+                "b": 255,
+                "r": 255,
+                "g": 60
+            },
+            "lead": 0,
+            "object": "actors_color",
+            "time": 16942.4999999999
+        },
+        {
+            "params": {
+                "duration": 150,
+                "x": 640,
+                "useRandomX": true,
+                "width": 24,
+                "outro": 500
+            },
+            "lead": 750,
+            "object": "laser",
+            "time": 17977
+        },
+        {
+            "params": {
+                "duration": 150,
+                "x": 640,
+                "useRandomX": true,
+                "width": 24,
+                "outro": 200
+            },
+            "lead": 750,
+            "object": "laser",
+            "time": 18827.5555555555
+        },
+        {
+            "params": {
+                "duration": 150,
+                "x": 640,
+                "useRandomX": true,
+                "width": 24,
+                "outro": 200
+            },
+            "lead": 750,
+            "object": "laser",
+            "time": 19950
+        },
+        {
+            "params": {
+                "duration": 150,
+                "x": 640,
+                "useRandomX": true,
+                "width": 24,
+                "outro": 200
+            },
+            "lead": 750,
+            "object": "laser",
+            "time": 20850
+        },
+        {
+            "params": {
+                "duration": 150,
+                "x": 640,
+                "useRandomX": true,
+                "width": 24,
+                "outro": 200
+            },
+            "lead": 750,
+            "object": "laser",
+            "time": 21900
+        },
+        {
+            "params": {
+                "duration": 150,
+                "x": 640,
+                "useRandomX": true,
+                "width": 24,
+                "outro": 200
+            },
+            "lead": 750,
+            "object": "laser",
+            "time": 22800
+        },
+        {
+            "params": {
+                "duration": 150,
+                "x": 640,
+                "useRandomX": true,
+                "width": 24,
+                "outro": 200
+            },
+            "lead": 750,
+            "object": "laser",
+            "time": 24000
+        },
+        {
+            "params": {
+                "duration": 100,
+                "x": 640,
+                "useRandomX": true,
+                "width": 80,
+                "outro": 200
+            },
+            "lead": 1000,
+            "object": "laser",
+            "time": 25072.8333333333
+        },
+        {
+            "params": {
+                "duration": 100,
+                "x": 640,
+                "useRandomX": true,
+                "width": 80,
+                "outro": 200
+            },
+            "lead": 1000,
+            "object": "laser",
+            "time": 25183.9444444444
+        },
+        {
+            "params": {
+                "duration": 100,
+                "x": 640,
+                "useRandomX": true,
+                "width": 80,
+                "outro": 200
+            },
+            "lead": 1000,
+            "object": "laser",
+            "time": 25281.1666666667
+        },
+        {
+            "params": {
+                "duration": 100,
+                "x": 640,
+                "useRandomX": true,
+                "width": 80,
+                "outro": 200
+            },
+            "lead": 1000,
+            "object": "laser",
+            "time": 25427
+        },
+        {
+            "params": {
+                "x": 1280,
+                "y": 560,
+                "outro": 500,
+                "duration": 2000,
+                "endX": 0,
+                "useRandomX": false,
+                "endY": 560,
+                "useRandomY": false,
+                "speed": 650
+            },
+            "lead": 750,
+            "object": "sawblade",
+            "time": 25715.2777777778
+        },
+        {
+            "params": {
+                "x": 1280,
+                "y": 560,
+                "outro": 500,
+                "duration": 2000,
+                "endX": 0,
+                "useRandomX": false,
+                "endY": 560,
+                "useRandomY": false,
+                "speed": 650
+            },
+            "lead": 750,
+            "object": "sawblade",
+            "time": 26550
+        },
+        {
+            "params": {
+                "x": 1280,
+                "y": 560,
+                "outro": 500,
+                "duration": 2000,
+                "endX": 0,
+                "useRandomX": false,
+                "endY": 560,
+                "useRandomY": false,
+                "speed": 650
+            },
+            "lead": 750,
+            "object": "sawblade",
+            "time": 27600
+        },
+        {
+            "params": {
+                "x": 1280,
+                "y": 560,
+                "outro": 500,
+                "duration": 2000,
+                "endX": 0,
+                "useRandomX": false,
+                "endY": 560,
+                "useRandomY": false,
+                "speed": 650
+            },
+            "lead": 750,
+            "object": "sawblade",
+            "time": 29100
+        },
+        {
+            "params": {
+                "x": 1280,
+                "y": 560,
+                "outro": 500,
+                "duration": 2000,
+                "endX": 0,
+                "useRandomX": false,
+                "endY": 560,
+                "useRandomY": false,
+                "speed": 650
+            },
+            "lead": 750,
+            "object": "sawblade",
+            "time": 30150
+        },
+        {
+            "params": {
+                "x": 1280,
+                "y": 560,
+                "outro": 500,
+                "duration": 2000,
+                "endX": 0,
+                "useRandomX": false,
+                "endY": 560,
+                "useRandomY": false,
+                "speed": 650
+            },
+            "lead": 750,
+            "object": "sawblade",
+            "time": 31050
+        },
+        {
+            "params": {
+                "x": 1280,
+                "y": 560,
+                "outro": 500,
+                "duration": 1500,
+                "endX": 0,
+                "useRandomX": false,
+                "endY": 560,
+                "useRandomY": false,
+                "speed": 650
+            },
+            "lead": 750,
+            "object": "sawblade",
+            "time": 32100
+        },
+        {
+            "params": {
+                "duration": 100,
+                "x": 640,
+                "useRandomX": true,
+                "width": 80,
+                "outro": 200
+            },
+            "lead": 1000,
+            "object": "laser",
+            "time": 33393.0555555556
+        },
+        {
+            "params": {
+                "duration": 100,
+                "x": 640,
+                "useRandomX": true,
+                "width": 80,
+                "outro": 200
+            },
+            "lead": 1000,
+            "object": "laser",
+            "time": 33150
+        },
+        {
+            "lead": 750,
+            "params": {
+                "x": 640,
+                "y": 110,
+                "angle": 0,
+                "outro": 500,
+                "spread": 360,
+                "life": 3000,
+                "duration": 250,
+                "interval": 500,
+                "useRandomX": true,
+                "count": 8,
+                "useRandomY": false,
+                "speed": 700
+            },
+            "time": 33150,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 750,
+            "time": 34050,
+            "params": {
+                "duration": 1250,
+                "x": 1320,
+                "y": 510,
+                "useRandomX": false,
+                "outro": 400,
+                "useRandomY": false
+            },
+            "object": "pulse_square",
+            "id": "move_block",
+            "persistent": true
+        },
+        {
+            "params": {
+                "duration": 9000,
+                "relative": true,
+                "value": -1000,
+                "property": "move_x",
+                "target": "move_block",
+                "easing": "linear"
+            },
+            "lead": 0,
+            "object": "transform_actor",
+            "time": 33409.5555555555
+        },
+        {
+            "params": {
+                "duration": 850,
+                "relative": true,
+                "value": -300,
+                "property": "move_y",
+                "target": "move_block",
+                "easing": "sineIn"
+            },
+            "lead": 0,
+            "object": "transform_actor",
+            "time": 33900
+        },
+        {
+            "params": {
+                "duration": 450,
+                "relative": true,
+                "value": 300,
+                "property": "move_y",
+                "target": "move_block",
+                "easing": "bounceOut"
+            },
+            "lead": 0,
+            "object": "transform_actor",
+            "time": 35144
+        },
+        {
+            "params": {
+                "duration": 850,
+                "relative": true,
+                "value": -300,
+                "property": "move_y",
+                "target": "move_block",
+                "easing": "sineIn"
+            },
+            "lead": 0,
+            "object": "transform_actor",
+            "time": 35587.7222222222
+        },
+        {
+            "params": {
+                "duration": 450,
+                "relative": true,
+                "value": 300,
+                "property": "move_y",
+                "target": "move_block",
+                "easing": "bounceOut"
+            },
+            "lead": 0,
+            "object": "transform_actor",
+            "time": 37116.5555555555
+        },
+        {
+            "params": {
+                "duration": 600,
+                "x": 640,
+                "useRandomX": true,
+                "width": 112,
+                "outro": 200
+            },
+            "lead": 1000,
+            "object": "laser",
+            "time": 36677.9444444444
+        },
+        {
+            "params": {
+                "duration": 600,
+                "x": 640,
+                "useRandomX": true,
+                "width": 112,
+                "outro": 200
+            },
+            "lead": 1000,
+            "object": "laser",
+            "time": 36677.9444444444
+        },
+        {
+            "lead": 750,
+            "time": 34050,
+            "params": {
+                "duration": 1250,
+                "x": 1800,
+                "y": 510,
+                "useRandomX": false,
+                "outro": 400,
+                "useRandomY": false
+            },
+            "object": "pulse_square",
+            "id": "move_block",
+            "persistent": true
+        },
+        {
+            "params": {
+                "duration": 850,
+                "relative": true,
+                "value": -300,
+                "property": "move_y",
+                "target": "move_block",
+                "easing": "sineIn"
+            },
+            "lead": 0,
+            "object": "transform_actor",
+            "time": 37567.611111111
+        },
+        {
+            "params": {
+                "duration": 450,
+                "relative": true,
+                "value": 300,
+                "property": "move_y",
+                "target": "move_block",
+                "easing": "bounceOut"
+            },
+            "lead": 0,
+            "object": "transform_actor",
+            "time": 39021.7777777778
+        },
+        {
+            "params": {
+                "duration": 850,
+                "relative": true,
+                "value": -300,
+                "property": "move_y",
+                "target": "move_block",
+                "easing": "sineIn"
+            },
+            "lead": 0,
+            "object": "transform_actor",
+            "time": 39480.1666666666
+        },
+        {
+            "lead": 1200,
+            "time": 34050,
+            "params": {
+                "duration": 1250,
+                "x": 750,
+                "y": 510,
+                "useRandomX": false,
+                "outro": 400,
+                "useRandomY": false
+            },
+            "object": "pulse_square",
+            "id": "move_block",
+            "persistent": true
+        },
+        {
+            "params": {
+                "duration": 100,
+                "x": 640,
+                "useRandomX": true,
+                "width": 80,
+                "outro": 200
+            },
+            "lead": 1000,
+            "object": "laser",
+            "time": 41250
+        },
+        {
+            "params": {
+                "duration": 100,
+                "x": 640,
+                "useRandomX": true,
+                "width": 80,
+                "outro": 200
+            },
+            "lead": 1000,
+            "object": "laser",
+            "time": 41361.1111111111
+        },
+        {
+            "params": {
+                "duration": 100,
+                "x": 640,
+                "useRandomX": true,
+                "width": 80,
+                "outro": 200
+            },
+            "lead": 1000,
+            "object": "laser",
+            "time": 41458.3333333334
+        },
+        {
+            "params": {
+                "duration": 100,
+                "x": 640,
+                "useRandomX": true,
+                "width": 80,
+                "outro": 200
+            },
+            "lead": 1000,
+            "object": "laser",
+            "time": 41573.1666666667
+        },
+        {
+            "params": {
+                "duration": 450,
+                "relative": true,
+                "value": 300,
+                "property": "move_y",
+                "target": "move_block",
+                "easing": "bounceOut"
+            },
+            "lead": 0,
+            "object": "transform_actor",
+            "time": 40922
+        },
+        {
+            "lead": 0,
+            "params": {
+                "target": "move_block"
+            },
+            "time": 41700,
+            "object": "kill_actor"
+        },
+        {
+            "lead": 0,
+            "params": {
+                "r": 255,
+                "b": 180,
+                "duration": 1250,
+                "g": 30
+            },
+            "time": 16957.4444444451,
+            "object": "platform_color"
+        },
+        {
+            "params": {
+                "duration": 350,
+                "b": 100,
+                "r": 154,
+                "g": 10
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 18941.4444444445
+        },
+        {
+            "params": {
+                "duration": 50,
+                "b": 185,
+                "r": 189,
+                "g": 50
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 18872
+        },
+        {
+            "params": {
+                "duration": 50,
+                "b": 185,
+                "r": 189,
+                "g": 50
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 19950
+        },
+        {
+            "params": {
+                "duration": 350,
+                "b": 100,
+                "r": 154,
+                "g": 10
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 20019.4444444445
+        },
+        {
+            "params": {
+                "duration": 50,
+                "b": 185,
+                "r": 189,
+                "g": 50
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 20850
+        },
+        {
+            "params": {
+                "duration": 350,
+                "b": 100,
+                "r": 154,
+                "g": 10
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 20919.4444444445
+        },
+        {
+            "params": {
+                "duration": 50,
+                "b": 185,
+                "r": 189,
+                "g": 50
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 21900
+        },
+        {
+            "params": {
+                "duration": 350,
+                "b": 100,
+                "r": 154,
+                "g": 10
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 21969.4444444445
+        },
+        {
+            "params": {
+                "duration": 50,
+                "b": 185,
+                "r": 189,
+                "g": 50
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 22800
+        },
+        {
+            "params": {
+                "duration": 350,
+                "b": 100,
+                "r": 154,
+                "g": 10
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 22869.4444444445
+        },
+        {
+            "params": {
+                "duration": 50,
+                "b": 185,
+                "r": 189,
+                "g": 50
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 24000
+        },
+        {
+            "params": {
+                "duration": 350,
+                "b": 100,
+                "r": 154,
+                "g": 10
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 24069.4444444445
+        },
+        {
+            "params": {
+                "duration": 50,
+                "b": 185,
+                "r": 189,
+                "g": 50
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 25050
+        },
+        {
+            "params": {
+                "duration": 350,
+                "b": 100,
+                "r": 154,
+                "g": 10
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 25119.4444444445
+        },
+        {
+            "params": {
+                "duration": 50,
+                "b": 185,
+                "r": 189,
+                "g": 50
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 25200
+        },
+        {
+            "params": {
+                "duration": 350,
+                "b": 100,
+                "r": 154,
+                "g": 10
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 25269.4444444445
+        },
+        {
+            "params": {
+                "duration": 50,
+                "b": 185,
+                "r": 189,
+                "g": 50
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 25350
+        },
+        {
+            "params": {
+                "duration": 750,
+                "b": 189,
+                "r": 40,
+                "g": 120
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 25419.4444444445
+        },
+        {
+            "lead": 0,
+            "params": {
+                "r": 45,
+                "b": 245,
+                "duration": 250,
+                "g": 205
+            },
+            "time": 25416.111111111,
+            "object": "actors_color"
+        },
+        {
+            "params": {
+                "duration": 50,
+                "b": 185,
+                "r": 189,
+                "g": 50
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 18872
+        },
+        {
+            "params": {
+                "duration": 350,
+                "b": 100,
+                "r": 154,
+                "g": 10
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 18941.4444444445
+        },
+        {
+            "lead": 0,
+            "params": {
+                "r": 30,
+                "b": 220,
+                "duration": 250,
+                "g": 220
+            },
+            "time": 25416.111111111,
+            "object": "platform_color"
+        },
+        {
+            "params": {
+                "duration": 350,
+                "b": 100,
+                "r": 154,
+                "g": 10
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 27073.3888888889
+        },
+        {
+            "params": {
+                "duration": 350,
+                "b": 189,
+                "r": 40,
+                "g": 120
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 28050
+        },
+        {
+            "params": {
+                "duration": 350,
+                "b": 100,
+                "r": 154,
+                "g": 10
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 29100
+        },
+        {
+            "params": {
+                "duration": 350,
+                "b": 189,
+                "r": 40,
+                "g": 120
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 30150
+        },
+        {
+            "params": {
+                "duration": 350,
+                "b": 100,
+                "r": 154,
+                "g": 10
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 31050
+        },
+        {
+            "params": {
+                "duration": 350,
+                "b": 189,
+                "r": 40,
+                "g": 120
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 32100
+        },
+        {
+            "params": {
+                "duration": 350,
+                "b": 85,
+                "r": 54,
+                "g": 195
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 33450
+        },
+        {
+            "lead": 0,
+            "params": {
+                "r": 255,
+                "b": 0,
+                "duration": 50,
+                "g": 0
+            },
+            "time": 41250,
+            "object": "bg_color"
+        },
+        {
+            "lead": 0,
+            "params": {
+                "r": 0,
+                "b": 0,
+                "duration": 50,
+                "g": 255
+            },
+            "time": 41378.7222222222,
+            "object": "bg_color"
+        },
+        {
+            "lead": 0,
+            "params": {
+                "r": 0,
+                "b": 255,
+                "duration": 50,
+                "g": 0
+            },
+            "time": 41489.8333333334,
+            "object": "bg_color"
+        },
+        {
+            "lead": 0,
+            "params": {
+                "r": 100,
+                "b": 100,
+                "duration": 150,
+                "g": 100
+            },
+            "time": 41828.3333333333,
+            "object": "bg_color"
+        },
+        {
+            "lead": 0,
+            "params": {
+                "r": 255,
+                "b": 0,
+                "duration": 50,
+                "g": 255
+            },
+            "time": 41594,
+            "object": "bg_color"
+        },
+        {
+            "lead": 0,
+            "params": {
+                "r": 180,
+                "b": 180,
+                "duration": 150,
+                "g": 180
+            },
+            "time": 41828.3333333333,
+            "object": "platform_color"
+        },
+        {
+            "lead": 0,
+            "params": {
+                "r": 200,
+                "b": 200,
+                "duration": 150,
+                "g": 200
+            },
+            "time": 41828.3333333333,
+            "object": "actors_color"
+        },
+        {
+            "lead": 500,
+            "params": {
+                "x": 640,
+                "y": 100,
+                "spread": 360,
+                "angle": 0,
+                "outro": 200,
+                "life": 5000,
+                "duration": 50,
+                "interval": 250,
+                "useRandomX": true,
+                "count": 8,
+                "useRandomY": false,
+                "speed": 300
+            },
+            "time": 42327.1111111111,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 500,
+            "params": {
+                "x": 640,
+                "y": 100,
+                "angle": 0,
+                "outro": 200,
+                "spread": 360,
+                "life": 5000,
+                "duration": 50,
+                "interval": 250,
+                "useRandomX": true,
+                "count": 8,
+                "useRandomY": false,
+                "speed": 300
+            },
+            "time": 43350,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 500,
+            "params": {
+                "x": 640,
+                "y": 100,
+                "angle": 0,
+                "outro": 200,
+                "spread": 360,
+                "life": 5000,
+                "duration": 50,
+                "interval": 250,
+                "useRandomX": true,
+                "count": 8,
+                "useRandomY": false,
+                "speed": 300
+            },
+            "time": 44250,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 500,
+            "params": {
+                "x": 640,
+                "y": 100,
+                "angle": 0,
+                "outro": 200,
+                "spread": 360,
+                "life": 5000,
+                "duration": 50,
+                "interval": 250,
+                "useRandomX": true,
+                "count": 8,
+                "useRandomY": false,
+                "speed": 300
+            },
+            "time": 45300,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 500,
+            "params": {
+                "x": 640,
+                "y": 100,
+                "angle": 0,
+                "outro": 200,
+                "spread": 360,
+                "life": 5000,
+                "duration": 50,
+                "interval": 250,
+                "useRandomX": true,
+                "count": 8,
+                "useRandomY": false,
+                "speed": 300
+            },
+            "time": 46350,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 500,
+            "params": {
+                "x": 640,
+                "y": 100,
+                "angle": 0,
+                "outro": 200,
+                "spread": 360,
+                "life": 5000,
+                "duration": 50,
+                "interval": 250,
+                "useRandomX": true,
+                "count": 8,
+                "useRandomY": false,
+                "speed": 300
+            },
+            "time": 47400,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 500,
+            "params": {
+                "x": 640,
+                "y": 100,
+                "angle": 0,
+                "outro": 200,
+                "spread": 360,
+                "life": 5000,
+                "duration": 50,
+                "interval": 250,
+                "useRandomX": true,
+                "count": 8,
+                "useRandomY": false,
+                "speed": 300
+            },
+            "time": 48300,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 500,
+            "params": {
+                "x": 640,
+                "y": 100,
+                "angle": 0,
+                "outro": 200,
+                "spread": 360,
+                "life": 5000,
+                "duration": 50,
+                "interval": 250,
+                "useRandomX": true,
+                "count": 8,
+                "useRandomY": false,
+                "speed": 300
+            },
+            "time": 49350,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 750,
+            "time": 49800,
+            "params": {
+                "x": 640,
+                "duration": 950,
+                "useRandomX": true,
+                "stopY": 496,
+                "easing": "bounceOut",
+                "outro": 500
+            },
+            "persistent": false,
+            "object": "falling_block"
+        },
+        {
+            "lead": 750,
+            "time": 51150,
+            "params": {
+                "x": 640,
+                "duration": 950,
+                "useRandomX": true,
+                "stopY": 496,
+                "easing": "bounceOut",
+                "outro": 500
+            },
+            "persistent": false,
+            "object": "falling_block"
+        },
+        {
+            "lead": 750,
+            "time": 51600,
+            "params": {
+                "x": 640,
+                "duration": 950,
+                "useRandomX": true,
+                "stopY": 496,
+                "easing": "bounceOut",
+                "outro": 500
+            },
+            "persistent": false,
+            "object": "falling_block"
+        },
+        {
+            "lead": 750,
+            "time": 52500,
+            "params": {
+                "x": 640,
+                "duration": 950,
+                "useRandomX": true,
+                "stopY": 496,
+                "easing": "bounceOut",
+                "outro": 500
+            },
+            "persistent": false,
+            "object": "falling_block"
+        },
+        {
+            "lead": 750,
+            "time": 53550,
+            "params": {
+                "x": 640,
+                "duration": 950,
+                "useRandomX": true,
+                "stopY": 496,
+                "easing": "bounceOut",
+                "outro": 500
+            },
+            "persistent": false,
+            "object": "falling_block"
+        },
+        {
+            "lead": 750,
+            "time": 54300,
+            "params": {
+                "x": 640,
+                "duration": 950,
+                "useRandomX": true,
+                "stopY": 496,
+                "easing": "bounceOut",
+                "outro": 500
+            },
+            "persistent": false,
+            "object": "falling_block"
+        },
+        {
+            "params": {
+                "duration": 0,
+                "easing": "linear",
+                "zoom": 1.6
+            },
+            "lead": 0,
+            "object": "camera_zoom",
+            "time": 0
+        },
+        {
+            "params": {
+                "duration": 1200,
+                "easing": "backOut",
+                "zoom": 1
+            },
+            "lead": 0,
+            "object": "camera_zoom",
+            "time": 69.4444444444444
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 30
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 17991.4444444444
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -30
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 18065.4444444445
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 30
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 18900
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -30
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 18974.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 30
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 19950
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -30
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 20024.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 30
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 20850
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -30
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 20924.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 30
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 21900
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -30
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 21974.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 30
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 22800
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -30
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 22874.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 30
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 24000
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -30
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 24074.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 30
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 25050
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -30
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 25124.0000000001
+        },
+        {
+            "lead": 0,
+            "time": 25104,
+            "params": {
+                "duration": 20,
+                "x": 30,
+                "easing": "linear",
+                "y": 0
+            },
+            "object": "camera_offset",
+            "persistent": true
+        },
+        {
+            "lead": 0,
+            "time": 25145.6666666667,
+            "params": {
+                "duration": 20,
+                "x": -30,
+                "easing": "linear",
+                "y": 0
+            },
+            "object": "camera_offset",
+            "persistent": true
+        },
+        {
+            "lead": 0,
+            "time": 25200,
+            "params": {
+                "duration": 20,
+                "x": 30,
+                "easing": "linear",
+                "y": 0
+            },
+            "object": "camera_offset",
+            "persistent": true
+        },
+        {
+            "lead": 0,
+            "time": 25241.6666666667,
+            "params": {
+                "duration": 20,
+                "x": -30,
+                "easing": "linear",
+                "y": 0
+            },
+            "object": "camera_offset",
+            "persistent": true
+        },
+        {
+            "lead": 0,
+            "time": 25350,
+            "params": {
+                "duration": 20,
+                "x": 30,
+                "easing": "linear",
+                "y": 0
+            },
+            "object": "camera_offset",
+            "persistent": true
+        },
+        {
+            "lead": 0,
+            "time": 25391.6666666667,
+            "params": {
+                "duration": 20,
+                "x": -30,
+                "easing": "linear",
+                "y": 0
+            },
+            "object": "camera_offset",
+            "persistent": true
+        },
+        {
+            "params": {
+                "r": 19,
+                "b": 95,
+                "duration": 350,
+                "g": 235
+            },
+            "lead": 0,
+            "object": "platform_color",
+            "time": 33450
+        },
+        {
+            "params": {
+                "r": 4,
+                "b": 150,
+                "duration": 350,
+                "g": 255
+            },
+            "lead": 0,
+            "object": "actors_color",
+            "time": 33450
+        },
+        {
+            "lead": 0,
+            "time": 36636.3888888889,
+            "params": {
+                "duration": 350,
+                "zoom": 1.1,
+                "easing": "linear"
+            },
+            "persistent": true,
+            "object": "camera_zoom"
+        },
+        {
+            "lead": 0,
+            "time": 37165.6111111111,
+            "params": {
+                "duration": 550,
+                "zoom": 1,
+                "easing": "linear"
+            },
+            "persistent": true,
+            "object": "camera_zoom"
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 30
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 35250
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -30
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 35324.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 30
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 37050
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -30
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 37124.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 30
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 39150
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -30
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 39224.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 30
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 41250
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -30
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 41324.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 50100
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 50174.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 51450
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 51524.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 51900
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 51974.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 52800
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 52874.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 53850
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 53924.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 54600
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 54674.0000000001
+        },
+        {
+            "params": {
+                "duration": 150,
+                "x": 0,
+                "easing": "sineOut",
+                "y": 140
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 55800
+        },
+        {
+            "params": {
+                "duration": 1250,
+                "x": 0,
+                "easing": "backOut",
+                "y": -140
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 56654.5
+        },
+        {
+            "params": {
+                "duration": 200,
+                "b": 0,
+                "r": 0,
+                "g": 0
+            },
+            "lead": 0,
+            "object": "bg_color",
+            "time": 55800
+        },
+        {
+            "params": {
+                "duration": 150,
+                "zoom": 2.9,
+                "easing": "backOut"
+            },
+            "lead": 0,
+            "object": "camera_zoom",
+            "time": 55800
+        },
+        {
+            "params": {
+                "duration": 2000,
+                "zoom": 1,
+                "easing": "backOut"
+            },
+            "lead": 0,
+            "object": "camera_zoom",
+            "time": 56349.8888888889
+        },
+        {
+            "lead": 1350,
+            "params": {
+                "x": 640,
+                "y": 200,
+                "outro": 500,
+                "spread": 360,
+                "angle": 45,
+                "life": 3000,
+                "duration": 250,
+                "interval": 250,
+                "useRandomX": false,
+                "count": 9,
+                "useRandomY": false,
+                "speed": 475
+            },
+            "time": 57582.5000000001,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 1350,
+            "params": {
+                "x": 200,
+                "y": 200,
+                "spread": 360,
+                "angle": 0,
+                "outro": 500,
+                "life": 3000,
+                "duration": 250,
+                "interval": 250,
+                "useRandomX": false,
+                "count": 9,
+                "useRandomY": false,
+                "speed": 475
+            },
+            "time": 57457.5000000001,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 1350,
+            "params": {
+                "x": 1000,
+                "y": 200,
+                "spread": 360,
+                "angle": 90,
+                "outro": 500,
+                "life": 3000,
+                "duration": 250,
+                "interval": 250,
+                "useRandomX": false,
+                "count": 9,
+                "useRandomY": false,
+                "speed": 475
+            },
+            "time": 57686.6666666668,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 10,
+            "time": 57948,
+            "params": {
+                "x": -128,
+                "y": 560,
+                "outro": 500,
+                "duration": 3000,
+                "endX": 1342,
+                "useRandomX": false,
+                "endY": 560,
+                "speed": 450,
+                "useRandomY": false
+            },
+            "persistent": true,
+            "object": "sawblade"
+        },
+        {
+            "lead": 10,
+            "time": 59100,
+            "params": {
+                "x": 1300,
+                "y": 560,
+                "outro": 500,
+                "duration": 3000,
+                "endX": -128,
+                "useRandomX": false,
+                "endY": 560,
+                "speed": 450,
+                "useRandomY": false
+            },
+            "persistent": true,
+            "object": "sawblade"
+        },
+        {
+            "lead": 10,
+            "time": 60900,
+            "params": {
+                "x": 1300,
+                "y": 560,
+                "outro": 500,
+                "duration": 3000,
+                "endX": -128,
+                "useRandomX": false,
+                "endY": 560,
+                "speed": 450,
+                "useRandomY": false
+            },
+            "persistent": true,
+            "object": "sawblade"
+        },
+        {
+            "lead": 10,
+            "time": 63229.3888888896,
+            "params": {
+                "x": 1300,
+                "y": 560,
+                "outro": 500,
+                "duration": 3000,
+                "endX": -128,
+                "useRandomX": false,
+                "endY": 560,
+                "speed": 450,
+                "useRandomY": false
+            },
+            "persistent": true,
+            "object": "sawblade"
+        },
+        {
+            "lead": 10,
+            "time": 64350,
+            "params": {
+                "x": 1300,
+                "y": 560,
+                "outro": 500,
+                "duration": 3000,
+                "endX": -128,
+                "useRandomX": false,
+                "endY": 560,
+                "speed": 450,
+                "useRandomY": false
+            },
+            "persistent": true,
+            "object": "sawblade"
+        },
+        {
+            "lead": 10,
+            "time": 62250,
+            "params": {
+                "x": -128,
+                "y": 560,
+                "outro": 500,
+                "duration": 3000,
+                "endX": 1342,
+                "useRandomX": false,
+                "endY": 560,
+                "speed": 450,
+                "useRandomY": false
+            },
+            "persistent": true,
+            "object": "sawblade"
+        },
+        {
+            "lead": 10,
+            "time": 61200,
+            "params": {
+                "x": -128,
+                "y": 560,
+                "outro": 500,
+                "duration": 3000,
+                "endX": 1342,
+                "useRandomX": false,
+                "endY": 560,
+                "speed": 450,
+                "useRandomY": false
+            },
+            "persistent": true,
+            "object": "sawblade"
+        },
+        {
+            "lead": 1350,
+            "params": {
+                "x": 200,
+                "y": 200,
+                "angle": 0,
+                "outro": 500,
+                "spread": 360,
+                "life": 3000,
+                "duration": 250,
+                "interval": 250,
+                "useRandomX": false,
+                "count": 6,
+                "useRandomY": false,
+                "speed": 525
+            },
+            "time": 65886.0000000005,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 1350,
+            "params": {
+                "x": 640,
+                "y": 200,
+                "spread": 360,
+                "angle": 45,
+                "outro": 500,
+                "life": 3000,
+                "duration": 250,
+                "interval": 250,
+                "useRandomX": false,
+                "count": 6,
+                "useRandomY": false,
+                "speed": 525
+            },
+            "time": 65983.2222222226,
+            "object": "bullet_emitter"
+        },
+        {
+            "lead": 1350,
+            "params": {
+                "x": 1000,
+                "y": 200,
+                "angle": 90,
+                "outro": 500,
+                "spread": 360,
+                "life": 3000,
+                "duration": 250,
+                "interval": 250,
+                "useRandomX": false,
+                "count": 6,
+                "useRandomY": false,
+                "speed": 525
+            },
+            "time": 66149.8888888891,
+            "object": "bullet_emitter"
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 58200
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 58274.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 59100
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 59174.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 60000
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 60074.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 61050
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 61124.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 62100
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 62174.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 63150
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 63224.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 64200
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 64274.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 65250
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 65324.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 66150
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 66224.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 67200
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 67274.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 68250
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 68324.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 69150
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 69224.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 70200
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 70274.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 71250
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 71324.0000000001
+        },
+        {
+            "params": {
+                "duration": 50,
+                "x": 0,
+                "easing": "backOut",
+                "y": 10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 72150
+        },
+        {
+            "params": {
+                "duration": 350,
+                "x": 0,
+                "easing": "backOut",
+                "y": -10
+            },
+            "lead": 0,
+            "object": "camera_offset",
+            "time": 72224.0000000001
+        },
+        {
+            "lead": 10,
+            "time": 64050,
+            "params": {
+                "x": 1300,
+                "y": 560,
+                "outro": 500,
+                "duration": 3000,
+                "endX": -128,
+                "useRandomX": false,
+                "endY": 560,
+                "speed": 450,
+                "useRandomY": false
+            },
+            "persistent": true,
+            "object": "sawblade"
+        },
+        {
+            "lead": 10,
+            "time": 67200,
+            "params": {
+                "x": 1300,
+                "y": 560,
+                "outro": 500,
+                "duration": 3000,
+                "endX": -128,
+                "useRandomX": false,
+                "endY": 560,
+                "speed": 450,
+                "useRandomY": false
+            },
+            "persistent": true,
+            "object": "sawblade"
+        },
+        {
+            "lead": 10,
+            "time": 68700,
+            "params": {
+                "x": 1300,
+                "y": 560,
+                "outro": 500,
+                "duration": 3000,
+                "endX": -128,
+                "useRandomX": false,
+                "endY": 560,
+                "speed": 450,
+                "useRandomY": false
+            },
+            "persistent": true,
+            "object": "sawblade"
+        },
+        {
+            "lead": 10,
+            "time": 69601.3333333339,
+            "params": {
+                "x": 1300,
+                "y": 560,
+                "outro": 500,
+                "duration": 3000,
+                "endX": -128,
+                "useRandomX": false,
+                "endY": 560,
+                "speed": 450,
+                "useRandomY": false
+            },
+            "persistent": true,
+            "object": "sawblade"
+        },
+        {
+            "lead": 10,
+            "time": 69784.6666666676,
+            "params": {
+                "x": -128,
+                "y": 560,
+                "outro": 500,
+                "duration": 3000,
+                "endX": 1342,
+                "useRandomX": false,
+                "endY": 560,
+                "speed": 450,
+                "useRandomY": false
+            },
+            "persistent": true,
+            "object": "sawblade"
+        },
+        {
+            "params": {
+                "duration": 150,
+                "x": 640,
+                "useRandomX": true,
+                "width": 24,
+                "outro": 200
+            },
+            "lead": 750,
+            "object": "laser",
+            "time": 66750
+        },
+        {
+            "params": {
+                "duration": 150,
+                "x": 640,
+                "useRandomX": true,
+                "width": 24,
+                "outro": 200
+            },
+            "lead": 750,
+            "object": "laser",
+            "time": 67800
+        },
+        {
+            "params": {
+                "duration": 150,
+                "x": 640,
+                "useRandomX": true,
+                "width": 24,
+                "outro": 200
+            },
+            "lead": 750,
+            "object": "laser",
+            "time": 68700
+        },
+        {
+            "params": {
+                "duration": 150,
+                "x": 640,
+                "useRandomX": true,
+                "width": 24,
+                "outro": 200
+            },
+            "lead": 750,
+            "object": "laser",
+            "time": 69750
+        },
+        {
+            "params": {
+                "duration": 150,
+                "x": 640,
+                "useRandomX": true,
+                "width": 24,
+                "outro": 200
+            },
+            "lead": 750,
+            "object": "laser",
+            "time": 70650
+        },
+        {
+            "params": {
+                "duration": 150,
+                "x": 640,
+                "useRandomX": true,
+                "width": 24,
+                "outro": 200
+            },
+            "lead": 750,
+            "object": "laser",
+            "time": 71700
+        },
+        {
+            "lead": 0,
+            "time": 72600,
+            "params": {
+                "duration": 1250,
+                "zoom": 1.3,
+                "easing": "backInOut"
+            },
+            "persistent": true,
+            "object": "camera_zoom"
+        },
+        {
+            "lead": 0,
+            "params": {
+                "r": 81,
+                "b": 125,
+                "duration": 850,
+                "g": 44
+            },
+            "time": 57973.4444444444,
+            "object": "bg_color"
+        },
+        {
+            "lead": 0,
+            "params": {
+                "r": 171,
+                "b": 230,
+                "duration": 850,
+                "g": 124
+            },
+            "time": 57973.4444444444,
+            "object": "platform_color"
+        },
+        {
+            "lead": 0,
+            "params": {
+                "r": 211,
+                "b": 230,
+                "duration": 850,
+                "g": 124
+            },
+            "time": 57973.4444444444,
+            "object": "actors_color"
+        },
+        {
+            "lead": 0,
+            "time": 63545.8333333333,
+            "params": {
+                "duration": 650,
+                "zoom": 0.8,
+                "easing": "sineIn"
+            },
+            "persistent": true,
+            "object": "camera_zoom"
+        },
+        {
+            "lead": 0,
+            "time": 64198.5,
+            "params": {
+                "duration": 650,
+                "zoom": 1,
+                "easing": "sineOut"
+            },
+            "persistent": true,
+            "object": "camera_zoom"
+        },
+        {
+            "lead": 0,
+            "params": {
+                "r": 156,
+                "b": 194,
+                "duration": 50,
+                "g": 126
+            },
+            "time": 72300,
+            "object": "bg_color"
+        },
+        {
+            "lead": 0,
+            "params": {
+                "r": 81,
+                "b": 125,
+                "duration": 550,
+                "g": 44
+            },
+            "time": 72363.8888888891,
+            "object": "bg_color"
+        },
+        {
+            "lead": 0,
+            "params": {
+                "r": 0,
+                "b": 0,
+                "duration": 850,
+                "g": 0
+            },
+            "time": 72930.5000000003,
+            "object": "bg_color"
+        },
+        {
+            "lead": 0,
+            "params": {
+                "r": 0,
+                "b": 0,
+                "duration": 850,
+                "g": 0
+            },
+            "time": 72930.5000000003,
+            "object": "platform_color"
+        },
+        {
+            "lead": 0,
+            "params": {
+                "r": 0,
+                "b": 0,
+                "duration": 850,
+                "g": 0
+            },
+            "time": 72930.5000000003,
+            "object": "actors_color"
+        }
+    ]
+}

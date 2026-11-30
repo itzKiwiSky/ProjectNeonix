@@ -98,8 +98,7 @@ class PlayState extends MusicSyncedState
         background.cameras = [gameCam];
         
         player = new Player();
-        player.screenCenter();
-        player.y = platformSprite.y - player.hitbox.height;
+        setDefaultPlayerPosition();
         player.cameras = [gameCam];
         
         // os efeitos precisam existir antes do load, é o que registra bg_color, camera_zoom...
@@ -173,6 +172,12 @@ class PlayState extends MusicSyncedState
         }
         
         super.create();
+    }
+    
+    inline function setDefaultPlayerPosition()
+    {
+        player.screenCenter();
+        player.y = platformSprite.y - player.hitbox.height;
     }
     
     function updateBackground(id:Int)
