@@ -166,12 +166,12 @@ class PlayState extends MusicSyncedState
             
             final deathTime:Float = music.time;
             music.pause();
-            FlxTimer.wait(0.75, () ->
+            FlxTimer.wait(1, () ->
             {
                 if (music == null)
                     return;
                     
-                final rewindTo:Float = Math.max(songStartTime, deathTime - 10000);
+                final rewindTo:Float = Math.max(songStartTime, deathTime - 5000);
                 music.pitch = 0.5;
                 music.play();
                 FlxTween.tween(music, {pitch: 3}, 4, {
