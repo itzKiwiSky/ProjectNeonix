@@ -982,8 +982,9 @@
        gradientTransform="matrix(1,0,0,0.21578463,-1803.6628,-726.55819)" /></defs><g
      inkscape:label="Camada 1"
      inkscape:groupmode="layer"
-     id="layer1"><rect
-       style="display:none;opacity:1;fill:#090312;fill-opacity:1;stroke:none;stroke-width:22.2;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+     id="layer1"
+     style="display:inline"><rect
+       style="display:inline;opacity:1;fill:#090312;fill-opacity:1;stroke:none;stroke-width:22.2;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
        id="rect79"
        width="1280"
        height="720"
@@ -993,7 +994,7 @@
        id="g128"
        transform="matrix(1.3270488,0,0,1.3270488,-296.96345,-279.45132)"
        inkscape:label="sun"
-       style="display:none"
+       style="display:inline"
        inkscape:export-filename="C:\Users\kiwi\Desktop\projects\neonix\assets\images\menu\sun.png"
        inkscape:export-xdpi="96"
        inkscape:export-ydpi="96"><path
@@ -1019,7 +1020,7 @@
        inkscape:export-xdpi="96"
        inkscape:export-ydpi="96"
        clip-path="url(#clipPath134)"
-       style="display:none;opacity:1"><rect
+       style="display:inline;opacity:1"><rect
          style="opacity:1;fill:url(#linearGradient136);fill-opacity:1;stroke:none;stroke-width:4.59747;stroke-linecap:round;stroke-opacity:1"
          id="rect119"
          width="1663.3489"
@@ -1051,7 +1052,7 @@
        id="g129"
        transform="matrix(1.3270488,0,0,1.3270488,-296.96347,-270.83943)"
        inkscape:label="logo"
-       style="display:none"
+       style="display:inline"
        inkscape:export-filename="C:\Users\kiwi\Desktop\projects\neonix\assets\images\menu\logo.png"
        inkscape:export-xdpi="96"
        inkscape:export-ydpi="96"><ellipse
@@ -1080,9 +1081,9 @@
        x="-1818"
        y="-1483"
        sodipodi:insensitive="true"
-       style="display:none" /><path
+       style="display:inline" /><path
        id="path104"
-       style="display:none;opacity:1;fill:#000000;fill-opacity:1;stroke-width:33.3;stroke-linecap:round"
+       style="display:inline;opacity:1;fill:#000000;fill-opacity:1;stroke-width:33.3;stroke-linecap:round"
        d="m -2225.0734,69.866084 h 186.7803 l 60,74.488846 h -246.7803 z"
        sodipodi:nodetypes="ccccc" /><g
        id="g127"

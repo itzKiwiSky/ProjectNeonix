@@ -1,66 +1,84 @@
 package states;
 
+import flixel.util.FlxGradient;
+import flixel.util.FlxColor;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
-import flixel.util.FlxColor;
-import flixel.FlxObject;
-import flixel.util.FlxGradient;
 import flixel.math.FlxMath;
-import flixel.group.FlxGroup.FlxTypedGroup;
+import core.MusicSyncedState;
+import flixel.FlxObject;
 import core.Conductor;
 import flixel.FlxG;
 import flixel.FlxSprite;
-import core.MusicSyncedState;
 
 class TitleState extends MusicSyncedState
 {
     var logo:FlxSprite;
-    var logoFX:FlxSprite;
-    
-    var logoScale:Float = 0.25;
-    var logoScaleFX:Float = 0.25;
-    var logoAlpha:Float = 0;
-    var updateEffect:Bool = false;
-    var logoEffectSprites:FlxTypedGroup<FlxSprite>;
-    var beats:Int = 0;
-    var pressToStart:FlxSprite;
-    var alreadyHitEnter:Bool = false;
-    
     var sun:FlxSprite;
+    var grid:FlxSprite;
+    var pressText:FlxSprite;
+    
+    var logoScale:Float = 1;
+    var beats:Int = 0;
     
     var camObj:FlxObject;
     
+    var alreadyHitEnter:Bool = false;
+    
+    var timer:Float = 0;
+    var startY:Float = 200;
+    var amplitude:Float = 10; // How high/low it moves in pixels
+    var frequency:Float = 3; // How fast it oscillates
+    
     override function create()
     {
-        logo = new FlxSprite();
-        logoFX = new FlxSprite();
-        sun = new FlxSprite();
-        logoEffectSprites = new FlxTypedGroup<FlxSprite>();
+        FlxG.camera.bgColor = 0xFF090312;
         
-        sun.loadGraphic("assets/images/menus/sun.png");
-        sun.scale.set(0.5, 0.5);
+        sun = new FlxSprite();
+        sun.loadGraphic("assets/images/menu/sun.png");
         sun.updateHitbox();
         sun.screenCenter(X);
-        sun.scrollFactor.set(0.5, 0.5);
-        sun.y = 128;
+        sun.y = 96;
+        sun.scrollFactor.set(0.45, 0.45);
         add(sun);
         
-        pressToStart = new FlxSprite();
-        pressToStart.loadGraphic("assets/images/menus/menuText.png");
-        pressToStart.scale.set(0.43, 0.43);
-        pressToStart.updateHitbox();
-        pressToStart.screenCenter(X);
-        pressToStart.y = FlxG.height - 128;
-        add(pressToStart);
-        
-        logo.loadGraphic("assets/images/menus/logo_thingy.png");
-        logo.scale.set(logoScale, logoScale);
+        logo = new FlxSprite();
+        logo.loadGraphic("assets/images/menu/logo.png");
         logo.updateHitbox();
         logo.screenCenter(X);
-        logo.y = 90;
-        logo.scrollFactor.set(0.9, 0.9);
+        logo.y = 96;
+        logo.scrollFactor.set(0.95, 0.95);
         add(logo);
-        add(logoEffectSprites);
+        
+        grid = new FlxSprite();
+        grid.loadGraphic("assets/images/menu/grid.png");
+        grid.updateHitbox();
+        grid.screenCenter(X);
+        grid.y = FlxG.height - grid.height;
+        grid.scrollFactor.set(0.5, 0.5);
+        add(grid);
+        
+        pressText = new FlxSprite();
+        pressText.loadGraphic("assets/images/menu/title_text.png");
+        pressText.updateHitbox();
+        pressText.screenCenter(X);
+        pressText.y = 400;
+        pressText.scrollFactor.set(0.90, 0.90);
+        add(pressText);
+        
+        final gradientSprite:FlxSprite = FlxGradient.createGradientFlxSprite(1, 96, [FlxColor.BLACK, FlxColor.TRANSPARENT]);
+        gradientSprite.scale.set(FlxG.width, 1);
+        gradientSprite.updateHitbox();
+        gradientSprite.y = FlxG.height - gradientSprite.height;
+        gradientSprite.flipY = true;
+        add(gradientSprite);
+        
+        final blackObject:FlxSprite = new FlxSprite();
+        blackObject.makeGraphic(1, 1, FlxColor.BLACK);
+        blackObject.setGraphicSize(FlxG.width, FlxG.height * 2);
+        blackObject.updateHitbox();
+        blackObject.y = FlxG.height;
+        add(blackObject);
         
         if (FlxG.sound.music == null)
         {
@@ -72,6 +90,7 @@ class TitleState extends MusicSyncedState
         
         camObj = new FlxObject();
         camObj.screenCenter();
+        startY = camObj.y;
         add(camObj);
         
         FlxG.camera.follow(camObj, null, 0.4);
@@ -86,22 +105,17 @@ class TitleState extends MusicSyncedState
         if (FlxG.sound.music != null)
             Conductor.songPosition = FlxG.sound.music.time;
             
+        if (!alreadyHitEnter)
+        {
+            timer += elapsed;
+            camObj.y = startY + Math.sin(timer * frequency) * amplitude;
+        }
+        
         super.update(elapsed);
         
-        logoEffectSprites.forEachAlive((s:FlxSprite) ->
-        {
-            s.scale.x += 1.5 * elapsed;
-            s.scale.y += 1.5 * elapsed;
-            s.setPosition(logo.x, logo.y);
-            s.alpha -= 2.5 * elapsed;
-            
-            if (s.alpha <= 0)
-                s.kill();
-        });
-        
         logo.scale.set(logoScale, logoScale);
-        if (logoScale > 0.25)
-            logoScale = FlxMath.lerp(logoScale, 0.25, 0.0745);
+        if (logoScale > 1)
+            logoScale = FlxMath.lerp(logoScale, 1, 0.0745);
             
         if (FlxG.keys.justPressed.ENTER && !alreadyHitEnter)
         {
@@ -118,39 +132,14 @@ class TitleState extends MusicSyncedState
     
     override function onBeatHit()
     {
-        inline function createFXSprite()
-        {
-            var s:FlxSprite = logoEffectSprites.recycle(FlxSprite, () ->
-            {
-                final obj:FlxSprite = new FlxSprite();
-                obj.loadGraphic("assets/images/menus/logo_fx.png");
-                obj.scale.set(0.25, 0.25);
-                obj.updateHitbox();
-                obj.alpha = 1;
-                obj.setPosition(logo.x, logo.y);
-                obj.scrollFactor.set(0.9, 0.9);
-                return obj;
-            });
-            
-            s.setPosition(logo.x, logo.y);
-            s.scale.set(0.25, 0.25);
-            s.alpha = 1;
-        }
-        
         beats++;
         
         if (beats < 16 || beats > 30)
         {
             if (beats % 2 == 0)
-            {
-                createFXSprite();
-                logoScale = 0.29;
-            }
+                logoScale = 1.07;
         }
         else
-        {
-            createFXSprite();
-            logoScale = 0.27;
-        }
+            logoScale = 1.05;
     }
 }

@@ -1,8 +1,6 @@
 package states;
 
 import flixel.util.FlxSpriteUtil;
-import openfl.filters.GlowFilter;
-import flixel.addons.effects.FlxTrailArea;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import flixel.graphics.frames.FlxAtlasFrames;
@@ -115,11 +113,11 @@ class MainMenuState extends FlxState
         add(textTitle);
         
         sun = new FlxSprite();
-        sun.loadGraphic("assets/images/menus/sun.png");
+        sun.loadGraphic("assets/images/menu/sun.png");
         sun.scale.set(0.75, 0.75);
         sun.updateHitbox();
         sun.screenCenter();
-        sun.scrollFactor.set(0.5, 0.5);
+        sun.scrollFactor.set(0.8, 0.8);
         sun.color = 0xFF818181;
         add(sun);
         
@@ -140,7 +138,7 @@ class MainMenuState extends FlxState
         for (item in items)
         {
             var spr:FlxSprite = new FlxSprite();
-            spr.frames = FlxAtlasFrames.fromSparrow("assets/images/menus/selection_icons.png", "assets/images/menus/selection_icons.xml");
+            spr.frames = FlxAtlasFrames.fromSparrow("assets/images/menu/selection_icons.png", "assets/images/menu/selection_icons.xml");
             spr.animation.addByPrefix(item.iconID, item.iconID, 0, true);
             spr.updateHitbox();
             spr.animation.play(item.iconID, true);
@@ -159,7 +157,7 @@ class MainMenuState extends FlxState
     inline function createIconSprite(id:String):FlxSprite
     {
         var sprIcons:FlxSprite = new FlxSprite();
-        sprIcons.frames = FlxAtlasFrames.fromSparrow("assets/images/menus/menu_icons.png", "assets/images/menus/menu_icons.xml");
+        sprIcons.frames = FlxAtlasFrames.fromSparrow("assets/images/menu/menu_icons.png", "assets/images/menu/menu_icons.xml");
         sprIcons.animation.addByPrefix("error", "errorIcon", 1, true);
         sprIcons.animation.addByPrefix("export", "exportIcon", 1, true);
         sprIcons.animation.addByPrefix("import", "importIcon", 1, true);
