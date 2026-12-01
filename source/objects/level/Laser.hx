@@ -31,12 +31,10 @@ class Laser extends LevelActor
         warningSprite = makeBeam();
         warningSprite.alpha = 0.5;
         warningSprite.visible = false;
-        warningSprite.scrollFactor.set(0, 0);
         add(warningSprite);
         
         activeSprite = makeBeam();
         activeSprite.visible = false;
-        activeSprite.scrollFactor.set(0, 0);
         add(activeSprite);
         
         setBeamScale(warningSprite, 0);
@@ -87,7 +85,7 @@ class Laser extends LevelActor
     {
         var beam:FlxSprite = new FlxSprite();
         beam.makeGraphic(beamWidth, FlxG.height, FlxColor.TRANSPARENT, true);
-        FlxSpriteUtil.drawRect(beam, 0, 0, beamWidth, FlxG.height, FlxColor.WHITE);
+        FlxSpriteUtil.drawRect(beam, 0, 0, beamWidth, FlxG.height * 2, FlxColor.WHITE);
         beam.updateHitbox();
         syncBeam(beam);
         return beam;

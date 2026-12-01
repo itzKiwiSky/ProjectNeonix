@@ -1,5 +1,7 @@
 package states;
 
+import flixel.util.FlxTimer;
+import states.substates.PausedSubstate;
 import flixel.FlxObject;
 import objects.core.Player;
 import states.substates.GameOverSubstate;
@@ -48,6 +50,7 @@ class PlayState extends MusicSyncedState
     var returnButton:GameUIButton;
     var objectEditorButton:GameUIButton;
     var cameraMotionTime:Float = 0;
+    var isPaused:Bool = false;
     
     static inline var CAMERA_SWAY_X:Float = 8;
     static inline var CAMERA_SWAY_Y:Float = 4;
@@ -156,21 +159,42 @@ class PlayState extends MusicSyncedState
                 return;
             }
             
-            FlxTween.tween(grayscale, {strength: 1}, 2, {
+            FlxTween.tween(grayscale, {strength: 1}, 0.75, {
                 ease: FlxEase.sineOut,
                 type: ONESHOT,
             });
             
-            FlxTween.tween(music, {pitch: 0}, 2, {
-                ease: FlxEase.sineOut,
-                type: ONESHOT,
-            }).onComplete = (t:FlxTween) ->
-                {
-                    final lastTime:Float = music?.time;
-                    music.pause();
-                    Conductor.songPosition = lastTime;
-                    openSubState(new GameOverSubstate());
-                };
+            final deathTime:Float = music.time;
+            music.pause();
+            FlxTimer.wait(0.75, () ->
+            {
+                if (music == null)
+                    return;
+                    
+                final rewindTo:Float = Math.max(songStartTime, deathTime - 10000);
+                music.pitch = 0.5;
+                music.play();
+                FlxTween.tween(music, {pitch: 3}, 4, {
+                    ease: FlxEase.quadIn,
+                    type: ONESHOT,
+                });
+                FlxTween.num(deathTime, rewindTo, 4, {
+                    ease: FlxEase.quadIn,
+                    onComplete: (t:FlxTween) ->
+                    {
+                        if (music == null)
+                            return;
+                            
+                        music.time = songStartTime;
+                        Conductor.songPosition = songStartTime;
+                        needRestart = true;
+                    },
+                }, (n:Float) ->
+                    {
+                        music.time = n;
+                        Conductor.songPosition = n;
+                    });
+            });
         }
         
         super.create();
@@ -248,27 +272,30 @@ class PlayState extends MusicSyncedState
             updatePlaytestTimeControls(elapsed);
         #end
         
-        if (music != null)
+        if (!isPaused)
         {
-            if (music.time >= songEndTime)
+            if (music != null)
             {
-                music.fadeOut(1, 0, (t:FlxTween) ->
+                if (music.time >= songEndTime)
                 {
-                    music.pause();
-                    music.time = songEndTime;
-                });
+                    music.fadeOut(1, 0, (t:FlxTween) ->
+                    {
+                        music.pause();
+                        music.time = songEndTime;
+                    });
+                }
+                Conductor.songPosition = music.time;
+                
+                FlxG.watch.add(music, "time", "music time");
+                FlxG.watch.add(player.hitbox, "y", "player y");
             }
-            Conductor.songPosition = music.time;
+            else if (!playtestMode)
+                Conductor.songPosition = music.time;
+                
+            runtime.update(Conductor.songPosition);
             
-            FlxG.watch.add(music, "time", "music time");
-            FlxG.watch.add(player.hitbox, "y", "player y");
+            gameCam.targetOffset.set(runtime.cameraOffsetX, runtime.cameraOffsetY);
         }
-        else if (!playtestMode)
-            Conductor.songPosition = music.length;
-            
-        runtime.update(Conductor.songPosition);
-        
-        gameCam.targetOffset.set(runtime.cameraOffsetX, runtime.cameraOffsetY);
         
         super.update(elapsed);
         
@@ -294,6 +321,12 @@ class PlayState extends MusicSyncedState
                 returnToEditor();
             else
                 FlxG.switchState(() -> new EditorState());
+        }
+        
+        if (FlxG.keys.justPressed.ESCAPE && !isPaused #if EDITOR_ALLOWED && !playtestMode #end)
+        {
+            isPaused = !isPaused;
+            openSubState(new PausedSubstate());
         }
         
         if (playtestMode)
