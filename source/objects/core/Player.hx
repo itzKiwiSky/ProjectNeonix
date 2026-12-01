@@ -138,6 +138,7 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
                 playerFadeSprite.visible = false;
                 playerSprite.visible = false;
                 dialHealth.visible = false;
+                FlxG.sound.play("assets/sounds/sfx_death.ogg");
                 onKill();
             }
             isKilled = true;
@@ -175,7 +176,9 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
         particleEmitter.setPosition(hitbox.x + hitbox.width * 0.5, hitbox.y + hitbox.height * 0.5);
         particleEmitter.start(true, 0, 12);
         
-        // FlxG.camera.shake(0.1, 0.25);
+        FlxG.sound.play('assets/sounds/sfx_hit${FlxG.random.int(1, 3)}.ogg');
+        
+        FlxG.camera.shake(0.1, 0.25);
         
         updateHealthDial();
     }
