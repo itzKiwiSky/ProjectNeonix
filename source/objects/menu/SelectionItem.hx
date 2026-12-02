@@ -44,6 +44,10 @@ class SelectionItem extends FlxTypedSpriteGroup<FlxSprite>
             icon.animation.addByPrefix(name, name, 1, true);
             
         icon.updateHitbox();
+        
+        if (!names.contains(iconID))
+            return;
+            
         icon.animation.play(iconID);
         
         add(bg);

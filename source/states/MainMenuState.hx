@@ -1,5 +1,7 @@
 package states;
 
+import flixel.util.FlxGradient;
+import objects.menu.PerspectiveGrid;
 import objects.menu.SelectionItem;
 import flixel.util.FlxSpriteUtil;
 import flixel.text.FlxText;
@@ -37,6 +39,9 @@ class MainMenuState extends FlxState
     var currentSelectedItem:String = "";
     
     var canPressButtons:Bool = false;
+    
+    var botGrid:PerspectiveGrid;
+    var topGrid:PerspectiveGrid;
     
     /*
         final names:Array<String> = [
@@ -116,15 +121,6 @@ class MainMenuState extends FlxState
         
         FlxG.camera.follow(camObj, null, 0.4);
         
-        textTitle = new FlxText();
-        textTitle.font = "assets/embed/fonts/nexa_bold.otf";
-        textTitle.size = 22;
-        textTitle.text = "Yay";
-        textTitle.screenCenter(X);
-        textTitle.y = FlxG.height - 90;
-        textTitle.antialiasing = true;
-        add(textTitle);
-        
         sun = new FlxSprite();
         sun.loadGraphic("assets/images/menu/sun.png");
         sun.scale.set(0.75, 0.75);
@@ -133,6 +129,23 @@ class MainMenuState extends FlxState
         sun.scrollFactor.set(0.8, 0.8);
         sun.color = 0xFF818181;
         add(sun);
+        
+        PerspectiveGrid.spacingX = 200;
+        PerspectiveGrid.spacingY = 100;
+        
+        botGrid = new PerspectiveGrid(0, 0, FlxG.width, 200);
+        botGrid.lineColor = 0xFF9921E5;
+        botGrid.updateHitbox();
+        botGrid.screenCenter();
+        botGrid.y = FlxG.height - botGrid.height;
+        add(botGrid);
+        
+        topGrid = new PerspectiveGrid(0, 0, FlxG.width, 200);
+        topGrid.lineColor = 0xFF9921E5;
+        topGrid.updateHitbox();
+        topGrid.screenCenter(X);
+        topGrid.flipY = true;
+        add(topGrid);
         
         if (FlxG.sound.music == null && !FlxG.sound.music.playing)
         {
@@ -144,6 +157,15 @@ class MainMenuState extends FlxState
         
         elements = new FlxTypedGroup<SelectionItem>();
         add(elements);
+        
+        textTitle = new FlxText();
+        textTitle.font = "assets/embed/fonts/nexa_bold.otf";
+        textTitle.size = 22;
+        textTitle.text = "Yay";
+        textTitle.screenCenter(X);
+        textTitle.y = FlxG.height - 90;
+        textTitle.antialiasing = true;
+        add(textTitle);
         
         icons = new FlxTypedGroup<FlxSprite>();
         add(icons);
@@ -164,6 +186,17 @@ class MainMenuState extends FlxState
             ease: FlxEase.backOut,
             onComplete: (t:FlxTween) -> canPressButtons = true,
         });
+        
+        final gradientVig:FlxSprite = new FlxSprite();
+        gradientVig.makeGraphic(FlxG.width, FlxG.height, FlxColor.TRANSPARENT);
+        gradientVig.updateHitbox();
+        gradientVig.screenCenter();
+        
+        final wid:Int = 256;
+        gradientVig.stamp(FlxGradient.createGradientFlxSprite(FlxG.width, wid, [FlxColor.TRANSPARENT, FlxColor.BLACK]), 0, FlxG.height - wid);
+        gradientVig.stamp(FlxGradient.createGradientFlxSprite(FlxG.width, wid, [FlxColor.BLACK, FlxColor.TRANSPARENT]), 0, 0);
+        
+        add(gradientVig);
         
         super.create();
     }
@@ -190,6 +223,12 @@ class MainMenuState extends FlxState
         super.update(elapsed);
         
         scroll += (scrollTarget - scroll) * elapsed * scrollSpeed;
+        
+        botGrid.scrollY -= 200 * elapsed;
+        botGrid.scrollX += 200 * elapsed;
+        
+        topGrid.scrollY += 200 * elapsed;
+        topGrid.scrollX -= 200 * elapsed;
         
         for (i in 0...elements.members.length)
         {

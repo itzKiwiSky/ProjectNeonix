@@ -32,7 +32,10 @@ class SplashState extends FlxState
                 {
                     FlxTween.tween(haxeLogo, {angle: 45, alpha: 0, y: 700}, 2, {
                         ease: FlxEase.backIn,
-                        onComplete: (t:FlxTween) -> {}
+                        onComplete: (t:FlxTween) ->
+                        {
+                            FlxG.switchState(() -> new states.TitleState());
+                        }
                     });
                 });
             }
