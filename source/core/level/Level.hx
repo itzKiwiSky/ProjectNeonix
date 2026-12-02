@@ -10,11 +10,19 @@ import openfl.filesystem.FileStream;
 #end
 import openfl.utils.Assets as OpenFlAssets;
 
+typedef DifficultyMetaData =
+{
+    var stars:Int;
+    var label:String;
+}
+
 typedef LevelMetaData =
 {
     var title:String;
     var artist:String;
+    var charter:String;
     var songFilename:String;
+    var description:String;
     var backgroundID:Int;
     var backgroundColor:Array<Int>;
     var platformColor:Array<Int>;
@@ -22,6 +30,7 @@ typedef LevelMetaData =
     var bpm:Float;
     var songStarting:Float;
     var songEnding:Float;
+    var stars:Int;
 }
 
 typedef EditorMeta =
@@ -52,7 +61,9 @@ class Level
             meta: {
                 title: "",
                 artist: "",
+                charter: "",
                 songFilename: "",
+                description: "",
                 backgroundID: 2,
                 backgroundColor: [62, 118, 158],
                 platformColor: [186, 211, 230],
@@ -60,6 +71,7 @@ class Level
                 bpm: 100.0,
                 songStarting: 0.0,
                 songEnding: -1.0,
+                stars: 0,
             },
             events: [],
             editorMeta: emptyEditorMetadata(),
@@ -89,7 +101,7 @@ class Level
                 json = OpenFlAssets.getText(filename);
             }
         }
-
+        
         return Json.parse(json);
     }
 }
