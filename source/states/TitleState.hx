@@ -27,7 +27,7 @@ class TitleState extends MusicSyncedState
     
     var timer:Float = 0;
     var startY:Float = 200;
-    var amplitude:Float = 10; // How high/low it moves in pixels
+    var amplitude:Float = 5; // How high/low it moves in pixels
     var frequency:Float = 3; // How fast it oscillates
     
     override function create()

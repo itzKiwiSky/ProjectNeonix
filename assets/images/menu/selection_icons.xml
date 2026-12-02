@@ -2,12 +2,12 @@
 <!--
 Created with Funkin Packer v0.1.3 https://neeeoo.github.io/funkin-packer/
 -->
-<TextureAtlas imagePath="texture.png" width="1544" height="1544">
-	<SubTexture name="editorHubBrowse0000" x="1" y="1" width="512" height="512" frameX="-0" frameY="-0" frameWidth="512" frameHeight="512" />
-	<SubTexture name="editorHubSaved0000" x="516" y="1" width="512" height="512" frameX="-0" frameY="-0" frameWidth="512" frameHeight="512" />
-	<SubTexture name="selectionEditor0000" x="1" y="516" width="512" height="512" frameX="-0" frameY="-0" frameWidth="512" frameHeight="512" />
-	<SubTexture name="selectionNormal0000" x="516" y="516" width="512" height="512" frameX="-0" frameY="-0" frameWidth="512" frameHeight="512" />
-	<SubTexture name="selectionPlayerEditor0000" x="1031" y="1" width="512" height="512" frameX="-0" frameY="-0" frameWidth="512" frameHeight="512" />
-	<SubTexture name="settingsHub0000" x="1031" y="516" width="512" height="512" frameX="-0" frameY="-0" frameWidth="512" frameHeight="512" />
-	<SubTexture name="trophieAchieviment0000" x="1" y="1031" width="512" height="512" frameX="-0" frameY="-0" frameWidth="512" frameHeight="512" />
+<TextureAtlas imagePath="menu_icons.png" width="1192" height="918">
+	<SubTexture name="achieviments0000" x="819" y="1" width="338" height="338" frameX="-87" frameY="-87" frameWidth="512" frameHeight="512" />
+	<SubTexture name="editor0000" x="1" y="1" width="422" height="446" frameX="-33" frameY="-33" frameWidth="512" frameHeight="512" />
+	<SubTexture name="normal_mode0000" x="402" y="479" width="446" height="301" frameX="-33" frameY="-178" frameWidth="512" frameHeight="512" />
+	<SubTexture name="online_levels0000" x="1" y="450" width="398" height="397" frameX="-57" frameY="-67" frameWidth="512" frameHeight="512" />
+	<SubTexture name="player_customization0000" x="851" y="668" width="340" height="249" frameX="-83" frameY="-131" frameWidth="512" frameHeight="512" />
+	<SubTexture name="saved_levels0000" x="426" y="1" width="390" height="475" frameX="-61" frameY="-15" frameWidth="512" frameHeight="512" />
+	<SubTexture name="settings0000" x="851" y="342" width="326" height="323" frameX="-89" frameY="-76" frameWidth="512" frameHeight="512" />
 </TextureAtlas>

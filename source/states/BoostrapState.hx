@@ -9,6 +9,7 @@ class BoostrapState extends FlxState
 {
     override function create()
     {
+        SaveUtils.bind("nx_aetheros");
         SaveUtils.applyDefaults(UserPreferences);
         FlxG.switchState(() -> new states.TitleState());
     }

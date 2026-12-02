@@ -1,5 +1,6 @@
 package states;
 
+import objects.menu.SelectionItem;
 import flixel.util.FlxSpriteUtil;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
@@ -25,7 +26,7 @@ class MainMenuState extends FlxState
     var camObj:FlxObject;
     var sun:FlxSprite;
     
-    var elements:FlxTypedGroup<FlxSprite>;
+    var elements:FlxTypedGroup<SelectionItem>;
     var icons:FlxTypedGroup<FlxSprite>;
     
     var scroll:Float = 0;
@@ -36,22 +37,34 @@ class MainMenuState extends FlxState
     var currentSelectedItem:String = "";
     
     var canPressButtons:Bool = false;
+    
+    /*
+        final names:Array<String> = [
+            "achieviments",
+            "editor",
+            "normal_mode",
+            "online_levels",
+            "player_customization",
+            "saved_levels",
+            "settings",
+        ];
+     */
     final items:Array<MenuItem> = [
         /*{
                 title: "Browse Levels",
-                iconID: "editorHubBrowse",
+                iconID: "saved_levels",
                 onClick: function() {},
                 isLocked: true
             },
             {
                 title: "Downloaded Levels ",
-                iconID: "editorHubSaved",
+                iconID: "online_levels",
                 onClick: function() {},
                 isLocked: true
         },*/
         {
             title: "Normal Levels",
-            iconID: "selectionNormal",
+            iconID: "normal_mode",
             onClick: () ->
             {
                 if (FlxG.sound.music != null)
@@ -62,14 +75,14 @@ class MainMenuState extends FlxState
         },
         {
             title: "Player Customization",
-            iconID: "selectionPlayerEditor",
+            iconID: "player_customization",
             onClick: function() {},
             isLocked: false
         },
         #if EDITOR_ALLOWED
         {
             title: "Level Editor",
-            iconID: "selectionEditor",
+            iconID: "editor",
             onClick: () ->
             {
                 if (FlxG.sound.music != null)
@@ -81,13 +94,13 @@ class MainMenuState extends FlxState
         #end
         {
             title: "Settings",
-            iconID: "settingsHub",
+            iconID: "settings",
             onClick: function() {},
             isLocked: false
         },
         /*{
             title: "Achieviments",
-            iconID: "trophieAchieviment",
+            iconID: "achieviments",
             onClick: function() {},
             isLocked: true
         }*/
@@ -129,7 +142,7 @@ class MainMenuState extends FlxState
             FlxG.sound.music.play();
         }
         
-        elements = new FlxTypedGroup<FlxSprite>();
+        elements = new FlxTypedGroup<SelectionItem>();
         add(elements);
         
         icons = new FlxTypedGroup<FlxSprite>();
@@ -137,13 +150,14 @@ class MainMenuState extends FlxState
         
         for (item in items)
         {
-            var spr:FlxSprite = new FlxSprite();
-            spr.frames = FlxAtlasFrames.fromSparrow("assets/images/menu/selection_icons.png", "assets/images/menu/selection_icons.xml");
-            spr.animation.addByPrefix(item.iconID, item.iconID, 0, true);
-            spr.updateHitbox();
-            spr.animation.play(item.iconID, true);
+            // var spr:FlxSprite = new FlxSprite();
+            // spr.frames = FlxAtlasFrames.fromSparrow("assets/images/menu/selection_icons.png", "assets/images/menu/selection_icons.xml");
+            // spr.animation.addByPrefix(item.iconID, item.iconID, 0, true);
+            // spr.updateHitbox();
+            // spr.animation.play(item.iconID, true);
             
-            elements.add(spr);
+            var item:SelectionItem = new SelectionItem(item.iconID);
+            elements.add(item);
         }
         
         FlxTween.tween(camObj, {y: FlxG.height * 0.5}, 1.5, {
