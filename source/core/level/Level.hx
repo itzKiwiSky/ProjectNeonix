@@ -27,6 +27,7 @@ typedef LevelMetaData =
     var backgroundColor:Array<Int>;
     var platformColor:Array<Int>;
     var actorsColor:Array<Int>;
+    var ?palette:Dynamic;
     var bpm:Float;
     var songStarting:Float;
     var songEnding:Float;
@@ -68,6 +69,7 @@ class Level
                 backgroundColor: [62, 118, 158],
                 platformColor: [186, 211, 230],
                 actorsColor: [255, 255, 255],
+                palette: {actor_color: [255, 255, 255]},
                 bpm: 100.0,
                 songStarting: 0.0,
                 songEnding: -1.0,
@@ -102,6 +104,80 @@ class Level
             }
         }
         
-        return Json.parse(json);
+        var data:LevelData = Json.parse(json);
+        migrateShapeTracks(data);
+        return data;
+    }
+
+    static function migrateShapeTracks(data:LevelData)
+    {
+        if (data.events == null)
+            return;
+
+        var additions:Array<TimelineEvent> = [];
+        var shapeIndex:Int = 0;
+        for (event in data.events.copy())
+        {
+            if (event.object != "shape" || event.tracks == null)
+                continue;
+            if (event.id == null || event.id == "")
+                event.id = 'shape_${shapeIndex++}';
+
+            var propertyNames:Map<String, String> = [
+                "x" => "x",
+                "y" => "y",
+                "scale" => "scale",
+                "angle" => "angle",
+                "alpha" => "alpha"
+            ];
+            for (channelName in Reflect.fields(event.tracks))
+            {
+                var property = propertyNames.get(channelName);
+                if (property == null)
+                    continue;
+                var rawKeys:Array<Dynamic> = Reflect.field(event.tracks, channelName);
+                if (rawKeys == null)
+                    continue;
+                for (key in rawKeys)
+                {
+                    var keyTime:Dynamic = Reflect.field(key, "t");
+                    var value:Dynamic = Reflect.field(key, "value");
+                    if (value == null)
+                        continue;
+                    var t:Float = keyTime == null ? 0 : keyTime;
+                    var dur:Dynamic = Reflect.field(key, "dur");
+                    var easing:Dynamic = Reflect.field(key, "ease");
+                    additions.push({
+                        time: event.time + t,
+                        object: "transform_actor",
+                        lead: 0,
+                        params: {
+                            target: event.id,
+                            property: property,
+                            value: value,
+                            relative: false,
+                            duration: dur == null ? 0 : dur,
+                            easing: easing == null ? "linear" : easing
+                        }
+                    });
+                }
+            }
+            event.tracks = null;
+        }
+
+        for (event in additions)
+        {
+            if (event.params != null)
+            {
+                var target:Dynamic = Reflect.field(event.params, "target");
+                if (target == null || target == "")
+                {
+                    var shapeId:String = null;
+                    // Níveis antigos não tinham id: a forma não pode ser alvo de forma segura.
+                    continue;
+                }
+            }
+            data.events.push(event);
+        }
     }
 }

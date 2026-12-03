@@ -108,6 +108,13 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             target: FieldTarget.Root,
             step: 10,
             defaultValue: 0
+        },
+        {
+            key: "parent",
+            label: "Parent Group",
+            kind: FieldKind.Text,
+            target: FieldTarget.Root,
+            defaultValue: ""
         }
     ];
     
@@ -230,6 +237,9 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         meta.backgroundColor = meta.backgroundColor ?? LevelRuntime.DEFAULT_BG.copy();
         meta.platformColor = meta.platformColor ?? LevelRuntime.DEFAULT_PLATFORM.copy();
         meta.actorsColor = meta.actorsColor ?? LevelRuntime.DEFAULT_ACTORS.copy();
+        meta.palette = meta.palette ?? {};
+        if (Reflect.field(meta.palette, "actor_color") == null)
+            Reflect.setField(meta.palette, "actor_color", meta.actorsColor.copy());
         meta.songStarting = meta.songStarting ?? 0;
         meta.songEnding = meta.songEnding ?? -1;
         runtime.applyMeta();
@@ -261,6 +271,14 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         addColorRow("Platform", meta.platformColor, rowY);
         rowY += 36;
         addColorRow("Actors", meta.actorsColor, rowY);
+        rowY += 36;
+        for (name in Reflect.fields(meta.palette))
+        {
+            var rgb:Dynamic = Reflect.field(meta.palette, name);
+            if (Std.isOfType(rgb, Array))
+                addColorRow('Palette ${name}', cast rgb, rowY);
+            rowY += 36;
+        }
     }
     
     function addLabeledInputText(posY:Float, text:String = "", initial:String = "", changed:String->Void)
@@ -923,6 +941,12 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
                 kind: FieldKind.Text,
                 target: FieldTarget.Root,
                 defaultValue: ""
+            });
+            fields.push({
+                key: "color_key",
+                label: "Color Key",
+                kind: FieldKind.Text,
+                defaultValue: "actor_color"
             });
             fields.push({
                 key: "persistent",

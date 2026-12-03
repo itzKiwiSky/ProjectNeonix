@@ -47,6 +47,18 @@ class EditorTimelineEvent
     
     static function displayName(event:TimelineEvent):String
     {
+        if (event.object == "actor_group" && event.params != null)
+        {
+            var name:Dynamic = Reflect.field(event.params, "name");
+            if (Std.isOfType(name, String) && name != "")
+                return 'group ${name}';
+        }
+        if (event.object == "palette_color" && event.params != null)
+        {
+            var key:Dynamic = Reflect.field(event.params, "key");
+            if (Std.isOfType(key, String) && key != "")
+                return 'palette ${key}';
+        }
         if (event.object == "send_event" && event.params != null)
         {
             var name:Dynamic = Reflect.field(event.params, "name");

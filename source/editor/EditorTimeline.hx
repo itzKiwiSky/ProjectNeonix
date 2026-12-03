@@ -30,6 +30,8 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
     var staticMemberCount:Int = 0;
     var lastLayoutCursorTime:Null<Float>;
     var layoutDirty:Bool = true;
+    var allEvents:Array<TimelineEvent> = [];
+    var currentGroupId:Null<String> = null;
     
     public function new()
     {
@@ -106,16 +108,50 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
     // recria todas as barras a partir de uma lista de eventos
     public function setEvents(events:Array<TimelineEvent>, ?laneOverrides:Array<Null<Int>>)
     {
+        allEvents = events.copy();
+        currentGroupId = null;
         destroyEventSprites();
         laneOffset = 0;
         
         for (i in 0...events.length)
         {
+            var event = events[i];
+            if (event.parent != null && event.parent != "")
+                continue;
+            if (event.object != "actor_group" && event.parent != null)
+                continue;
             var lane:Null<Int> = laneOverrides != null && i < laneOverrides.length ? laneOverrides[i] : null;
-            addEvent(events[i], false, lane);
+            addEvent(event, false, lane);
         }
         
         relayout();
+    }
+
+    public function enterGroup(groupId:String)
+    {
+        if (groupId == null || groupId == "")
+            return;
+        currentGroupId = groupId;
+        destroyEventSprites();
+        laneOffset = 0;
+        for (event in allEvents)
+        {
+            if (event.object == "actor_group")
+            {
+                if (event.parent == groupId)
+                    addEvent(event, false);
+            }
+            else if (event.parent == groupId)
+            {
+                addEvent(event, false);
+            }
+        }
+        relayout();
+    }
+
+    public function exitGroup()
+    {
+        setEvents(allEvents);
     }
     
     public function addEvent(e:TimelineEvent, doLayout:Bool = true, ?laneOverride:Null<Int>)

@@ -52,6 +52,7 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
     public var timelineRotation(default, null):Float = 0;
     public var timelineScaleX(default, null):Float = 1;
     public var timelineScaleY(default, null):Float = 1;
+    public var actorColorKey(default, null):String = "actor_color";
     
     public var tintByActorsColor:Bool = true; // no LevelActor; a piscina põe false se o spike.png tem cores próprias
     
@@ -176,11 +177,20 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
     {
         event = e;
         trackSet = new TrackSet(e == null ? null : e.tracks);
+        if (e != null && e.params != null)
+        {
+            var colorKey:Dynamic = Reflect.field(e.params, "color_key");
+            if (Std.isOfType(colorKey, String) && colorKey != "")
+                actorColorKey = colorKey;
+        }
         return e;
     }
     
     public inline function channel(name:String, def:Float):Float
         return trackSet.valueAt(name, currentTime - time, def);
+
+    public function timelineProperty(property:String, base:Float):Float
+        return transformValue(property, base, currentTime);
         
     // events //
     public function onWaiting() {}
@@ -224,8 +234,11 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
             return false;
         if (!Std.isOfType(value, Int) && !Std.isOfType(value, Float))
             return false;
-        if (property == "scale_x" || property == "scale_y")
+        if (property == "scale_x" || property == "scale_y" || property == "scale")
             if (value <= 0)
+                return false;
+        if (property == "alpha")
+            if (value < 0)
                 return false;
         if (duration != null && (!Std.isOfType(duration, Int) && !Std.isOfType(duration, Float)))
             return false;
@@ -238,7 +251,10 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
     }
 
     static inline function isTransformProperty(property:String):Bool
-        return property == "move_x" || property == "move_y" || property == "rotate" || property == "scale_x" || property == "scale_y";
+        return property == "move_x" || property == "move_y" || property == "rotate"
+            || property == "scale_x" || property == "scale_y"
+            || property == "x" || property == "y" || property == "scale"
+            || property == "angle" || property == "alpha";
 
     function transformValue(property:String, base:Float, now:Float):Float
     {
@@ -266,7 +282,7 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
 
             var from:Float = valueOnSegment(source.time, segmentStart, segmentFrom, segmentTo, segmentDuration, segmentEase);
             if (Reflect.field(source.params, "relative") == true)
-                target = property == "scale_x" || property == "scale_y" ? from * target : from + target;
+                target = property == "scale_x" || property == "scale_y" || property == "scale" ? from * target : from + target;
             segmentStart = source.time;
             segmentFrom = from;
             segmentTo = target;

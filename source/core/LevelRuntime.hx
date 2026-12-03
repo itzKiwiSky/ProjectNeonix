@@ -22,6 +22,7 @@ class LevelRuntime
     public var effects(default, null):EffectManager;
     public var active(default, null):FlxTypedGroup<LevelActor>; // só quem está dentro da janela de tempo
     public var actorsColor(default, null):FlxColor = FlxColor.WHITE; // a cor do momento, decidida pelo efeito
+    public var palette(default, null):Map<String, FlxColor> = [];
     public var cameraOffsetX(default, null):Float = 0;
     public var cameraOffsetY(default, null):Float = 0;
     
@@ -64,6 +65,25 @@ class LevelRuntime
         effects.setBase("bg_color", [bg[0], bg[1], bg[2]]);
         effects.setBase("platform_color", [plat[0], plat[1], plat[2]]);
         effects.setBase("actors_color", [act[0], act[1], act[2]]);
+        actorsColor = FlxColor.fromRGB(act[0], act[1], act[2]);
+
+        palette = [];
+        palette.set("actor_color", actorsColor);
+        if (data.meta.palette != null)
+        {
+            for (name in Reflect.fields(data.meta.palette))
+            {
+                var rgb:Dynamic = Reflect.field(data.meta.palette, name);
+                if (Std.isOfType(rgb, Array))
+                {
+                    var values:Array<Dynamic> = cast rgb;
+                    palette.set(name, FlxColor.fromRGB(
+                        values.length > 0 ? values[0] : 255,
+                        values.length > 1 ? values[1] : 255,
+                        values.length > 2 ? values[2] : 255));
+                }
+            }
+        }
     }
     
     public function clear()
@@ -83,7 +103,7 @@ class LevelRuntime
     public function eventsChanged()
     {
         effects.rebuild(data.events);
-        timelineEvents = [for (e in data.events) if (e.object == "send_event" || e.object == "transform_actor" || e.object == "kill_actor") e];
+        timelineEvents = [for (e in data.events) if (e.object == "send_event" || e.object == "transform_actor" || e.object == "kill_actor" || e.object == "palette_color") e];
         timelineEvents.sort((a, b) ->
         {
             if (a.time != b.time)
@@ -163,11 +183,68 @@ class LevelRuntime
         lastTimelineTime = now;
         
         effects.apply(now);
+        applyPaletteToNow(now);
         
         // o grupo só repassa a cor aos sprites quando ela muda, então isso custa quase nada
         for (a in active)
             if (a.tintByActorsColor)
-                a.color = actorsColor;
+            {
+                var keyed = palette.get(a.actorColorKey);
+                a.color = keyed == null ? actorsColor : keyed;
+            }
+    }
+
+    function applyPaletteToNow(now:Float)
+    {
+        if (data == null)
+            return;
+
+        var act:Array<Int> = data.meta.actorsColor ?? DEFAULT_ACTORS;
+        palette.set("actor_color", FlxColor.fromRGB(act[0], act[1], act[2]));
+        if (data.meta.palette != null)
+        {
+            for (name in Reflect.fields(data.meta.palette))
+            {
+                var rgb:Dynamic = Reflect.field(data.meta.palette, name);
+                if (Std.isOfType(rgb, Array))
+                {
+                    var values:Array<Dynamic> = cast rgb;
+                    palette.set(name, FlxColor.fromRGB(
+                        values.length > 0 ? values[0] : 255,
+                        values.length > 1 ? values[1] : 255,
+                        values.length > 2 ? values[2] : 255));
+                }
+            }
+        }
+
+        for (e in data.events)
+        {
+            if (e.object != "palette_color" || e.time > now || e.params == null)
+                continue;
+            var key:Dynamic = Reflect.field(e.params, "key");
+            if (!Std.isOfType(key, String) || key == "")
+                continue;
+            var r:Dynamic = Reflect.field(e.params, "r");
+            var g:Dynamic = Reflect.field(e.params, "g");
+            var b:Dynamic = Reflect.field(e.params, "b");
+            if (r == null || g == null || b == null)
+                continue;
+            var duration:Dynamic = Reflect.field(e.params, "duration");
+            var dur:Float = duration == null ? 0 : duration;
+            var target = FlxColor.fromRGB(Std.int(r), Std.int(g), Std.int(b));
+            var base = palette.get(key);
+            if (base == null)
+                base = actorsColor;
+            var t:Float = dur <= 0 ? 1 : Math.max(0, Math.min(1, (now - e.time) / dur));
+            var easingName:Dynamic = Reflect.field(e.params, "easing");
+            var ease = easingName == null ? null : Shared.easingFunctions.get(easingName);
+            if (ease == null)
+                ease = Shared.easingFunctions.get("linear");
+            palette.set(key, FlxColor.fromRGB(
+                Std.int(base.red + (target.red - base.red) * ease(t)),
+                Std.int(base.green + (target.green - base.green) * ease(t)),
+                Std.int(base.blue + (target.blue - base.blue) * ease(t))));
+        }
     }
 
     function resetAndReplayTimelineEvents(now:Float)
@@ -204,7 +281,7 @@ class LevelRuntime
 
             var found:Bool = false;
             for (a in all)
-                if (a.event.id == target)
+                if (a.event.id == target || actorBelongsToGroup(a, target))
                 {
                     if (!a.addTimelineTransform(source))
                         trace('Parâmetros inválidos em transform_actor para o ator "${target}".');
@@ -250,6 +327,27 @@ class LevelRuntime
                 continue;
             a.onTimelineEvent(name, source);
         }
+    }
+
+    function actorBelongsToGroup(actor:LevelActor, groupId:String):Bool
+    {
+        var parent:String = actor.event == null ? null : actor.event.parent;
+        while (parent != null && parent != "")
+        {
+            if (parent == groupId)
+                return true;
+            var next:String = null;
+            for (e in data.events)
+                if (e.object == "actor_group" && e.id == parent)
+                {
+                    next = e.parent;
+                    break;
+                }
+            if (next == null)
+                break;
+            parent = next;
+        }
+        return false;
     }
     
     public function collide(obj:FlxObject):Bool

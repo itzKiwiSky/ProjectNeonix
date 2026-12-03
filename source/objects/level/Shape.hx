@@ -65,13 +65,13 @@ class Shape extends LevelActor
     
     function apply(phaseAlpha:Float)
     {
-        curX = channel("x", baseX);
-        curY = channel("y", baseY);
-        curScale = channel("scale", 1);
-        curAngle = channel("angle", 0);
+        curX = timelineProperty("x", channel("x", baseX));
+        curY = timelineProperty("y", channel("y", baseY));
+        curScale = timelineProperty("scale", channel("scale", 1));
+        curAngle = timelineProperty("angle", channel("angle", 0));
         
         body.visible = true;
-        body.alpha = phaseAlpha * FlxMath.bound(channel("alpha", 1), 0, 1);
+        body.alpha = phaseAlpha * FlxMath.bound(timelineProperty("alpha", channel("alpha", 1)), 0, 1);
         body.scale.set(curScale, curScale);
         body.updateHitbox(); // o retângulo de colisão acompanha a escala
         body.angle = curAngle;

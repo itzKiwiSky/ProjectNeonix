@@ -101,7 +101,7 @@ class ActorManager
                 key: "property",
                 label: "Property",
                 kind: DropdownString,
-                options: ["move_x", "move_y", "rotate", "scale_x", "scale_y"],
+                options: ["move_x", "move_y", "rotate", "scale_x", "scale_y", "x", "y", "scale", "angle", "alpha"],
                 defaultValue: "move_x"
             },
             {
@@ -140,6 +140,64 @@ class ActorManager
                 label: "Target ID",
                 kind: Text,
                 defaultValue: ""
+            }
+        ]);
+        registerMapEvent("actor_group", [
+            {
+                key: "name",
+                label: "Group Name",
+                kind: Text,
+                defaultValue: "Group"
+            }
+        ]);
+        registerMapEvent("palette_color", [
+            {
+                key: "key",
+                label: "Palette Key",
+                kind: Text,
+                defaultValue: "actor_color"
+            },
+            {
+                key: "r",
+                label: "Red",
+                kind: Number,
+                step: 5,
+                min: 0,
+                max: 255,
+                defaultValue: 255
+            },
+            {
+                key: "g",
+                label: "Green",
+                kind: Number,
+                step: 5,
+                min: 0,
+                max: 255,
+                defaultValue: 255
+            },
+            {
+                key: "b",
+                label: "Blue",
+                kind: Number,
+                step: 5,
+                min: 0,
+                max: 255,
+                defaultValue: 255
+            },
+            {
+                key: "duration",
+                label: "Duration",
+                kind: Number,
+                step: 100,
+                min: 0,
+                defaultValue: 0
+            },
+            {
+                key: "easing",
+                label: "Easing",
+                kind: DropdownString,
+                options: EffectManager.easingNames(),
+                defaultValue: "linear"
             }
         ]);
     }
