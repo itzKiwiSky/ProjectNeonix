@@ -69,11 +69,10 @@ class FPSCounter extends TextField
     public dynamic function updateText():Void
     { // so people can override it in hscript
         text = 'FPS: ${currentFPS}' + '\nMemory: ${FlxStringUtil.formatBytes(memoryMegas)}';
-        
         textColor = (currentFPS < FlxG.drawFramerate * 0.5) ? FlxColor.RED : FlxColor.WHITE;
     }
     
     inline function get_memoryMegas():Float
-        return Gc.memInfo64(cpp.vm.Gc.MEM_INFO_USAGE);
+        return Gc.memInfo64(Gc.MEM_INFO_USAGE);
 }
 #end

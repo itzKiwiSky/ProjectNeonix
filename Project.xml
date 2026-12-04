@@ -93,9 +93,19 @@
 
 	<haxedef name='no-deprecation-warnings' />
 
+	<section if="debug">
+		<prebuild cmd="haxe -cp tools --run tools.Prebuild" />
+
+		<!-- Runs after the build finishes -->
+		<postbuild cmd="haxe -cp tools --run tools.Postbuild" />
+	</section>
+
 	<!-- _________________________________ Custom _______________________________ -->
 
 	<!--Place
 	custom nodes like icons here-->
 	<haxeflag name="-v" if="debug" />
+	<define name="HXCPP_VERBOSE" if="debug" />
+	<haxedef name="HXCPP_COMPILE_THREADS" value="8" />
+
 </project>
