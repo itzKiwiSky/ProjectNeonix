@@ -33,11 +33,9 @@ class GameUIColorPicker extends GameUIBox implements EngineUIEvent
         addBelow(displayColor);
         
         var testText:FlxText = new FlxText();
-        testText.size = 16;
+        testText.size = 14;
         testText.text = "Hello world";
         addBelow(testText);
-        
-        addSameLine(testText.clone());
     }
     
     function addBelow(obj:FlxSprite)
