@@ -11,6 +11,6 @@ class BoostrapState extends FlxState
     {
         SaveUtils.bind("nx_aetheros");
         SaveUtils.applyDefaults(UserPreferences);
-        FlxG.switchState(() -> new states.DebugState());
+        FlxG.switchState(() -> new states.TitleState());
     }
 }

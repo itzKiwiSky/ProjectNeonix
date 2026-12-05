@@ -11,10 +11,22 @@ import flixel.FlxSprite;
 class LevelSelectState extends MusicSyncedSubstate
 {
     var beatCount:Int = 0;
+    var vignette:FlxSprite;
     
     override function create()
     {
         FlxG.camera.bgColor = 0xFF090312;
+        
+        vignette = new FlxSprite();
+        vignette.makeGraphic(FlxG.width, FlxG.height, FlxColor.TRANSPARENT);
+        
+        final wid:Int = 256;
+        vignette.stamp(FlxGradient.createGradientFlxSprite(FlxG.width, wid, [FlxColor.TRANSPARENT, FlxColor.BLACK]), 0, FlxG.height - wid);
+        vignette.stamp(FlxGradient.createGradientFlxSprite(FlxG.width, wid, [FlxColor.BLACK, FlxColor.TRANSPARENT]), 0, 0);
+        vignette.stamp(FlxGradient.createGradientFlxSprite(wid, FlxG.height, [FlxColor.BLACK, FlxColor.TRANSPARENT], 1, 0), 0, 0);
+        vignette.stamp(FlxGradient.createGradientFlxSprite(wid, FlxG.height, [FlxColor.TRANSPARENT, FlxColor.BLACK], 1, 0), FlxG.width - wid, 0);
+        vignette.updateHitbox();
+        
         super.create();
     }
     
@@ -29,21 +41,6 @@ class LevelSelectState extends MusicSyncedSubstate
     }
 }
 
-class Vignette extends FlxSprite
-{
-    public function new()
-    {
-        super();
-        makeGraphic(FlxG.width, FlxG.height, FlxColor.TRANSPARENT);
-        
-        final wid:Int = 256;
-        stamp(FlxGradient.createGradientFlxSprite(FlxG.width, wid, [FlxColor.TRANSPARENT, FlxColor.BLACK]), 0, FlxG.height - wid);
-        stamp(FlxGradient.createGradientFlxSprite(FlxG.width, wid, [FlxColor.BLACK, FlxColor.TRANSPARENT]), 0, 0);
-        stamp(FlxGradient.createGradientFlxSprite(wid, FlxG.height, [FlxColor.BLACK, FlxColor.TRANSPARENT], 1, 0), 0, 0);
-        stamp(FlxGradient.createGradientFlxSprite(wid, FlxG.height, [FlxColor.TRANSPARENT, FlxColor.BLACK], 1, 0), FlxG.width - wid, 0);
-    }
-}
-
 class TransitionSprite extends FlxSprite
 {
     public function new()
@@ -51,6 +48,7 @@ class TransitionSprite extends FlxSprite
         super();
         
         makeGraphic(FlxG.width, FlxG.height, FlxColor.TRANSPARENT);
+        updateHitbox();
         
         final vertices:Array<FlxPoint> = [
             FlxPoint.get(0, 0),
