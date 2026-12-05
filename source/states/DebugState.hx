@@ -19,9 +19,11 @@ class DebugState extends FlxState
     
     override function create()
     {
-        // FlxG.camera.bgColor = 0xFF333333;
+        FlxG.camera.bgColor = 0xFF333333;
         
-        add(new Vignette());
+        var spr:FlxSprite = new TransitionSprite();
+        spr.screenCenter();
+        add(spr);
         
         super.create();
     }
@@ -58,16 +60,13 @@ class TransitionSprite extends FlxSprite
         final vertices:Array<FlxPoint> = [
             FlxPoint.get(0, 0),
             FlxPoint.get(FlxG.width, 0),
-            FlxPoint.get(FlxG.width, FlxG.height),
+            FlxPoint.get(FlxG.width - 360, FlxG.height),
             FlxPoint.get(0, FlxG.height),
         ];
         
-        final vLine:Array<FlxPoint> = [];
-        
         FlxSpriteUtil.drawPolygon(this, vertices, 0xFF090312);
-        FlxSpriteUtil.drawPolygon(this, vLine, 0xFF090312);
         
-        for (v in vertices.concat(vLine))
-            v.put();
+        for (v in vertices)
+            v.destroy();
     }
 }

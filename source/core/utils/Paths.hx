@@ -42,6 +42,21 @@ class Paths
         var p = split(ref);
         return p.scheme == null ? p.path : SCHEMES.get(p.scheme) + p.path;
     }
+
+    public static function canonicalSongRef(ref:Null<String>):String
+    {
+        final value:String = songRef(ref);
+        final parsed:PathScheme = split(value);
+        if (parsed.scheme == "builtin" && Path.extension(parsed.path).toLowerCase() == "ogg")
+            return 'builtin:${Path.withoutExtension(parsed.path)}';
+        return value;
+    }
+
+    static function builtinSongPath(path:String):String
+    {
+        final audioPath:String = Path.extension(path) == "" ? '$path.ogg' : path;
+        return Path.normalize(Path.join([SCHEMES.get("builtin"), audioPath]));
+    }
     
     // o que o level diz; vazio cai na convenção
     public static function songRef(songFilename:Null<String>):String
@@ -51,6 +66,11 @@ class Paths
     public static function resolve(ref:String, levelDir:String):String
     {
         var p = split(ref);
+        if (p.scheme == "builtin")
+            return builtinSongPath(p.path);
+        final levelPath:PathScheme = split(levelDir);
+        if (p.scheme == null && levelPath.scheme == "builtin_level")
+            return Path.normalize(Path.join(["assets", "data", levelPath.path, p.path]));
         return p.scheme != null ? normalizePath(ref) : Path.join([levelDir, p.path]);
     }
     
@@ -60,9 +80,23 @@ class Paths
         
         if (p.scheme != null)
         {
-            final id = normalizePath(ref);
+            final id:String = p.scheme == "builtin" ? builtinSongPath(p.path) : normalizePath(ref);
             // sem filtrar por tipo: dependendo do project.xml o .ogg é registrado como SOUND ou MUSIC
             return OpenFlAssets.exists(id) ? OpenFlAssets.getSound(id) : null;
+        }
+
+        final levelPath:PathScheme = split(levelDir);
+        if (levelPath.scheme == "builtin_level")
+        {
+            final filePath:String = Path.normalize(Path.join(["assets", "data", levelPath.path, p.path]));
+            final assetId:String = 'datalib:$filePath';
+            if (OpenFlAssets.exists(assetId))
+                return OpenFlAssets.getSound(assetId);
+            #if sys
+            if (new OpenFlFile(filePath).exists)
+                return Sound.fromFile(filePath);
+            #end
+            return null;
         }
         
         #if sys
@@ -74,6 +108,19 @@ class Paths
         #else
         return null;
         #end
+    }
+
+    public static function loadBuiltinLevelFile(levelName:String, filename:String):Null<String>
+    {
+        final path:String = Path.normalize(Path.join(["assets", "data", levelName, filename]));
+        final assetId:String = 'datalib:$path';
+        if (OpenFlAssets.exists(assetId, AssetType.TEXT))
+            return OpenFlAssets.getText(assetId);
+        #if sys
+        if (new OpenFlFile(path).exists)
+            return readExternalText(path);
+        #end
+        return null;
     }
     
     public static function loadLevelData(ref:String):Null<String>

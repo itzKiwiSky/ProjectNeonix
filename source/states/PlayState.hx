@@ -59,12 +59,13 @@ class PlayState extends MusicSyncedState
     
     var grayscale:GrayscaleShader;
     
-    public function new(?playtestData:LevelData, ?playtestMusicAsset:Sound, playtestStartTime:Float = 0)
+    public function new(?playtestData:LevelData, ?playtestMusicAsset:Sound, playtestStartTime:Float = 0, ?levelPath:String)
     {
         super();
         this.playtestData = playtestData;
         this.playtestMusicAsset = playtestMusicAsset;
         this.playtestStartTime = playtestStartTime;
+        this.levelPath = levelPath == null ? "" : levelPath;
         playtestMode = playtestData != null;
     }
     
@@ -217,7 +218,24 @@ class PlayState extends MusicSyncedState
     
     function reloadLevelData()
     {
-        var level:LevelData = playtestData == null ? Level.loadJsonData(Paths.loadLevelData('builtin:$levelName.json'), true) : playtestData;
+        var levelDir:String = levelPath == "" ? "" : Path.directory(levelPath);
+        var level:LevelData;
+        if (playtestData != null)
+            level = playtestData;
+        else if (levelPath != "")
+            level = Level.load(levelPath);
+        else
+        {
+            final packagedLevel:Null<LevelData> = Level.loadBuiltinPackage(levelName);
+            if (packagedLevel != null)
+            {
+                level = packagedLevel;
+                levelDir = 'builtin_level:$levelName';
+            }
+            else
+                level = Level.loadJsonData(Paths.loadLevelData('builtin:$levelName.json'), true);
+        }
+
         runtime.load(level);
         Conductor.changeBPM(level.meta.bpm ?? 110);
         
@@ -241,7 +259,7 @@ class PlayState extends MusicSyncedState
         }
         
         var ref:String = Paths.songRef(level.meta.songFilename);
-        var sound:Sound = Paths.loadSong(ref, Path.directory(levelPath));
+        var sound:Sound = Paths.loadSong(ref, levelDir);
         if (sound != null)
         {
             music = FlxG.sound.create(sound);
@@ -250,6 +268,8 @@ class PlayState extends MusicSyncedState
             Conductor.songPosition = songStartTime;
             music.play(true, songStartTime);
         }
+        else if (level.meta.songFilename != null && level.meta.songFilename != "")
+            trace('Level audio not found: ref="$ref", searched "${Paths.resolve(ref, levelDir)}".');
     }
     
     function configureSongRange(configuredStart:Float, configuredEnd:Float)

@@ -104,6 +104,8 @@
 
 	<!--Place
 	custom nodes like icons here-->
-	<haxedef name="HXCPP_COMPILE_THREADS" value="8" />
+	<haxeflag name="-v" if="debug" />
+	<define name="HXCPP_COMPILE_THREADS" value="8" />
+	<define name="HXCPP_VERBOSE" if="debug" />
 
 </project>

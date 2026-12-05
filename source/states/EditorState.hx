@@ -10,6 +10,7 @@ import ui.GameUIInputText;
 import ui.GameUICheckbox;
 import ui.GameUIDropdownMenu;
 import haxe.Json;
+import sys.FileSystem;
 import sys.io.File;
 import ui.GameUIBox;
 import flixel.FlxBasic;
@@ -362,7 +363,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             pauseSong();
             var dialog:FileDialog = new FileDialog();
             dialog.onSelect.add((path:String) -> saveLevel(path));
-            dialog.browse(FileDialogType.SAVE, "json", null, "Save Level");
+            dialog.browse(FileDialogType.SAVE, "json", "myLevel.json", "Save Level Package");
         });
         
         space = padding + btnSaveLevel.x + btnSaveLevel.width;
@@ -788,7 +789,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     }
     
     inline function loadLevel(path:String)
-        applyLevel(Level.loadJsonData(path), Path.directory(path));
+        applyLevel(Level.load(path), Path.directory(path));
         
     inline function createEmptyLevel()
         applyLevel(Level.emptyLevel());
@@ -803,26 +804,36 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     
     function saveLevel(path:String)
     {
-        if (!StringTools.endsWith(path, ".json"))
-            path += ".json";
-            
-        // a música viaja junto com o level: copia para a pasta e aponta o meta para ela
-        var hasScheme = Paths.split(levelData.meta.songFilename ?? "").scheme != null;
-        if (loadedMusicPath != "" && !hasScheme)
+        final selectedName:String = Path.withoutDirectory(path).toLowerCase();
+        var packageDir:String = selectedName == "meta.json"
+            ? Path.directory(path)
+            : Path.withoutExtension(path);
+        if (packageDir == "")
+            packageDir = ".";
+        if (!FileSystem.exists(packageDir))
+            FileSystem.createDirectory(packageDir);
+
+        final songRef:String = levelData.meta.songFilename ?? "";
+        final songScheme:Null<String> = Paths.split(songRef).scheme;
+        if (loadedMusicPath != "" && songScheme == null)
         {
-            var target = Path.join([Path.directory(path), "audio.ogg"]);
+            final target:String = Path.join([packageDir, "audio.ogg"]);
             if (Path.normalize(loadedMusicPath) != Path.normalize(target))
                 File.copy(loadedMusicPath, target);
             levelData.meta.songFilename = "audio.ogg";
         }
+        else if (songScheme == "builtin")
+            levelData.meta.songFilename = Paths.canonicalSongRef(songRef);
         
         if (levelData.editorMeta == null)
             levelData.editorMeta = Level.emptyEditorMetadata();
         levelData.editorMeta.eventLanes = editorTimeline.getLaneOverrides();
         
-        currentLevelDir = Path.directory(path);
+        currentLevelDir = packageDir;
         trace(currentLevelDir);
-        File.saveContent(path, Json.stringify(levelData));
+        Level.savePackage(Path.join([packageDir, "meta.json"]), levelData);
+        if (loadedMusicPath != "" && songScheme == null)
+            loadedMusicPath = Path.join([packageDir, "audio.ogg"]);
     }
     
     function rebuildEventUI()
