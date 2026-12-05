@@ -14,7 +14,7 @@ import flixel.util.FlxColor;
 
 class Sawblade extends LevelActor
 {
-    static inline var BASE_SIZE:Int = 128;
+    static inline var BASE_SIZE:Int = 160;
     static inline var HITBOX_SIZE:Int = 96;
     
     var sawSprite:FlxSprite;
@@ -196,14 +196,7 @@ class Sawblade extends LevelActor
         var target:FlxSprite = Std.downcast(obj, FlxSprite);
         if (phase != Active || target == null || !sawSprite.visible)
             return false;
-
-        return Collision.ellipseSprite(
-            sawHitbox.x + sawHitbox.width * 0.5,
-            sawHitbox.y + sawHitbox.height * 0.5,
-            sawHitbox.width * 0.5,
-            sawHitbox.height * 0.5,
-            sawHitbox.angle,
-            target
-        );
+            
+        return Collision.ellipseSprite(sawHitbox.x + sawHitbox.width * 0.5, sawHitbox.y + sawHitbox.height * 0.5, sawHitbox.width * 0.5, sawHitbox.height * 0.5, sawHitbox.angle, target);
     }
 }

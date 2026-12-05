@@ -15,7 +15,7 @@ class MusicSyncedState extends FlxTransitionableState
     
     override function create()
     {
-        // FlxTransitionableState.defaultTransIn = new TransitionData(TransitionType.FADE, FlxColor.BLACK, 1, new FlxPoint(0, -1), null, null);
+        FlxTransitionableState.defaultTransIn = new TransitionData(TransitionType.FADE, FlxColor.BLACK, 1, new FlxPoint(0, -1), null, null);
         // FlxTransitionableState.defaultTransOut = new TransitionData(TransitionType.FADE, FlxColor.BLACK, 0.6, new FlxPoint(0, 1), null, null);
         // transIn = FlxTransitionableState.defaultTransIn;
         
@@ -60,10 +60,4 @@ class MusicSyncedState extends FlxTransitionableState
         FlxG.switchState(() -> cast Type.createInstance(next, []));
         trace('Switching to a $next.');
     }
-    /*function stageFunc(func:Stage->Void)
-        {
-            var stage = PlayState.stage;
-            if (stage != null && stage.exists && stage.active)
-                func(stage);
-    }*/
 }

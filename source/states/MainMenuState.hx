@@ -113,6 +113,8 @@ class MainMenuState extends FlxState
     
     override function create()
     {
+        FlxG.camera.bgColor = 0xFF090312;
+        
         persistentDraw = persistentUpdate = true;
         camObj = new FlxObject();
         camObj.screenCenter();

@@ -95,6 +95,7 @@ class Laser extends LevelActor
     {
         beam.updateHitbox();
         beam.setPosition(xPosition - beam.width * 0.5, cy - beam.height * 0.5);
+        beam.screenCenter(Y);
     }
     
     function setBeamScale(beam:FlxSprite, scaleX:Float):Void
