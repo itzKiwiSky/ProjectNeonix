@@ -1,5 +1,7 @@
 package states;
 
+import flixel.tweens.FlxEase;
+import flixel.tweens.FlxTween;
 import flixel.math.FlxPoint;
 import flixel.util.FlxSpriteUtil;
 import flixel.util.FlxColor;
@@ -12,40 +14,54 @@ import flixel.FlxState;
 
 class DebugState extends FlxState
 {
-    var terminal:Terminal;
+    var transitionLeft:TransitionSprite;
+    var transitionRight:TransitionSprite;
+    var capeHolder:FlxSprite;
     
-    var vignette:FlxSprite;
-    var transition:FlxSprite;
+    static inline var OVERLAP:Float = 256;
     
     override function create()
     {
-        FlxG.camera.bgColor = 0xFF333333;
-        
-        var spr:FlxSprite = new TransitionSprite();
-        spr.screenCenter();
-        add(spr);
-        
         super.create();
+        
+        transitionLeft = new TransitionSprite();
+        transitionRight = new TransitionSprite();
+        transitionRight.flipX = true;
+        transitionRight.flipY = true;
+        
+        var minWidth = Std.int(FlxG.width / 2 + OVERLAP);
+        for (spr in [transitionLeft, transitionRight])
+        {
+            if (spr.width < minWidth || spr.height < FlxG.height)
+            {
+                spr.setGraphicSize(Std.int(Math.max(spr.width, minWidth)), Std.int(Math.max(spr.height, FlxG.height)));
+                spr.updateHitbox();
+            }
+            spr.screenCenter(Y);
+            add(spr);
+        }
+        transitionLeft.x = -transitionLeft.width;
+        transitionRight.x = FlxG.width;
+        
+        capeHolder = new FlxSprite();
+        
+        add(capeHolder);
+        openTransition();
+    }
+    
+    function openTransition()
+    {
+        FlxTween.tween(transitionLeft, {x: FlxG.width / 2 - transitionLeft.width + OVERLAP}, 1.4, {
+            ease: FlxEase.sineOut,
+        });
+        FlxTween.tween(transitionRight, {x: FlxG.width / 2 - OVERLAP}, 1.4, {
+            ease: FlxEase.sineOut,
+        });
     }
     
     override function update(elapsed:Float)
     {
         super.update(elapsed);
-    }
-}
-
-class Vignette extends FlxSprite
-{
-    public function new()
-    {
-        super();
-        makeGraphic(FlxG.width, FlxG.height, FlxColor.TRANSPARENT);
-        
-        final wid:Int = 256;
-        stamp(FlxGradient.createGradientFlxSprite(FlxG.width, wid, [FlxColor.TRANSPARENT, FlxColor.BLACK]), 0, FlxG.height - wid);
-        stamp(FlxGradient.createGradientFlxSprite(FlxG.width, wid, [FlxColor.BLACK, FlxColor.TRANSPARENT]), 0, 0);
-        stamp(FlxGradient.createGradientFlxSprite(wid, FlxG.height, [FlxColor.BLACK, FlxColor.TRANSPARENT], 1, 0), 0, 0);
-        stamp(FlxGradient.createGradientFlxSprite(wid, FlxG.height, [FlxColor.TRANSPARENT, FlxColor.BLACK], 1, 0), FlxG.width - wid, 0);
     }
 }
 
@@ -56,6 +72,7 @@ class TransitionSprite extends FlxSprite
         super();
         
         makeGraphic(FlxG.width, FlxG.height, FlxColor.TRANSPARENT);
+        updateHitbox();
         
         final vertices:Array<FlxPoint> = [
             FlxPoint.get(0, 0),

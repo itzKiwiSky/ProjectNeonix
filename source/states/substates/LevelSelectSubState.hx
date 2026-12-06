@@ -11,24 +11,29 @@ import flixel.FlxSprite;
 class LevelSelectState extends MusicSyncedSubstate
 {
     var beatCount:Int = 0;
-    var vignette:FlxSprite;
+    
+    var transitionLeft:TransitionSprite;
+    var transitionRight:TransitionSprite;
     
     override function create()
     {
-        FlxG.camera.bgColor = 0xFF0D051A;
-        
-        vignette = new FlxSprite();
-        vignette.makeGraphic(FlxG.width, FlxG.height, FlxColor.TRANSPARENT);
-        
-        final wid:Int = 256;
-        vignette.stamp(FlxGradient.createGradientFlxSprite(FlxG.width, wid, [FlxColor.TRANSPARENT, FlxColor.BLACK]), 0, FlxG.height - wid);
-        vignette.stamp(FlxGradient.createGradientFlxSprite(FlxG.width, wid, [FlxColor.BLACK, FlxColor.TRANSPARENT]), 0, 0);
-        vignette.stamp(FlxGradient.createGradientFlxSprite(wid, FlxG.height, [FlxColor.BLACK, FlxColor.TRANSPARENT], 1, 0), 0, 0);
-        vignette.stamp(FlxGradient.createGradientFlxSprite(wid, FlxG.height, [FlxColor.TRANSPARENT, FlxColor.BLACK], 1, 0), FlxG.width - wid, 0);
-        vignette.updateHitbox();
-        
         super.create();
+        
+        transitionLeft = new TransitionSprite();
+        transitionRight = new TransitionSprite();
+        
+        // quick reset //
+        transitionLeft.screenCenter();
+        transitionRight.screenCenter();
+        
+        transitionLeft.x = -FlxG.width / 2;
+        transitionRight.x = FlxG.width;
+        
+        add(transitionLeft);
+        add(transitionRight);
     }
+    
+    function openTransition() {}
     
     override function update(elapsed:Float)
     {
