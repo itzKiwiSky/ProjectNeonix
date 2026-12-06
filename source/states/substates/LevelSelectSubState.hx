@@ -15,7 +15,7 @@ class LevelSelectState extends MusicSyncedSubstate
     
     override function create()
     {
-        FlxG.camera.bgColor = 0xFF090312;
+        FlxG.camera.bgColor = 0xFF0D051A;
         
         vignette = new FlxSprite();
         vignette.makeGraphic(FlxG.width, FlxG.height, FlxColor.TRANSPARENT);
