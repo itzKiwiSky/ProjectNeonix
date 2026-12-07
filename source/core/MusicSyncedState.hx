@@ -1,26 +1,14 @@
 package core;
 
+import flixel.FlxState;
 import flixel.FlxG;
-import flixel.addons.transition.FlxTransitionableState;
-import flixel.addons.transition.TransitionData;
-import flixel.math.FlxPoint;
-import flixel.util.FlxColor;
 
-class MusicSyncedState extends FlxTransitionableState
+class MusicSyncedState extends FlxState
 {
     public static var instance:MusicSyncedState;
     
     var curStep:Int = 0;
     var curBeat:Int = 0;
-    
-    override function create()
-    {
-        FlxTransitionableState.defaultTransIn = new TransitionData(TransitionType.FADE, FlxColor.BLACK, 1, new FlxPoint(0, -1), null, null);
-        // FlxTransitionableState.defaultTransOut = new TransitionData(TransitionType.FADE, FlxColor.BLACK, 0.6, new FlxPoint(0, 1), null, null);
-        // transIn = FlxTransitionableState.defaultTransIn;
-        
-        super.create();
-    }
     
     override function update(elapsed:Float)
     {
@@ -48,16 +36,4 @@ class MusicSyncedState extends FlxTransitionableState
             onBeatHit();
             
     public function onBeatHit():Void {}
-    
-    public function changeState(?next:Class<flixel.FlxState>)
-    {
-        if (next == null)
-        {
-            FlxG.resetState();
-            trace('Resetting the current $next.');
-            return;
-        }
-        FlxG.switchState(() -> cast Type.createInstance(next, []));
-        trace('Switching to a $next.');
-    }
 }

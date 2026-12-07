@@ -1,12 +1,10 @@
 package core;
 
+import flixel.FlxState;
 import flixel.FlxSubState;
-import flixel.FlxG;
 
 class MusicSyncedSubstate extends FlxSubState
 {
-    public static var instance:MusicSyncedState;
-    
     var curStep:Int = 0;
     var curBeat:Int = 0;
     

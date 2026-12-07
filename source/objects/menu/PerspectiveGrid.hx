@@ -36,8 +36,9 @@ class PerspectiveGrid extends FlxSprite
         }
     }
     
+    // non negative mod //
     inline function mod(a:Float, b:Float):Float
-        return ((a % b) + b) % b; // mod que nunca fica negativo
+        return ((a % b) + b) % b;
         
     function redraw():Void
     {

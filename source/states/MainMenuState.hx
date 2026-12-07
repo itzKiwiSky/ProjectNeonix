@@ -1,5 +1,8 @@
 package states;
 
+import flixel.math.FlxMath;
+import core.Global;
+import states.substates.LevelSelectSubState.LevelSelectSubstate;
 import flixel.util.FlxGradient;
 import objects.menu.PerspectiveGrid;
 import objects.menu.SelectionItem;
@@ -54,79 +57,81 @@ class MainMenuState extends FlxState
             "settings",
         ];
      */
-    final items:Array<MenuItem> = [
-        /*{
-                title: "Browse Levels",
-                iconID: "saved_levels",
-                onClick: function() {},
-                isLocked: true
-            },
-            {
-                title: "Downloaded Levels ",
-                iconID: "online_levels",
-                onClick: function() {},
-                isLocked: true
-        },*/
-        {
-            title: "Normal Levels",
-            iconID: "normal_mode",
-            onClick: () ->
-            {
-                if (FlxG.sound.music != null)
-                    FlxG.sound.music.stop();
-                FlxG.switchState(() -> new PlayState());
-            },
-            isLocked: false
-        },
-        {
-            title: "Player Customization",
-            iconID: "player_customization",
-            onClick: function() {},
-            isLocked: false
-        },
-        #if EDITOR_ALLOWED
-        {
-            title: "Level Editor",
-            iconID: "editor",
-            onClick: () ->
-            {
-                if (FlxG.sound.music != null)
-                    FlxG.sound.music.stop();
-                FlxG.switchState(() -> new EditorState());
-            },
-            isLocked: false
-        },
-        #end
-        {
-            title: "Settings",
-            iconID: "settings",
-            onClick: function() {},
-            isLocked: false
-        },
-        /*{
-            title: "Achieviments",
-            iconID: "achieviments",
-            onClick: function() {},
-            isLocked: true
-        }*/
-    ];
+    var items:Array<MenuItem> = [];
     
     override function create()
     {
-        var bgSprite:FlxSprite = new FlxSprite();
-        bgSprite.makeGraphic(1, 1, 0xFF090312);
-        bgSprite.setGraphicSize(FlxG.width, FlxG.height);
-        bgSprite.updateHitbox();
-        bgSprite.screenCenter();
-        add(bgSprite);
-        
-        persistentDraw = persistentUpdate = true;
         camObj = new FlxObject();
         camObj.screenCenter();
         camObj.y = -FlxG.height * 2;
         add(camObj);
         
         FlxG.camera.follow(camObj, null, 0.4);
+        persistentDraw = persistentUpdate = true;
+        
+        items = [
+            /*{
+                    title: "Browse Levels",
+                    iconID: "saved_levels",
+                    onClick: function() {},
+                    isLocked: true
+                },
+                {
+                    title: "Downloaded Levels ",
+                    iconID: "online_levels",
+                    onClick: function() {},
+                    isLocked: true
+            },*/
+            {
+                title: "Normal Levels",
+                iconID: "normal_mode",
+                onClick: () ->
+                {
+                    if (FlxG.sound.music != null)
+                        FlxG.sound.music.fadeOut(1);
+                    openSubState(new LevelSelectSubstate());
+                },
+                isLocked: false
+            },
+            {
+                title: "Player Customization",
+                iconID: "player_customization",
+                onClick: function() {},
+                isLocked: false
+            },
+            #if EDITOR_ALLOWED
+            {
+                title: "Level Editor",
+                iconID: "editor",
+                onClick: () ->
+                {
+                    if (FlxG.sound.music != null)
+                        FlxG.sound.music.stop();
+                    FlxG.switchState(() -> new EditorState());
+                },
+                isLocked: false
+            },
+            #end
+            {
+                title: "Settings",
+                iconID: "settings",
+                onClick: function() {},
+                isLocked: false
+            },
+            /*{
+                title: "Achieviments",
+                iconID: "achieviments",
+                onClick: function() {},
+                isLocked: true
+            }*/
+        ];
+        
+        var bgSprite:FlxSprite = new FlxSprite();
+        bgSprite.makeGraphic(1, 1, 0xFF090312);
+        bgSprite.setGraphicSize(FlxG.width, FlxG.height);
+        bgSprite.updateHitbox();
+        bgSprite.screenCenter();
+        add(bgSprite);
         
         sun = new FlxSprite();
         sun.loadGraphic("assets/images/menu/sun.png");
@@ -154,13 +159,7 @@ class MainMenuState extends FlxState
         topGrid.flipY = true;
         add(topGrid);
         
-        if (FlxG.sound.music == null && !FlxG.sound.music.playing)
-        {
-            FlxG.sound.music = FlxG.sound.create("assets/embed/music/future_base.ogg");
-            FlxG.sound.music.persist = true;
-            FlxG.sound.music.looped = true;
-            FlxG.sound.music.play();
-        }
+        Global.playMenuAudio("assets/embed/music/miami_sky.ogg", 133);
         
         elements = new FlxTypedGroup<SelectionItem>();
         add(elements);
@@ -194,16 +193,17 @@ class MainMenuState extends FlxState
             onComplete: (t:FlxTween) -> canPressButtons = true,
         });
         
-        final gradientVig:FlxSprite = new FlxSprite();
-        gradientVig.makeGraphic(FlxG.width, FlxG.height, FlxColor.TRANSPARENT);
-        gradientVig.updateHitbox();
-        gradientVig.screenCenter();
-        
         final wid:Int = 256;
-        gradientVig.stamp(FlxGradient.createGradientFlxSprite(FlxG.width, wid, [FlxColor.TRANSPARENT, FlxColor.BLACK]), 0, FlxG.height - wid);
-        gradientVig.stamp(FlxGradient.createGradientFlxSprite(FlxG.width, wid, [FlxColor.BLACK, FlxColor.TRANSPARENT]), 0, 0);
+        var gradTop:FlxSprite = FlxGradient.createGradientFlxSprite(FlxG.width, wid, [FlxColor.BLACK, FlxColor.TRANSPARENT]);
+        var gradBot:FlxSprite = FlxGradient.createGradientFlxSprite(FlxG.width, wid, [FlxColor.TRANSPARENT, FlxColor.BLACK]);
+        gradTop.updateHitbox();
+        gradBot.updateHitbox();
+        gradBot.y = FlxG.height - wid;
         
-        add(gradientVig);
+        add(gradTop);
+        add(gradBot);
+        
+        // add(gradientVig);
         
         super.create();
     }
@@ -257,12 +257,20 @@ class MainMenuState extends FlxState
                 sprite.color = selected ? FlxColor.WHITE : 0xFF656565;
         }
         
+        camObj.x = FlxMath.lerp(camObj.x, FlxG.width / 2, 0.076);
+        
         if (canPressButtons)
         {
             if (FlxG.keys.anyJustPressed([D, RIGHT]))
+            {
                 scrollTarget = Math.min(elements.members.length - 1, scrollTarget + 1);
+                camObj.x += 5;
+            }
             else if (FlxG.keys.anyJustPressed([A, LEFT]))
+            {
                 scrollTarget = Math.max(0, scrollTarget - 1);
+                camObj.x -= 5;
+            }
             else if (FlxG.keys.justPressed.ENTER)
                 if (!items[Math.floor(scrollTarget)].isLocked)
                 {

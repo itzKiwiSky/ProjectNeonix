@@ -35,7 +35,7 @@ class TrackSet
                     t: k.t ?? 0,
                     value: k.value ?? 0,
                     dur: k.dur ?? 0,
-                    ease: Shared.easingFunctions.get(easeName) ?? FlxEase.linear
+                    ease: Shared.easingFunctions[easeName] ?? FlxEase.linear
                 });
             }
             keys.sort((a, b) -> a.t < b.t ? -1 : (a.t > b.t ? 1 : 0));

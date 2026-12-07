@@ -1,5 +1,6 @@
 package states;
 
+import core.save.UserPreferences;
 import flixel.util.FlxTimer;
 import states.substates.PausedSubstate;
 import flixel.FlxObject;
@@ -235,7 +236,7 @@ class PlayState extends MusicSyncedState
             else
                 level = Level.loadJsonData(Paths.loadLevelData('builtin:$levelName.json'), true);
         }
-
+        
         runtime.load(level);
         Conductor.changeBPM(level.meta.bpm ?? 110);
         
@@ -263,7 +264,7 @@ class PlayState extends MusicSyncedState
         if (sound != null)
         {
             music = FlxG.sound.create(sound);
-            music.volume = 0.2;
+            music.volume = UserPreferences.musicVolume;
             configureSongRange(level.meta.songStarting ?? 0, level.meta.songEnding ?? -1);
             Conductor.songPosition = songStartTime;
             music.play(true, songStartTime);

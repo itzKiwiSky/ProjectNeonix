@@ -1,5 +1,6 @@
 package states;
 
+import core.Global;
 import flixel.util.FlxGradient;
 import flixel.util.FlxColor;
 import flixel.tweens.FlxEase;
@@ -80,13 +81,7 @@ class TitleState extends MusicSyncedState
         blackObject.y = FlxG.height;
         add(blackObject);
         
-        if (FlxG.sound.music == null)
-        {
-            FlxG.sound.music = FlxG.sound.create("assets/embed/music/future_base.ogg");
-            FlxG.sound.music.persist = true;
-            FlxG.sound.music.looped = true;
-            FlxG.sound.music.play();
-        }
+        Global.playMenuAudio("assets/embed/music/miami_sky.ogg", 133);
         
         camObj = new FlxObject();
         camObj.screenCenter();
@@ -134,12 +129,6 @@ class TitleState extends MusicSyncedState
     {
         beats++;
         
-        if (beats < 16 || beats > 30)
-        {
-            if (beats % 2 == 0)
-                logoScale = 1.07;
-        }
-        else
-            logoScale = 1.05;
+        logoScale = 1.07;
     }
 }

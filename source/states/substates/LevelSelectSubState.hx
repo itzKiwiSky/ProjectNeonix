@@ -1,5 +1,9 @@
 package states.substates;
 
+import core.utils.Paths;
+import openfl.media.Sound;
+import flixel.tweens.FlxEase;
+import flixel.tweens.FlxTween;
 import flixel.util.FlxSpriteUtil;
 import flixel.math.FlxPoint;
 import core.MusicSyncedSubstate;
@@ -8,12 +12,35 @@ import flixel.util.FlxColor;
 import flixel.FlxG;
 import flixel.FlxSprite;
 
-class LevelSelectState extends MusicSyncedSubstate
+typedef BounceCape =
+{
+    var angle:Float;
+    var scale:Float;
+    var maxScale:Float;
+}
+
+class LevelSelectSubstate extends MusicSyncedSubstate
 {
     var beatCount:Int = 0;
     
     var transitionLeft:TransitionSprite;
     var transitionRight:TransitionSprite;
+    var leftBase:FlxSprite;
+    var topBase:FlxSprite;
+    var cape:FlxSprite;
+    
+    var currentlySelectedSong:Int = 0;
+    
+    var songList:Array<String> = ["turn_around", "life_is_game",];
+    
+    var capeBounce:BounceCape = {
+        angle: 0,
+        scale: 1,
+        maxScale: 1.06,
+    }
+    
+    static inline var OVERLAP:Float = 256;
+    static inline var capeSize:Int = 190;
     
     override function create()
     {
@@ -21,23 +48,93 @@ class LevelSelectState extends MusicSyncedSubstate
         
         transitionLeft = new TransitionSprite();
         transitionRight = new TransitionSprite();
+        transitionRight.flipX = true;
+        transitionRight.flipY = true;
         
-        // quick reset //
-        transitionLeft.screenCenter();
-        transitionRight.screenCenter();
+        var minWidth = Std.int(FlxG.width / 2 + OVERLAP);
+        for (spr in [transitionLeft, transitionRight])
+        {
+            if (spr.width < minWidth || spr.height < FlxG.height)
+            {
+                spr.setGraphicSize(Std.int(Math.max(spr.width, minWidth)), Std.int(Math.max(spr.height, FlxG.height)));
+                spr.updateHitbox();
+            }
+            spr.screenCenter(Y);
+            add(spr);
+        }
         
-        transitionLeft.x = -FlxG.width / 2;
+        transitionLeft.x = -transitionLeft.width;
         transitionRight.x = FlxG.width;
         
-        add(transitionLeft);
-        add(transitionRight);
+        leftBase = new FlxSprite();
+        leftBase.loadGraphic("assets/images/menu/levelselect/left_base.png");
+        leftBase.updateHitbox();
+        leftBase.x = -FlxG.width / 2;
+        add(leftBase);
+        
+        topBase = new FlxSprite();
+        topBase.loadGraphic("assets/images/menu/levelselect/top_base.png");
+        topBase.updateHitbox();
+        topBase.y = -300;
+        add(topBase);
+        
+        cape = new FlxSprite();
+        cape.makeGraphic(capeSize, capeSize, FlxColor.WHITE);
+        // cape.updateHitbox();
+        updateCape();
+        cape.y = FlxG.height + 128;
+        add(cape);
+        
+        // var ref:String = Paths.songRef(level.meta.songFilename);
+        // var sound:Sound = Paths.loadSong(ref, levelDir);
+        
+        openTransition();
     }
     
-    function openTransition() {}
+    function updateCape()
+    {
+        cape.loadGraphic('assets/images/menu/capes/${songList[currentlySelectedSong]}.png');
+        cape.setGraphicSize(capeSize, capeSize);
+        
+        // FlxSpriteUtil.drawRect(cape, 0, 0, capeSize, capeSize);
+        
+        cape.updateHitbox();
+        cape.x = 64;
+    }
+    
+    function openTransition()
+    {
+        FlxTween.tween(transitionLeft, {x: FlxG.width / 2 - transitionLeft.width + OVERLAP}, 0.5, {
+            ease: FlxEase.sineOut,
+        });
+        FlxTween.tween(transitionRight, {x: FlxG.width / 2 - OVERLAP}, 0.5, {
+            ease: FlxEase.sineOut,
+        });
+        
+        FlxTween.tween(topBase, {y: 0}, 0.5, {
+            ease: FlxEase.sineOut,
+        });
+        
+        FlxTween.tween(leftBase, {x: 0}, 0.5, {
+            ease: FlxEase.sineOut,
+            onComplete: (_) ->
+            {
+                _parentState.persistentDraw = false;
+                _parentState.persistentUpdate = false;
+                FlxTween.tween(cape, {y: 190}, 0.75, {
+                    ease: FlxEase.backOut,
+                });
+            }
+        });
+    }
+    
+    function closeTransition() {}
     
     override function update(elapsed:Float)
     {
         super.update(elapsed);
+        
+        if (FlxG.keys.justPressed.DOWN) {}
     }
     
     override function onBeatHit()
@@ -65,6 +162,6 @@ class TransitionSprite extends FlxSprite
         FlxSpriteUtil.drawPolygon(this, vertices, 0xFF090312);
         
         for (v in vertices)
-            v.destroy();
+            v.put();
     }
 }
