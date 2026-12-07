@@ -1,5 +1,7 @@
 package states.substates;
 
+import objects.menu.SongListMenu;
+import core.level.Level;
 import core.utils.Paths;
 import openfl.media.Sound;
 import flixel.tweens.FlxEase;
@@ -32,6 +34,8 @@ class LevelSelectSubstate extends MusicSyncedSubstate
     var currentlySelectedSong:Int = 0;
     
     var songList:Array<String> = ["turn_around", "life_is_game",];
+    
+    var songListMenu:SongListMenu;
     
     var capeBounce:BounceCape = {
         angle: 0,
@@ -80,15 +84,31 @@ class LevelSelectSubstate extends MusicSyncedSubstate
         
         cape = new FlxSprite();
         cape.makeGraphic(capeSize, capeSize, FlxColor.WHITE);
-        // cape.updateHitbox();
         updateCape();
         cape.y = FlxG.height + 128;
         add(cape);
+        
+        var songTitles:Array<String> = [];
+        for (songName in songList)
+            songTitles.push(getSongTitle(songName));
+            
+        songListMenu = new SongListMenu(songTitles);
+        add(songListMenu);
         
         // var ref:String = Paths.songRef(level.meta.songFilename);
         // var sound:Sound = Paths.loadSong(ref, levelDir);
         
         openTransition();
+    }
+    
+    function getSongTitle(levelName:String):String
+    {
+        var levelData = Level.loadBuiltinPackage(levelName);
+        if (levelData == null)
+            throw 'Built-in level package "$levelName" has no metadata.';
+            
+        var title = levelData.meta.title;
+        return title == null || title == "" ? levelName : title;
     }
     
     function updateCape()
@@ -134,7 +154,16 @@ class LevelSelectSubstate extends MusicSyncedSubstate
     {
         super.update(elapsed);
         
-        if (FlxG.keys.justPressed.DOWN) {}
+        if (FlxG.keys.anyJustPressed([DOWN, S]))
+        {
+            songListMenu.selectDown();
+            currentlySelectedSong = songListMenu.selectedIndex;
+        }
+        if (FlxG.keys.anyJustPressed([UP, W]))
+        {
+            songListMenu.selectUp();
+            currentlySelectedSong = songListMenu.selectedIndex;
+        }
     }
     
     override function onBeatHit()
