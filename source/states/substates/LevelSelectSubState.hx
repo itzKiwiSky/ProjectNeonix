@@ -1,5 +1,11 @@
 package states.substates;
 
+import flixel.math.FlxMath;
+import flixel.graphics.frames.FlxAtlasFrames;
+import core.Conductor;
+import core.save.UserPreferences;
+import flixel.sound.FlxSound;
+import core.Global;
 import objects.menu.SongListMenu;
 import core.level.Level;
 import core.utils.Paths;
@@ -14,11 +20,12 @@ import flixel.util.FlxColor;
 import flixel.FlxG;
 import flixel.FlxSprite;
 
-typedef BounceCape =
+typedef CapeShake =
 {
-    var angle:Float;
-    var scale:Float;
-    var maxScale:Float;
+    var time:Float;
+    var duration:Float;
+    var intensity:Float;
+    var baseAngle:Float;
 }
 
 class LevelSelectSubstate extends MusicSyncedSubstate
@@ -37,14 +44,29 @@ class LevelSelectSubstate extends MusicSyncedSubstate
     
     var songListMenu:SongListMenu;
     
-    var capeBounce:BounceCape = {
-        angle: 0,
-        scale: 1,
-        maxScale: 1.06,
-    }
+    var shakeCape:CapeShake = {
+        time: 0,
+        duration: 0,
+        intensity: 0,
+        baseAngle: 0,
+    };
     
-    static inline var OVERLAP:Float = 256;
-    static inline var capeSize:Int = 190;
+    var canSelect:Bool = false;
+    
+    static inline final OVERLAP:Float = 256;
+    static inline final capeSize:Int = 190;
+    static inline final previewSeconds:Int = 20;
+    static inline final PREVIEW_FADE_SECONDS:Float = 0.25;
+    
+    var songTitles:Array<LevelData> = [];
+    
+    var music:FlxSound;
+    var loadedSongIndex:Int = -1;
+    var previewStartTime:Float = 0;
+    var previewEndTime:Float = 0;
+    var previewSwitching:Bool = false;
+    var previewLoopFading:Bool = false;
+    var previewGeneration:Int = 0;
     
     override function create()
     {
@@ -88,27 +110,22 @@ class LevelSelectSubstate extends MusicSyncedSubstate
         cape.y = FlxG.height + 128;
         add(cape);
         
-        var songTitles:Array<String> = [];
         for (songName in songList)
-            songTitles.push(getSongTitle(songName));
+            songTitles.push(getSongData(songName));
             
-        songListMenu = new SongListMenu(songTitles);
+        songListMenu = new SongListMenu(songTitles.map(n -> n.meta.title));
+        songListMenu.x = FlxG.width * 2;
         add(songListMenu);
-        
-        // var ref:String = Paths.songRef(level.meta.songFilename);
-        // var sound:Sound = Paths.loadSong(ref, levelDir);
         
         openTransition();
     }
     
-    function getSongTitle(levelName:String):String
+    function getSongData(levelName:String):LevelData
     {
         var levelData = Level.loadBuiltinPackage(levelName);
         if (levelData == null)
             throw 'Built-in level package "$levelName" has no metadata.';
-            
-        var title = levelData.meta.title;
-        return title == null || title == "" ? levelName : title;
+        return levelData;
     }
     
     function updateCape()
@@ -120,6 +137,91 @@ class LevelSelectSubstate extends MusicSyncedSubstate
         
         cape.updateHitbox();
         cape.x = 64;
+    }
+    
+    function updateSong()
+    {
+        final currentSong:LevelData = songTitles[currentlySelectedSong];
+        Conductor.changeBPM(currentSong.meta.bpm);
+        previewStartTime = Math.max(0, currentSong.meta.startPreview ?? 0) * 1000;
+        previewLoopFading = false;
+        previewSwitching = true;
+        Conductor.songPosition = previewStartTime;
+        
+        final generation:Int = ++previewGeneration;
+        if (music != null && music.playing)
+        {
+            music.fadeOut(PREVIEW_FADE_SECONDS, 0, (_) ->
+            {
+                if (generation == previewGeneration)
+                    loadSelectedPreview(generation);
+            });
+        }
+        else
+            loadSelectedPreview(generation);
+    }
+    
+    function loadSelectedPreview(generation:Int):Void
+    {
+        if (generation != previewGeneration)
+            return;
+            
+        if (music != null && loadedSongIndex != currentlySelectedSong)
+        {
+            music.stop();
+            music.destroy();
+            music = null;
+        }
+        
+        if (music == null)
+        {
+            music = FlxG.sound.create('assets/embed/music/${songList[currentlySelectedSong]}.ogg');
+            music.persist = true;
+            music.looped = false;
+            loadedSongIndex = currentlySelectedSong;
+        }
+        
+        previewStartTime = FlxMath.bound(previewStartTime, 0, music.length);
+        previewEndTime = Math.min(previewStartTime + previewSeconds * 1000, music.length);
+        startPreviewPlayback(generation);
+    }
+    
+    function startPreviewPlayback(generation:Int):Void
+    {
+        if (generation != previewGeneration)
+            return;
+            
+        music.stop();
+        music.volume = 0;
+        music.play(true, previewStartTime, previewEndTime);
+        music.fadeIn(PREVIEW_FADE_SECONDS, 0, UserPreferences.musicVolume);
+        previewSwitching = false;
+        previewLoopFading = false;
+        Conductor.songPosition = previewStartTime;
+    }
+    
+    function updatePreviewLoop():Void
+    {
+        if (previewSwitching || previewLoopFading || previewEndTime <= previewStartTime)
+            return;
+            
+        if (!music.playing)
+        {
+            startPreviewPlayback(previewGeneration);
+            return;
+        }
+        
+        final fadeStartTime:Float = Math.max(previewStartTime, previewEndTime - PREVIEW_FADE_SECONDS * 1000);
+        if (music.time < fadeStartTime)
+            return;
+            
+        previewLoopFading = true;
+        final generation:Int = previewGeneration;
+        music.fadeOut(PREVIEW_FADE_SECONDS, 0, (_) ->
+        {
+            if (generation == previewGeneration)
+                startPreviewPlayback(generation);
+        });
     }
     
     function openTransition()
@@ -143,6 +245,14 @@ class LevelSelectSubstate extends MusicSyncedSubstate
                 _parentState.persistentUpdate = false;
                 FlxTween.tween(cape, {y: 190}, 0.75, {
                     ease: FlxEase.backOut,
+                    onComplete: (_) ->
+                    {
+                        updateSong();
+                        canSelect = true;
+                    },
+                });
+                FlxTween.tween(songListMenu, {x: 340}, 0.75, {
+                    ease: FlxEase.sineOut,
                 });
             }
         });
@@ -152,8 +262,19 @@ class LevelSelectSubstate extends MusicSyncedSubstate
     
     override function update(elapsed:Float)
     {
+        if (music != null)
+        {
+            if (!previewSwitching)
+                Conductor.songPosition = music.time;
+            updatePreviewLoop();
+        }
+            
         super.update(elapsed);
         
+        if (!canSelect)
+            return;
+            
+        final previousSong:Int = currentlySelectedSong;
         if (FlxG.keys.anyJustPressed([DOWN, S]))
         {
             songListMenu.selectDown();
@@ -164,11 +285,40 @@ class LevelSelectSubstate extends MusicSyncedSubstate
             songListMenu.selectUp();
             currentlySelectedSong = songListMenu.selectedIndex;
         }
+        
+        if (currentlySelectedSong != previousSong)
+        {
+            updateCape();
+            updateSong();
+        }
+        
+        updateShake(cape, elapsed);
+        cape.y = FlxMath.lerp(cape.y, 190, 0.087);
     }
     
     override function onBeatHit()
     {
         beatCount++;
+        shakeAngle(0.1, 0.2);
+        cape.y += 5;
+    }
+    
+    inline function shakeAngle(duration:Float, intensity:Float)
+    {
+        shakeCape.duration = duration;
+        shakeCape.intensity = intensity;
+    }
+    
+    inline function updateShake(spr:FlxSprite, elapsed:Float)
+    {
+        if (shakeCape.time > 0)
+        {
+            shakeCape.time -= elapsed;
+            var decay = Math.max(shakeCape.time / shakeCape.duration, 0); // 1 -> 0
+            spr.angle = shakeCape.baseAngle + FlxG.random.float(-1, 1) * shakeCape.intensity * decay;
+        }
+        else
+            spr.angle = shakeCape.baseAngle;
     }
 }
 

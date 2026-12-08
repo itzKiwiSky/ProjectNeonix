@@ -1,5 +1,9 @@
 package objects.menu;
 
+import flixel.util.FlxSpriteUtil;
+import openfl.display.BlendMode;
+import flixel.util.FlxGradient;
+import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.FlxG;
 import flixel.math.FlxRect;
 import flixel.text.FlxText;
@@ -12,13 +16,14 @@ class SongListMenu extends FlxTypedSpriteGroup<FlxSprite>
     var songList:Array<String> = [];
     
     var texts:Array<FlxText> = [];
+    var badges:Array<FlxSprite> = [];
     
     var selector:FlxSprite;
     final maxList:Int = 30;
     
-    static inline final padding:Int = 20;
+    static inline final padding:Int = 25;
     static inline final leftPadding:Int = 30;
-    static inline final textSize:Int = 38;
+    static inline final textSize:Int = 36;
     static inline final textHeight:Int = textSize + padding;
     
     public var selectedIndex(default, null):Int = -1;
@@ -29,6 +34,7 @@ class SongListMenu extends FlxTypedSpriteGroup<FlxSprite>
     public function new(songList:Array<String>)
     {
         super();
+        
         this.songList = songList;
         selectedIndex = songList.length > 0 ? 0 : -1;
         x = 340;
@@ -36,8 +42,10 @@ class SongListMenu extends FlxTypedSpriteGroup<FlxSprite>
         
         clipRect = new FlxRect(0, 0, FlxG.width, FlxG.height);
         
-        selector = new FlxSprite();
-        selector.makeGraphic(Std.int(clipRect.width - (x + leftPadding)), textSize, FlxColor.CYAN);
+        selector = FlxGradient.createGradientFlxSprite(Std.int(clipRect.width - (x + leftPadding)), textSize + 24, [FlxColor.PURPLE, FlxColor.TRANSPARENT], 1, 0);
+        // selector = new ItemSelector(Std.int(clipRect.width - (x + leftPadding)), textSize + 24);
+        FlxSpriteUtil.drawRect(selector, 0, 0, 10, 60, FlxColor.MAGENTA);
+        selector.blend = BlendMode.ADD;
         selector.visible = false;
         add(selector);
         
@@ -47,7 +55,8 @@ class SongListMenu extends FlxTypedSpriteGroup<FlxSprite>
     
     inline function createListTexts():Void
     {
-        for (i in 0...maxList)
+        var rowCount:Int = Std.int(Math.min(maxList, songList.length));
+        for (i in 0...rowCount)
         {
             var text:FlxText = new FlxText();
             text.font = "assets/embed/fonts/nexa_bold.otf";
@@ -57,7 +66,29 @@ class SongListMenu extends FlxTypedSpriteGroup<FlxSprite>
             text.updateHitbox();
             add(text);
             texts.push(text);
+            
+            final bagdeSize:Float = 0.3;
+            var badge:FlxSprite = createBadge();
+            badge.scale.set(bagdeSize, bagdeSize);
+            badge.updateHitbox();
+            badge.visible = false;
+            badge.x = selector.width - 160;
+            badge.y = text.y;
+            add(badge);
+            badges.push(badge);
         }
+    }
+    
+    function createBadge(id:Int = 0)
+    {
+        var s:FlxSprite = new FlxSprite();
+        final path:String = "assets/images/menu/levelselect/difficulty_badges";
+        final diffs:Array<String> = ["easy", "normal", "hard", "expert", "insane", "void"];
+        s.frames = FlxAtlasFrames.fromSparrow('$path.png', '$path.xml');
+        for (diff in diffs)
+            s.animation.addByNames(diff, ['${diff}_badge'], 1, true);
+        s.animation.play(diffs[id]);
+        return s;
     }
     
     function updateListText():Void
@@ -74,8 +105,10 @@ class SongListMenu extends FlxTypedSpriteGroup<FlxSprite>
         for (i in 0...texts.length)
         {
             var text:FlxText = texts[i];
+            var spr:FlxSprite = badges[i];
             var songIndex:Int = firstIndex + i;
             text.visible = i < visibleCount;
+            spr.visible = text.visible;
             if (!text.visible)
                 continue;
                 
@@ -83,6 +116,7 @@ class SongListMenu extends FlxTypedSpriteGroup<FlxSprite>
             text.updateHitbox();
             text.x = x + 16;
             text.y = y + i * textHeight;
+            spr.y = text.y + (text.height - spr.height) * 0.5;
             text.color = songIndex == selectedIndex ? FlxColor.CYAN : FlxColor.WHITE;
         }
         
@@ -127,13 +161,5 @@ class SongListMenu extends FlxTypedSpriteGroup<FlxSprite>
             var targetY:Float = selectedText.y + (selectedText.height - selector.height) * 0.5;
             selector.y += (targetY - selector.y) * 0.06;
         }
-    }
-}
-
-class ItemSelector extends FlxSprite
-{
-    public function new()
-    {
-        super();
     }
 }

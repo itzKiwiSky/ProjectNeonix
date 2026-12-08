@@ -2,7 +2,7 @@ package states;
 
 import flixel.math.FlxMath;
 import core.Global;
-import states.substates.LevelSelectSubState.LevelSelectSubstate;
+import states.substates.LevelSelectSubState;
 import flixel.util.FlxGradient;
 import objects.menu.PerspectiveGrid;
 import objects.menu.SelectionItem;
@@ -138,7 +138,7 @@ class MainMenuState extends FlxState
         sun.scale.set(0.75, 0.75);
         sun.updateHitbox();
         sun.screenCenter();
-        sun.scrollFactor.set(0.8, 0.8);
+        sun.scrollFactor.set(0.5, 0.5);
         sun.color = 0xFF818181;
         add(sun);
         
@@ -178,12 +178,6 @@ class MainMenuState extends FlxState
         
         for (item in items)
         {
-            // var spr:FlxSprite = new FlxSprite();
-            // spr.frames = FlxAtlasFrames.fromSparrow("assets/images/menu/selection_icons.png", "assets/images/menu/selection_icons.xml");
-            // spr.animation.addByPrefix(item.iconID, item.iconID, 0, true);
-            // spr.updateHitbox();
-            // spr.animation.play(item.iconID, true);
-            
             var item:SelectionItem = new SelectionItem(item.iconID);
             elements.add(item);
         }
@@ -202,8 +196,6 @@ class MainMenuState extends FlxState
         
         add(gradTop);
         add(gradBot);
-        
-        // add(gradientVig);
         
         super.create();
     }
