@@ -69,8 +69,6 @@ class LevelSelectSubstate extends MusicSyncedSubstate
     override function create()
     {
         super.create();
-        _parentState.persistentDraw = false;
-        _parentState.persistentUpdate = false;
         currentlySelectedSong = Std.int(FlxMath.bound(currentlySelectedSong, 0, songList.length - 1));
         
         transitionLeft = new TransitionSprite();

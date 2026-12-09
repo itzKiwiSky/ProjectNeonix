@@ -59,6 +59,12 @@ class MainMenuState extends FlxState
      */
     var items:Array<MenuItem> = [];
     
+    public function new()
+    {
+        super();
+        persistentUpdate = true;
+    }
+    
     override function create()
     {
         camObj = new FlxObject();
@@ -67,7 +73,6 @@ class MainMenuState extends FlxState
         add(camObj);
         
         FlxG.camera.follow(camObj, null, 0.4);
-        persistentDraw = persistentUpdate = true;
         
         items = [
             /*{
@@ -126,12 +131,52 @@ class MainMenuState extends FlxState
             }*/
         ];
         
-        var bgSprite:FlxSprite = new FlxSprite();
-        bgSprite.makeGraphic(1, 1, 0xFF090312);
-        bgSprite.setGraphicSize(FlxG.width, FlxG.height);
-        bgSprite.updateHitbox();
-        bgSprite.screenCenter();
-        add(bgSprite);
+        var bgColorSprite:FlxSprite = new FlxSprite();
+        bgColorSprite.makeGraphic(1, 1, 0xFF090312);
+        bgColorSprite.setGraphicSize(FlxG.width, FlxG.height);
+        bgColorSprite.updateHitbox();
+        bgColorSprite.screenCenter();
+        add(bgColorSprite);
+        
+        PerspectiveGrid.spacingX = 100;
+        PerspectiveGrid.spacingY = 60;
+        
+        botGrid = new PerspectiveGrid(0, 0, FlxG.width, 200);
+        botGrid.lineColor = 0xFFD821E5;
+        botGrid.updateHitbox();
+        botGrid.screenCenter();
+        botGrid.y = FlxG.height - botGrid.height;
+        botGrid.flipY = true;
+        add(botGrid);
+        
+        topGrid = new PerspectiveGrid(0, 0, FlxG.width, 200);
+        topGrid.lineColor = 0xFFD821E5;
+        topGrid.updateHitbox();
+        topGrid.screenCenter(X);
+        add(topGrid);
+        
+        final sprSize:Int = 512;
+        final borderSize:Int = 110; // gradient size
+        
+        var bgSpr:FlxSprite = new FlxSprite();
+        bgSpr.makeGraphic(1, sprSize, FlxColor.TRANSPARENT, true);
+        
+        for (y in 0...sprSize)
+        {
+            var distBorder = Math.min(y, sprSize - 1 - y); // distance from the nearest border
+            var t:Float = Math.min(distBorder / borderSize, 1); // 0 on border and 1 to fade
+            t = t * t * (3 - 2 * t);
+            
+            var finalColor:FlxColor = bgColorSprite.pixels.getPixel(0, 0);
+            finalColor.alphaFloat = t;
+            bgSpr.pixels.setPixel32(0, y, finalColor);
+        }
+        bgSpr.dirty = true;
+        
+        bgSpr.scale.x = FlxG.width;
+        bgSpr.updateHitbox();
+        bgSpr.screenCenter(Y);
+        add(bgSpr);
         
         sun = new FlxSprite();
         sun.loadGraphic("assets/images/menu/sun.png");
@@ -141,23 +186,6 @@ class MainMenuState extends FlxState
         sun.scrollFactor.set(0.5, 0.5);
         sun.color = 0xFF818181;
         add(sun);
-        
-        PerspectiveGrid.spacingX = 200;
-        PerspectiveGrid.spacingY = 100;
-        
-        botGrid = new PerspectiveGrid(0, 0, FlxG.width, 200);
-        botGrid.lineColor = 0xFF9921E5;
-        botGrid.updateHitbox();
-        botGrid.screenCenter();
-        botGrid.y = FlxG.height - botGrid.height;
-        add(botGrid);
-        
-        topGrid = new PerspectiveGrid(0, 0, FlxG.width, 200);
-        topGrid.lineColor = 0xFF9921E5;
-        topGrid.updateHitbox();
-        topGrid.screenCenter(X);
-        topGrid.flipY = true;
-        add(topGrid);
         
         Global.playMenuAudio("assets/embed/music/miami_sky.ogg", 133);
         
@@ -288,5 +316,11 @@ class MainMenuState extends FlxState
         
         textTitle.text = items[Math.floor(scrollTarget)].title;
         textTitle.screenCenter(X);
+    }
+    
+    override function closeSubState()
+    {
+        super.closeSubState();
+        canPressButtons = true;
     }
 }

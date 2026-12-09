@@ -12,7 +12,8 @@ class PerspectiveGrid extends FlxSprite
     public static var spacingX:Float = 160; // espaço entre verticais (na base)
     public static var spacingY:Float = 48; // espaço entre horizontais
     
-    public var vanishY:Float = -400; // altura do ponto de fuga (negativo = acima do sprite)
+    public static var vanishY:Float = -400; // altura do ponto de fuga (negativo = acima do sprite)
+    
     public var lineColor:FlxColor = 0xFFDDDDDD;
     public var thickness:Float = 2;
     
@@ -21,7 +22,7 @@ class PerspectiveGrid extends FlxSprite
     public function new(X:Float, Y:Float, W:Int, H:Int)
     {
         super(X, Y);
-        makeGraphic(W, H, FlxColor.WHITE, true);
+        makeGraphic(W, H, FlxColor.BLACK, true);
         gridShader = new PerspectiveGridShader(W, H);
         shader = gridShader;
     }
