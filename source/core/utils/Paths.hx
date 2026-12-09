@@ -1,6 +1,7 @@
 package core.utils;
 
 import haxe.io.Path;
+import openfl.display.BitmapData;
 import openfl.media.Sound;
 import openfl.utils.AssetType;
 import openfl.utils.Assets as OpenFlAssets;
@@ -14,6 +15,12 @@ typedef PathScheme =
 {
     scheme:Null<String>,
     path:String,
+}
+
+typedef TextureAsset =
+{
+    bitmap:BitmapData,
+    key:String,
 }
 
 class Paths
@@ -72,6 +79,33 @@ class Paths
         if (p.scheme == null && levelPath.scheme == "builtin_level")
             return Path.normalize(Path.join(["assets", "data", levelPath.path, p.path]));
         return p.scheme != null ? normalizePath(ref) : Path.join([levelDir, p.path]);
+    }
+
+    public static function loadTexture(ref:String, levelDir:String):Null<TextureAsset>
+    {
+        final parsed:PathScheme = split(ref);
+        if (parsed.scheme != null)
+        {
+            final assetPath:String = normalizePath(ref);
+            final assetId:String = parsed.scheme == "builtin_level" ? 'datalib:$assetPath' : assetPath;
+            if (OpenFlAssets.exists(assetId, AssetType.IMAGE))
+                return {bitmap: OpenFlAssets.getBitmapData(assetId), key: assetId};
+            return null;
+        }
+
+        final filePath:String = Path.normalize(Path.isAbsolute(ref) || levelDir == "" ? ref : Path.join([levelDir, ref]));
+        final packagedAssetId:String = 'datalib:$filePath';
+        if (OpenFlAssets.exists(packagedAssetId, AssetType.IMAGE))
+            return {bitmap: OpenFlAssets.getBitmapData(packagedAssetId), key: packagedAssetId};
+
+        #if sys
+        if (new OpenFlFile(filePath).exists)
+            return {bitmap: BitmapData.fromFile(filePath), key: filePath};
+        #end
+
+        if (OpenFlAssets.exists(ref, AssetType.IMAGE))
+            return {bitmap: OpenFlAssets.getBitmapData(ref), key: ref};
+        return null;
     }
     
     public static function loadSong(ref:String, levelDir:String):Null<Sound>

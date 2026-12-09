@@ -30,6 +30,7 @@ class LevelRuntime
     var timelineEvents:Array<TimelineEvent> = [];
     var nextTimelineEvent:Int = 0;
     var currentTime:Float = 0;
+    var assetRoot:String = "";
     var lastTimelineTime:Null<Float>;
     var actorsNeedSync:Bool = true;
     
@@ -47,6 +48,7 @@ class LevelRuntime
     {
         clear();
         this.data = data;
+        assetRoot = data.assetRoot ?? "";
         
         for (a in ActorManager.createAll(data))
             all.push(a);
@@ -98,7 +100,7 @@ class LevelRuntime
     public function rebuildActor(e:TimelineEvent)
     {
         removeActorOf(e);
-        var actor = ActorManager.createActor(e);
+        var actor = ActorManager.createActor(e, assetRoot);
         if (actor != null)
         {
             all.push(actor);

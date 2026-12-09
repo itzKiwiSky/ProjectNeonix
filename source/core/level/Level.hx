@@ -77,6 +77,7 @@ typedef LevelData =
     var meta:LevelMetaData;
     var events:Array<TimelineEvent>;
     var ?prefabs:Dynamic;
+    var ?assetRoot:String;
     var ?editorMeta:EditorMeta;
 }
 
@@ -109,6 +110,7 @@ class Level
             },
             events: [],
             prefabs: {},
+            assetRoot: "",
             editorMeta: emptyEditorMetadata(),
         }
 
@@ -187,7 +189,10 @@ class Level
             }
         }
         
-        return Json.parse(json);
+        var level:LevelData = Json.parse(json);
+        if (!rawJson)
+            level.assetRoot = Path.directory(filename);
+        return level;
     }
     
     public static function load(filename:String):LevelData
@@ -301,6 +306,7 @@ class Level
             meta: levelMeta,
             events: events,
             prefabs: prefabs,
+            assetRoot: Path.directory(metaSource),
             editorMeta: editorMeta,
         };
     }

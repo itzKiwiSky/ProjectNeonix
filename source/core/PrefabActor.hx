@@ -4,6 +4,7 @@ import core.level.Level.ActorPrefab;
 import core.level.Level.PrefabNode;
 import core.managers.Timeline.TimelineEvent;
 import core.utils.Collision;
+import core.utils.Paths;
 import flixel.FlxBasic;
 import flixel.FlxObject;
 import flixel.FlxSprite;
@@ -15,12 +16,14 @@ class PrefabActor extends LevelActor
     var leafSprites:Array<FlxSprite> = [];
     var collidableSprites:Array<FlxSprite> = [];
     var prefabCollidable:Bool = true;
+    var assetRoot:String;
 
-    public function new(prefab:ActorPrefab, x:Float, y:Float, event:TimelineEvent)
+    public function new(prefab:ActorPrefab, x:Float, y:Float, event:TimelineEvent, assetRoot:String)
     {
         super(x, y, event.time, event.lead ?? 750, numParam(event, "duration", 500), numParam(event, "outro", 200));
         cx = x;
         cy = y;
+        this.assetRoot = assetRoot;
         prefabCollidable = prefab.collidable ?? true;
         collidable = prefabCollidable;
         buildNode(this, prefab.root, event.params ?? prefab.defaultParams, prefabCollidable);
@@ -72,8 +75,11 @@ class PrefabActor extends LevelActor
         if (kind == "asset")
         {
             if (node.asset == null || node.asset == "")
-                return null;
-            sprite.loadGraphic(node.asset);
+                throw "Prefab asset node requires a texture path.";
+            var texture:Null<core.utils.Paths.TextureAsset> = Paths.loadTexture(node.asset, assetRoot);
+            if (texture == null)
+                throw 'Prefab texture not found: "${node.asset}".';
+            sprite.loadGraphic(texture.bitmap, false, 0, 0, false, texture.key);
         }
         else
         {

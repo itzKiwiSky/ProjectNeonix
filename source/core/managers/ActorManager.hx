@@ -222,7 +222,7 @@ class ActorManager
         return entry == null ? null : entry.category;
     }
     
-    public static function createActor(e:TimelineEvent):Null<LevelActor>
+    public static function createActor(e:TimelineEvent, assetRoot:String = ""):Null<LevelActor>
     {
         var entry = registeredActors.get(e.object);
         if (entry == null)
@@ -230,7 +230,7 @@ class ActorManager
             var prefab:Null<ActorPrefab> = registeredPrefabs.get(e.object);
             if (prefab != null)
             {
-                var prefabActor:LevelActor = new PrefabActor(prefab, posX(e), posY(e), e);
+                var prefabActor:LevelActor = new PrefabActor(prefab, posX(e), posY(e), e, assetRoot);
                 prefabActor.event = e;
                 prefabActor.forEach((s:FlxSprite) -> s.cameras = [defaultCamera]);
                 return prefabActor;
@@ -280,7 +280,7 @@ class ActorManager
         importPrefabs(levelData.prefabs);
         for (e in levelData.events)
         {
-            var actor = createActor(e);
+            var actor = createActor(e, levelData.assetRoot ?? "");
             if (actor != null)
                 actors.push(actor);
         }
