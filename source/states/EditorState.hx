@@ -7,6 +7,7 @@ import core.level.Level;
 import core.level.Level.LevelData;
 import core.managers.ActorManager;
 import core.managers.Timeline.TimelineEvent;
+import editor.EditorCollisionOverlay;
 import editor.EditorTimeline;
 import editor.ui.EditorUI;
 import flixel.FlxCamera;
@@ -21,6 +22,7 @@ class EditorState extends MusicSyncedState
     var runtime:LevelRuntime;
     var timeline:EditorTimeline;
     var editorUI:EditorUI;
+    var collisionOverlay:EditorCollisionOverlay;
     var cameraPreviewTarget:FlxObject;
     var backgroundEffectTarget:FlxSprite;
     var platformEffectTarget:FlxSprite;
@@ -52,6 +54,8 @@ class EditorState extends MusicSyncedState
 
         runtime = new LevelRuntime(backgroundEffectTarget, platformEffectTarget, FlxG.camera);
         add(runtime.active);
+        collisionOverlay = new EditorCollisionOverlay(FlxG.camera);
+        add(collisionOverlay);
 
         hudCamera = new FlxCamera();
         hudCamera.bgColor = FlxColor.TRANSPARENT;
@@ -61,7 +65,7 @@ class EditorState extends MusicSyncedState
         timeline = new EditorTimeline();
         timeline.setEvents(levelData.events);
 
-        editorUI = new EditorUI(setActiveLayer);
+        editorUI = new EditorUI(setActiveLayer, setCollisionVisibility);
         editorUI.setCamera(hudCamera);
         add(editorUI);
 
@@ -79,6 +83,7 @@ class EditorState extends MusicSyncedState
         runtime.update(cursorMusicTime);
         Conductor.songPosition = cursorMusicTime;
         super.update(elapsed);
+        collisionOverlay.refresh(runtime.editorCollisionShapes());
     }
 
     override public function destroy():Void
@@ -161,6 +166,9 @@ class EditorState extends MusicSyncedState
         timeline.select(null);
         refreshTimeline();
     }
+
+    function setCollisionVisibility(visible:Bool):Void
+        collisionOverlay.visible = visible;
 
     function createEventAtCursor():Void
     {

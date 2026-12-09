@@ -2,6 +2,7 @@ package objects.level;
 
 import core.managers.ActorManager;
 import core.LevelActor;
+import core.LevelActor.EditorCollisionShape;
 import core.utils.Collision;
 import flixel.FlxBasic;
 import flixel.FlxSprite;
@@ -147,4 +148,7 @@ class PulseBlock extends LevelActor
         var target:FlxSprite = Std.downcast(obj, FlxSprite);
         return phase == Active && target != null && Collision.spriteSprite(activeSprite, target);
     }
+
+    override public function editorCollisionShapes():Array<EditorCollisionShape>
+        return phase == Active && activeSprite.visible ? [LevelActor.editorRectFromSprite(activeSprite)] : [];
 }

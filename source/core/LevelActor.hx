@@ -17,6 +17,16 @@ enum Phase
     Dead;
 }
 
+typedef EditorCollisionShape =
+{
+    var x:Float;
+    var y:Float;
+    var width:Float;
+    var height:Float;
+    var angle:Float;
+    var ellipse:Bool;
+}
+
 interface ILevelActor
 {
     public function selfRegister():Void;
@@ -233,6 +243,21 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
         
     public function hits(obj:FlxBasic):Bool
         return false;
+
+    public function editorCollisionShapes():Array<EditorCollisionShape>
+        return [];
+
+    public static function editorRectFromSprite(sprite:FlxSprite, ellipse:Bool = false):EditorCollisionShape
+    {
+        return {
+            x: sprite.x,
+            y: sprite.y,
+            width: sprite.width,
+            height: sprite.height,
+            angle: sprite.angle,
+            ellipse: ellipse,
+        };
+    }
         
     // colisão sólida com um objeto que se move (o jogador); devolve se houve contato
     public function collide(obj:FlxObject):Bool

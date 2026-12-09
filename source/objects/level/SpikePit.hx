@@ -4,6 +4,7 @@ import objects.composition.Spike;
 import core.managers.ActorManager;
 import core.utils.Collision;
 import core.LevelActor;
+import core.LevelActor.EditorCollisionShape;
 import flixel.FlxBasic;
 import flixel.FlxG;
 import flixel.FlxSprite;
@@ -145,5 +146,12 @@ class SpikePit extends LevelActor
             if (s.raise > DANGER && Collision.spriteSprite(s.spikeHitbox, target))
                 return true;
         return false;
+    }
+
+    override public function editorCollisionShapes():Array<EditorCollisionShape>
+    {
+        if (phase != Active && phase != Outro)
+            return [];
+        return [for (spike in spikes) if (spike.raise > DANGER) LevelActor.editorRectFromSprite(spike.spikeHitbox)];
     }
 }

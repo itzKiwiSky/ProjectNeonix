@@ -5,6 +5,7 @@ import core.managers.ActorManager;
 import core.managers.ActorManager.EventCategory;
 import core.managers.ActorManager.FieldKind;
 import core.LevelActor;
+import core.LevelActor.EditorCollisionShape;
 import core.utils.Collision;
 import flixel.FlxBasic;
 import flixel.FlxObject;
@@ -110,6 +111,9 @@ class Shape extends LevelActor
             return Collision.ellipseSprite(body.x + body.width * 0.5, body.y + body.height * 0.5, body.width * 0.5, body.height * 0.5, body.angle, target);
         return Collision.spriteSprite(body, target);
     }
+
+    override public function editorCollisionShapes():Array<EditorCollisionShape>
+        return !solid && phase == Active && body.visible ? [LevelActor.editorRectFromSprite(body, circle)] : [];
     
     override function collide(obj:FlxObject):Bool
     {

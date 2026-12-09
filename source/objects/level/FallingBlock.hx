@@ -11,6 +11,7 @@ import core.managers.ActorManager.FieldKind;
 import core.Shared;
 import flixel.FlxBasic;
 import core.LevelActor;
+import core.LevelActor.EditorCollisionShape;
 
 class FallingBlock extends LevelActor
 {
@@ -189,4 +190,7 @@ class FallingBlock extends LevelActor
         var target:FlxSprite = Std.downcast(obj, FlxSprite);
         return phase == Active && target != null && Collision.spriteSprite(target, movingBlock);
     }
+
+    override public function editorCollisionShapes():Array<EditorCollisionShape>
+        return phase == Active && movingBlock.visible ? [LevelActor.editorRectFromSprite(movingBlock)] : [];
 }

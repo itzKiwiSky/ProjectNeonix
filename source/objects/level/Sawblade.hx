@@ -3,6 +3,7 @@ package objects.level;
 import core.utils.Collision;
 import flixel.util.FlxSpriteUtil;
 import core.LevelActor;
+import core.LevelActor.EditorCollisionShape;
 import core.managers.ActorManager;
 import core.managers.ActorManager.EventCategory;
 import core.managers.ActorManager.FieldKind;
@@ -199,4 +200,7 @@ class Sawblade extends LevelActor
             
         return Collision.ellipseSprite(sawHitbox.x + sawHitbox.width * 0.5, sawHitbox.y + sawHitbox.height * 0.5, sawHitbox.width * 0.5, sawHitbox.height * 0.5, sawHitbox.angle, target);
     }
+
+    override public function editorCollisionShapes():Array<EditorCollisionShape>
+        return phase == Active && sawSprite.visible ? [LevelActor.editorRectFromSprite(sawHitbox, true)] : [];
 }

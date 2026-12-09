@@ -1,6 +1,7 @@
 package objects.level;
 
 import core.LevelActor;
+import core.LevelActor.EditorCollisionShape;
 import core.managers.ActorManager;
 import core.managers.ActorManager.EventCategory;
 import core.managers.ActorManager.FieldKind;
@@ -122,4 +123,7 @@ class SpikyBlock extends LevelActor
         var target:FlxSprite = Std.downcast(obj, FlxSprite);
         return canDamage && phase == Active && target != null && Collision.spriteSprite(block, target);
     }
+
+    override public function editorCollisionShapes():Array<EditorCollisionShape>
+        return canDamage && phase == Active && block.visible ? [LevelActor.editorRectFromSprite(block)] : [];
 }

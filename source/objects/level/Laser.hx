@@ -1,6 +1,7 @@
 package objects.level;
 
 import core.LevelActor;
+import core.LevelActor.EditorCollisionShape;
 import core.managers.ActorManager;
 import core.managers.ActorManager.EventCategory;
 import core.managers.ActorManager.FieldKind;
@@ -156,4 +157,7 @@ class Laser extends LevelActor
         var target:FlxSprite = Std.downcast(obj, FlxSprite);
         return phase == Active && target != null && Collision.spriteSprite(activeSprite, target);
     }
+
+    override public function editorCollisionShapes():Array<EditorCollisionShape>
+        return phase == Active && activeSprite.visible ? [LevelActor.editorRectFromSprite(activeSprite)] : [];
 }

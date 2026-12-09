@@ -2,6 +2,7 @@ package core;
 
 import core.managers.ActorManager;
 import core.managers.EffectManager;
+import core.LevelActor.EditorCollisionShape;
 import flixel.FlxObject;
 import core.managers.Timeline.TimelineEvent;
 import core.level.Level.LevelData;
@@ -326,6 +327,27 @@ class LevelRuntime
             if (a.alive && a.collidable && hitsActorTree(a, obj))
                 return true;
         return false;
+    }
+
+    public function editorCollisionShapes():Array<EditorCollisionShape>
+    {
+        var shapes:Array<EditorCollisionShape> = [];
+        for (actor in active)
+            if (actor.alive && actor.collidable)
+                collectEditorCollisionShapes(actor, shapes);
+        return shapes;
+    }
+
+    function collectEditorCollisionShapes(actor:LevelActor, shapes:Array<EditorCollisionShape>):Void
+    {
+        for (shape in actor.editorCollisionShapes())
+            shapes.push(shape);
+        for (member in actor.members)
+        {
+            var child:LevelActor = Std.downcast(member, LevelActor);
+            if (child != null && child.alive && child.collidable)
+                collectEditorCollisionShapes(child, shapes);
+        }
     }
 
     function hitsActorTree(actor:LevelActor, obj:FlxBasic):Bool

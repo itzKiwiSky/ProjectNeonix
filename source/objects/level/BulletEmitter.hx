@@ -4,6 +4,7 @@ import objects.composition.Bullet;
 import core.managers.ActorManager;
 import core.Conductor;
 import core.LevelActor;
+import core.LevelActor.EditorCollisionShape;
 import core.utils.Collision;
 import flixel.FlxBasic;
 import flixel.FlxSprite;
@@ -255,4 +256,7 @@ class BulletEmitter extends LevelActor
         }
         return false;
     }
+
+    override public function editorCollisionShapes():Array<EditorCollisionShape>
+        return [for (bullet in bullets) if (bullet.visible) LevelActor.editorRectFromSprite(bullet, true)];
 }

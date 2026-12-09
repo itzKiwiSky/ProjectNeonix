@@ -3,6 +3,7 @@ package core;
 import core.level.Level.ActorPrefab;
 import core.level.Level.PrefabNode;
 import core.managers.Timeline.TimelineEvent;
+import core.LevelActor.EditorCollisionShape;
 import core.utils.Collision;
 import core.utils.Paths;
 import flixel.FlxBasic;
@@ -168,6 +169,13 @@ class PrefabActor extends LevelActor
             if (sprite.visible && Collision.spriteSprite(sprite, target))
                 return true;
         return false;
+    }
+
+    override public function editorCollisionShapes():Array<EditorCollisionShape>
+    {
+        if (!collidable)
+            return [];
+        return [for (sprite in collidableSprites) if (sprite.visible) LevelActor.editorRectFromSprite(sprite)];
     }
 
     override public function collide(obj:FlxObject):Bool
