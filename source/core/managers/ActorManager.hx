@@ -6,6 +6,9 @@ import flixel.FlxSprite;
 import flixel.FlxG;
 import core.managers.Timeline.TimelineEvent;
 import core.level.Level.LevelData;
+import core.level.Level.ActorPrefab;
+import core.level.Level.PrefabNode;
+import core.PrefabActor;
 
 typedef ActorFactory = TimelineEvent->LevelActor;
 
@@ -55,6 +58,7 @@ typedef ActorEntry =
 class ActorManager
 {
     static var registeredActors:Map<String, ActorEntry> = [];
+    static var registeredPrefabs:Map<String, ActorPrefab> = [];
     static var initialized:Bool = false;
     
     public static var randomizePositions:Bool = true;
@@ -143,12 +147,33 @@ class ActorManager
             }
         ]);
     }
+
+    public static function importPrefabs(prefabs:Dynamic):Void
+    {
+        registeredPrefabs = [];
+        if (prefabs == null || !Reflect.isObject(prefabs))
+            return;
+
+        for (id in Reflect.fields(prefabs))
+        {
+            var value:Dynamic = Reflect.field(prefabs, id);
+            if (value == null || !Reflect.isObject(value) || Reflect.field(value, "root") == null)
+            {
+                trace('Prefab "${id}" inválido: campo "root" ausente.');
+                continue;
+            }
+            registeredPrefabs.set(id, cast value);
+        }
+    }
     
     public static function getActorNames():Array<String>
     {
         final keys:Array<String> = [];
         for (k => _ in registeredActors)
             keys.push(k);
+        for (k => _ in registeredPrefabs)
+            if (!registeredActors.exists(k))
+                keys.push(k);
         keys.sort((a, b) -> a < b ? -1 : (a > b ? 1 : 0));
         return keys;
     }
@@ -176,6 +201,10 @@ class ActorManager
         var params:Dynamic = {};
         for (f in fieldsOf(id))
             Reflect.setField(params, f.key, f.defaultValue);
+        var prefab:Null<ActorPrefab> = registeredPrefabs.get(id);
+        if (prefab != null && prefab.defaultParams != null)
+            for (key in Reflect.fields(prefab.defaultParams))
+                Reflect.setField(params, key, Reflect.field(prefab.defaultParams, key));
         return params;
     }
     
@@ -188,6 +217,8 @@ class ActorManager
     public static function categoryOf(id:String):Null<EventCategory>
     {
         var entry = registeredActors.get(id);
+        if (entry == null && registeredPrefabs.exists(id))
+            return Obstacle;
         return entry == null ? null : entry.category;
     }
     
@@ -196,6 +227,14 @@ class ActorManager
         var entry = registeredActors.get(e.object);
         if (entry == null)
         {
+            var prefab:Null<ActorPrefab> = registeredPrefabs.get(e.object);
+            if (prefab != null)
+            {
+                var prefabActor:LevelActor = new PrefabActor(prefab, posX(e), posY(e), e);
+                prefabActor.event = e;
+                prefabActor.forEach((s:FlxSprite) -> s.cameras = [defaultCamera]);
+                return prefabActor;
+            }
             trace('Actor "${e.object}" não registrado, ignorando.');
             return null;
         }
@@ -221,6 +260,10 @@ class ActorManager
         for (id => entry in registeredActors)
             if (entry.category == category)
                 names.push(id);
+        if (category == Obstacle)
+            for (id => _ in registeredPrefabs)
+                if (!registeredActors.exists(id))
+                    names.push(id);
         names.sort((a, b) -> a < b ? -1 : (a > b ? 1 : 0));
         return names;
     }
@@ -234,6 +277,7 @@ class ActorManager
     public static function createAll(levelData:LevelData):Array<LevelActor>
     {
         var actors:Array<LevelActor> = [];
+        importPrefabs(levelData.prefabs);
         for (e in levelData.events)
         {
             var actor = createActor(e);

@@ -45,10 +45,38 @@ typedef EditorMeta =
     var ?eventLanes:Array<Null<Int>>;
 }
 
+typedef PrefabNode =
+{
+    var ?id:String;
+    var ?kind:String;
+    var ?asset:String;
+    var ?collidable:Bool;
+    var ?x:Float;
+    var ?y:Float;
+    var ?width:Float;
+    var ?height:Float;
+    var ?color:Array<Int>;
+    var ?scaleX:Float;
+    var ?scaleY:Float;
+    var ?rotation:Float;
+    var ?alpha:Float;
+    var ?visible:Bool;
+    var ?params:Dynamic;
+    var ?children:Array<PrefabNode>;
+}
+
+typedef ActorPrefab =
+{
+    var root:PrefabNode;
+    var ?collidable:Bool;
+    var ?defaultParams:Dynamic;
+}
+
 typedef LevelData =
 {
     var meta:LevelMetaData;
     var events:Array<TimelineEvent>;
+    var ?prefabs:Dynamic;
     var ?editorMeta:EditorMeta;
 }
 
@@ -80,8 +108,59 @@ class Level
                 startPreview: 0,
             },
             events: [],
+            prefabs: {},
             editorMeta: emptyEditorMetadata(),
         }
+
+    public static function loadPrefab(filename:String):ActorPrefab
+    {
+        var json:String;
+        if (Path.isAbsolute(filename))
+        {
+            #if sys
+            var file:OpenFlFile = new OpenFlFile(filename);
+            var stream:FileStream = new FileStream();
+            stream.open(file, FileMode.READ);
+            json = stream.readUTFBytes(stream.bytesAvailable);
+            stream.close();
+            #else
+            throw 'Cannot load an external prefab on this target: "$filename".';
+            #end
+        }
+        else
+        {
+            if (!OpenFlAssets.exists(filename))
+                throw 'Prefab asset not found: "$filename".';
+            json = OpenFlAssets.getText(filename);
+        }
+
+        var prefab:Dynamic = Json.parse(json);
+        if (prefab == null || !Reflect.isObject(prefab) || Reflect.field(prefab, "root") == null)
+            throw 'Invalid prefab file: "$filename". Expected an object containing "root".';
+        return cast prefab;
+    }
+
+    public static function savePrefab(filename:String, prefab:ActorPrefab):Void
+    {
+        #if sys
+        var directory:String = Path.directory(filename);
+        if (directory != "" && !FileSystem.exists(directory))
+            FileSystem.createDirectory(directory);
+        File.saveContent(filename, Json.stringify(prefab));
+        #else
+        throw 'Cannot save an external prefab on this target: "$filename".';
+        #end
+    }
+
+    public static function importPrefab(level:LevelData, id:String, filename:String):Void
+    {
+        if (id == null || id == "")
+            throw "Prefab import requires an ID.";
+        var prefab:ActorPrefab = loadPrefab(filename);
+        if (level.prefabs == null)
+            level.prefabs = {};
+        Reflect.setField(level.prefabs, id, prefab);
+    }
         
     public static function loadJsonData(filename:String, rawJson:Bool = false):LevelData
     {
@@ -209,9 +288,19 @@ class Level
         
         final levelMeta:LevelMetaData = cast rawMeta;
         final events:Array<TimelineEvent> = cast rawEvents;
+        var prefabs:Dynamic = {};
+        if (Reflect.hasField(rawData, "prefabs"))
+        {
+            final rawPrefabs:Dynamic = Reflect.field(rawData, "prefabs");
+            if (!Std.isOfType(rawPrefabs, Array) && Reflect.isObject(rawPrefabs))
+                prefabs = rawPrefabs;
+            else
+                throw 'Invalid level data in "$dataSource": "prefabs" must be an object.';
+        }
         return {
             meta: levelMeta,
             events: events,
+            prefabs: prefabs,
             editorMeta: editorMeta,
         };
     }
@@ -227,7 +316,10 @@ class Level
         final dataPath:String = Path.join([levelDir, "data.json"]);
         final editorPath:String = Path.join([levelDir, "editor.json"]);
         final editorMeta:EditorMeta = level.editorMeta == null ? emptyEditorMetadata() : level.editorMeta;
-        final levelContent:Dynamic = {events: level.events};
+        final levelContent:Dynamic = {
+            prefabs: level.prefabs == null ? {} : level.prefabs,
+            events: level.events,
+        };
         
         File.saveContent(metaPath, Json.stringify(level.meta));
         File.saveContent(dataPath, Json.stringify(levelContent));

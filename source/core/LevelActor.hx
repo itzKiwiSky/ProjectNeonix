@@ -26,6 +26,7 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
 {
     public var memberId(default, set):String = "";
     public var parentActor(default, null):Null<LevelActor>;
+    public var collidable:Bool = true;
     public var time:Float = 0;
     public var warningTime:Float = 0;
     public var duration:Float = 0;
@@ -49,6 +50,7 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
     var appliedRotation:Float = 0;
     var appliedScaleX:Float = 1;
     var appliedScaleY:Float = 1;
+    
     public var timelineMoveX(default, null):Float = 0;
     public var timelineMoveY(default, null):Float = 0;
     public var timelineRotation(default, null):Float = 0;
@@ -74,43 +76,43 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
         this.outroDuration = outroDuration;
         outroStartTime = time + duration;
     }
-
+    
     function set_memberId(value:String):String
     {
         memberId = value == null ? "" : value;
         return memberId;
     }
-
+    
     public function addChildActor(child:LevelActor, ?id:String):LevelActor
     {
         if (child == null)
             return null;
         if (child.parentActor != null)
             child.parentActor.removeChildActor(child);
-
+            
         child.parentActor = this;
         child.memberId = id == null ? "" : id;
         add(child);
         return child;
     }
-
+    
     public function removeChildActor(child:LevelActor):Bool
     {
         if (child == null)
             return false;
-        var removed:Bool = remove(child, true);
+        var removed:Bool = remove(child, true) != null;
         if (removed)
             child.parentActor = null;
         return removed;
     }
-
+    
     public function findActor(id:String):Null<LevelActor>
     {
         if (id == null || id == "")
             return null;
         if (memberId == id)
             return this;
-
+            
         for (member in members)
         {
             var child:LevelActor = Std.downcast(member, LevelActor);
@@ -123,7 +125,7 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
         }
         return null;
     }
-
+    
     public function childActors():Array<LevelActor>
     {
         var children:Array<LevelActor> = [];
@@ -163,7 +165,7 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
         }
         return isPersistent() ? Math.POSITIVE_INFINITY : time + duration + outroDuration;
     }
-        
+    
     public function isInside(now:Float):Bool
     {
         var start:Float = time - warningTime;
@@ -171,10 +173,10 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
             return false;
         return now >= start && now < lifeEnd();
     }
-
+    
     inline function isPersistent():Bool
         return event != null && event.persistent == true;
-
+        
     public function receiveTimelineKill(source:TimelineEvent)
     {
         if (!isPersistent() && source.time >= time + duration)
@@ -184,7 +186,7 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
         hasTimelineKill = true;
         outroStartTime = source.time;
     }
-        
+    
     override function update(elapsed:Float)
     {
         undoTimelineTransform();
@@ -263,22 +265,22 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
     public function onActiveUpdate() {}
     
     public function onOutroUpdate() {}
-
+    
     public function resetTimelineEvents()
     {
         for (child in childActors())
             child.resetTimelineEvents();
     }
-
+    
     public function onTimelineEvent(name:String, source:TimelineEvent) {}
-
+    
     public function resetActorTransforms()
     {
         transformEvents = [];
         for (child in childActors())
             child.resetActorTransforms();
     }
-
+    
     public function resetTimelineLifetime()
     {
         hasTimelineKill = false;
@@ -286,7 +288,7 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
         for (child in childActors())
             child.resetTimelineLifetime();
     }
-
+    
     public function addTimelineTransform(source:TimelineEvent):Bool
     {
         var property:Dynamic = source.params == null ? null : Reflect.field(source.params, "property");
@@ -309,10 +311,10 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
         transformEvents.push(source);
         return true;
     }
-
+    
     static inline function isTransformProperty(property:String):Bool
         return property == "move_x" || property == "move_y" || property == "rotate" || property == "scale_x" || property == "scale_y";
-
+        
     function transformValue(property:String, base:Float, now:Float):Float
     {
         var segmentStart:Float = 0;
@@ -320,23 +322,23 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
         var segmentTo:Float = base;
         var segmentDuration:Float = 0;
         var segmentEase:Float->Float = Shared.easingFunctions.get("linear");
-
+        
         for (source in transformEvents)
         {
             if (source.time > now)
                 break;
-
+                
             var sourceProperty:String = Reflect.field(source.params, "property");
             if (sourceProperty != property)
                 continue;
-
+                
             var target:Float = Reflect.field(source.params, "value");
             var duration:Float = Reflect.field(source.params, "duration") ?? 0;
             var easingName:String = Reflect.field(source.params, "easing") ?? "linear";
             var ease = Shared.easingFunctions.get(easingName);
             if (ease == null)
                 ease = Shared.easingFunctions.get("linear");
-
+                
             var from:Float = valueOnSegment(source.time, segmentStart, segmentFrom, segmentTo, segmentDuration, segmentEase);
             if (Reflect.field(source.params, "relative") == true)
                 target = property == "scale_x" || property == "scale_y" ? from * target : from + target;
@@ -346,17 +348,17 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
             segmentDuration = duration;
             segmentEase = ease;
         }
-
+        
         return valueOnSegment(now, segmentStart, segmentFrom, segmentTo, segmentDuration, segmentEase);
     }
-
+    
     inline function valueOnSegment(now:Float, start:Float, from:Float, to:Float, duration:Float, ease:Float->Float):Float
     {
         if (duration <= 0 || now >= start + duration)
             return to;
         return from + (to - from) * ease(Math.max(0, Math.min(1, (now - start) / duration)));
     }
-
+    
     function undoTimelineTransform()
     {
         if (appliedScaleX != 1 || appliedScaleY != 1 || appliedRotation != 0)
@@ -371,7 +373,7 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
         if (appliedMoveY != 0)
             y = actorOriginY;
     }
-
+    
     function applyTimelineTransform(now:Float)
     {
         var moveX = transformValue("move_x", 0, now);
@@ -379,7 +381,7 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
         var rotation = transformValue("rotate", 0, now);
         var scaleX = Math.max(0.01, transformValue("scale_x", 1, now));
         var scaleY = Math.max(0.01, transformValue("scale_y", 1, now));
-
+        
         if (moveX != 0)
             x = actorOriginX + moveX;
         if (moveY != 0)
@@ -397,7 +399,7 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
         timelineScaleX = scaleX;
         timelineScaleY = scaleY;
     }
-
+    
     function transformLeaves(rotation:Float, scaleX:Float, scaleY:Float, pivotX:Float, pivotY:Float)
     {
         var radians:Float = rotation * Math.PI / 180;
@@ -413,7 +415,7 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
             var rotatedY:Float = pivotY + dx * sin + dy * cos;
             var scaledX:Float = pivotX + (rotatedX - pivotX) * scaleX;
             var scaledY:Float = pivotY + (rotatedY - pivotY) * scaleY;
-
+            
             sprite.angle += rotation;
             sprite.scale.x *= scaleX;
             sprite.scale.y *= scaleY;
@@ -421,7 +423,7 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
             sprite.setPosition(scaledX - sprite.width * 0.5, scaledY - sprite.height * 0.5);
         });
     }
-
+    
     function transformGroup(group:FlxTypedSpriteGroup<FlxSprite>, transform:FlxSprite->Void)
     {
         for (sprite in group.members)
