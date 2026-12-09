@@ -106,7 +106,7 @@ class MainMenuState extends FlxState
                 onClick: () ->
                 {
                     if (FlxG.sound.music != null)
-                        FlxG.sound.music.stop();
+                        FlxG.sound.music.pause();
                     FlxG.switchState(() -> new EditorState());
                 },
                 isLocked: false

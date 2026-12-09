@@ -1,5 +1,6 @@
 package;
 
+import flixel.FlxSprite;
 #if !html5
 import backend.FPSCounter;
 #end
@@ -37,6 +38,8 @@ class Main extends Sprite
         FlxG.sound.muteKeys = null;
         FlxG.sound.volumeUpKeys = null;
         FlxG.sound.volumeDownKeys = null;
+        
+        FlxSprite.defaultAntialiasing = true;
         
         #if !html5
         fpsVar = new FPSCounter(10, 3, 0xFFFFFF);
