@@ -59,6 +59,7 @@ typedef PrefabNode =
     var ?scaleX:Float;
     var ?scaleY:Float;
     var ?rotation:Float;
+    var ?drawOrder:Int;
     var ?alpha:Float;
     var ?visible:Bool;
     var ?params:Dynamic;

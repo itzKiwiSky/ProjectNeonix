@@ -19,7 +19,7 @@ import flixel.sound.FlxSound;
 import lime.ui.FileDialogType;
 import lime.ui.FileDialog;
 import ui.GameUIButton;
-import editor.EditorTimeline;
+import editor.EditorTimeline_old;
 import flixel.util.FlxColor;
 import flixel.FlxObject;
 import flixel.FlxCamera;
@@ -62,7 +62,7 @@ class EditorState_old extends MusicSyncedState implements EngineUIEvent
     var hudCam:FlxCamera;
     var editorGameCamera:FlxCamera;
     var cameraPreviewTarget:FlxObject;
-    var editorTimeline:EditorTimeline;
+    var editorTimeline:EditorTimeline_old;
     
     // decoration objects
     var platformSprite:FlxSprite;
@@ -144,7 +144,7 @@ class EditorState_old extends MusicSyncedState implements EngineUIEvent
         runtime = new LevelRuntime(background, platformSprite, editorGameCamera);
         add(runtime.active);
         
-        editorTimeline = new EditorTimeline();
+        editorTimeline = new EditorTimeline_old();
         editorTimeline.cameras = [hudCam];
         add(editorTimeline);
         

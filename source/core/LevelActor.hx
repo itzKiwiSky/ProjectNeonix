@@ -27,6 +27,7 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
     public var memberId(default, set):String = "";
     public var parentActor(default, null):Null<LevelActor>;
     public var collidable:Bool = true;
+    public var drawOrder:Int = 0;
     public var time:Float = 0;
     public var warningTime:Float = 0;
     public var duration:Float = 0;

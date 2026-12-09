@@ -232,6 +232,7 @@ class ActorManager
             {
                 var prefabActor:LevelActor = new PrefabActor(prefab, posX(e), posY(e), e, assetRoot);
                 prefabActor.event = e;
+                prefabActor.collidable = prefabActor.collidable && e.layer != "background";
                 prefabActor.forEach((s:FlxSprite) -> s.cameras = [defaultCamera]);
                 return prefabActor;
             }
@@ -244,6 +245,7 @@ class ActorManager
             
         var actor:LevelActor = entry.factory(e);
         actor.event = e;
+        actor.collidable = actor.collidable && e.layer != "background";
         actor.forEach((s:FlxSprite) -> s.cameras = [defaultCamera]);
         return actor;
     }

@@ -158,6 +158,7 @@ class LevelRuntime
                     a.phase = null;
                 }
             }
+            sortActiveActors();
             actorsNeedSync = false;
         }
 
@@ -274,12 +275,35 @@ class LevelRuntime
             return root;
         return null;
     }
+
+    function sortActiveActors():Void
+    {
+        var original:Array<LevelActor> = active.members.copy();
+        var originalIndexes:Map<LevelActor, Int> = [];
+        for (index in 0...original.length)
+            if (original[index] != null)
+                originalIndexes.set(original[index], index);
+
+        active.members.sort((first, second) ->
+        {
+            if (first == null)
+                return second == null ? 0 : 1;
+            if (second == null)
+                return -1;
+
+            var firstBackground:Bool = first.event != null && first.event.layer == "background";
+            var secondBackground:Bool = second.event != null && second.event.layer == "background";
+            if (firstBackground != secondBackground)
+                return firstBackground ? -1 : 1;
+            return (originalIndexes.get(first) ?? 0) - (originalIndexes.get(second) ?? 0);
+        });
+    }
     
     public function collide(obj:FlxObject):Bool
     {
         var any:Bool = false;
         for (a in active)
-            if (a.alive && collideActorTree(a, obj))
+            if (a.alive && a.collidable && collideActorTree(a, obj))
                 any = true;
         return any;
     }
@@ -299,7 +323,7 @@ class LevelRuntime
     public function hits(obj:FlxBasic):Bool
     {
         for (a in active)
-            if (a.alive && hitsActorTree(a, obj))
+            if (a.alive && a.collidable && hitsActorTree(a, obj))
                 return true;
         return false;
     }

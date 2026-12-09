@@ -4,6 +4,7 @@ typedef TimelineEvent =
 {
     var time:Float; // momento do impacto, em ms
     var object:String;
+    var ?layer:String;
     var ?id:String; // identificador opcional do ator para eventos direcionados
     var ?persistent:Bool; // mantém o ator ativo até um evento kill_actor
     var ?lead:Float; // quanto antes (ms) o objeto deve nascer

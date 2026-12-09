@@ -41,6 +41,7 @@ class PrefabActor extends LevelActor
         var nodeY:Float = node.y ?? 0;
         var member:LevelActor = new LevelActor(nodeX, nodeY);
         member.memberId = node.id ?? "";
+        member.drawOrder = node.drawOrder ?? 0;
         member.collidable = node.collidable ?? inheritedCollidable;
 
         var sprite:Null<FlxSprite> = makeSprite(node);
@@ -62,7 +63,27 @@ class PrefabActor extends LevelActor
         if (node.children != null)
             for (child in node.children)
                 buildNode(member, child, params, member.collidable);
+        sortMembers(member);
         return member;
+    }
+
+    function sortMembers(parent:LevelActor):Void
+    {
+        var original:Array<FlxSprite> = parent.members.copy();
+        var originalIndexes:Map<FlxSprite, Int> = [];
+        for (index in 0...original.length)
+            originalIndexes.set(original[index], index);
+
+        parent.members.sort((first, second) ->
+        {
+            var firstActor:LevelActor = Std.downcast(first, LevelActor);
+            var secondActor:LevelActor = Std.downcast(second, LevelActor);
+            var firstOrder:Int = firstActor == null ? 0 : firstActor.drawOrder;
+            var secondOrder:Int = secondActor == null ? 0 : secondActor.drawOrder;
+            if (firstOrder != secondOrder)
+                return firstOrder < secondOrder ? -1 : 1;
+            return (originalIndexes.get(first) ?? 0) - (originalIndexes.get(second) ?? 0);
+        });
     }
 
     function makeSprite(node:PrefabNode):Null<FlxSprite>
