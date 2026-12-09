@@ -1,8 +1,8 @@
 package objects.menu;
 
 import flixel.FlxSprite;
+import flixel.system.FlxAssets.FlxShader;
 import flixel.util.FlxColor;
-import flixel.util.FlxSpriteUtil;
 
 class PerspectiveGrid extends FlxSprite
 {
@@ -16,58 +16,84 @@ class PerspectiveGrid extends FlxSprite
     public var lineColor:FlxColor = 0xFFDDDDDD;
     public var thickness:Float = 2;
     
-    var lastX:Float = Math.NaN;
-    var lastY:Float = Math.NaN;
+    var gridShader:PerspectiveGridShader;
     
     public function new(X:Float, Y:Float, W:Int, H:Int)
     {
         super(X, Y);
-        makeGraphic(W, H, FlxColor.TRANSPARENT, true);
+        makeGraphic(W, H, FlxColor.WHITE, true);
+        gridShader = new PerspectiveGridShader(W, H);
+        shader = gridShader;
     }
     
     override public function update(elapsed:Float):Void
     {
         super.update(elapsed);
-        if (scrollX != lastX || scrollY != lastY)
+        gridShader.updateGrid(scrollX, scrollY, spacingX, spacingY, vanishY, thickness, lineColor);
+    }
+}
+
+class PerspectiveGridShader extends FlxShader
+{
+    @:glFragmentSource('
+        #pragma header
+
+        uniform vec2 uSize;
+        uniform vec2 uSpacing;
+        uniform vec2 uScroll;
+        uniform float uVanishY;
+        uniform float uThickness;
+        uniform vec4 uLineColor;
+
+        float periodicDistance(float value, float period, float phase)
         {
-            redraw();
-            lastX = scrollX;
-            lastY = scrollY;
+            return abs(mod(value - phase + period * 0.5, period) - period * 0.5);
         }
+
+        void main()
+        {
+            vec2 pixel = openfl_TextureCoordv * uSize;
+            float phaseY = mod(uScroll.y, uSpacing.y);
+            float horizontalDistance = periodicDistance(pixel.y, uSpacing.y, phaseY);
+            float horizontalLine = 1.0 - step(uThickness * 0.5, horizontalDistance);
+            float topEdge = 1.0 - step(uThickness * 0.5, pixel.y);
+            horizontalLine = max(horizontalLine, topEdge);
+
+            float horizon = uSize.y - uVanishY;
+            float perspective = 1.0 - pixel.y / horizon;
+            float baseX = (pixel.x - uSize.x * 0.5 * (pixel.y / horizon)) / perspective;
+            float phaseX = mod(uScroll.x, uSpacing.x);
+            float verticalDistance = periodicDistance(baseX + uSize.x, uSpacing.x, phaseX);
+            float verticalLine = 1.0 - step(uThickness * 0.5 / perspective, verticalDistance);
+            float line = max(horizontalLine, verticalLine);
+
+            float alpha = uLineColor.a * line;
+            gl_FragColor = vec4(uLineColor.rgb * alpha, alpha);
+        }
+    ')
+    public function new(width:Int, height:Int)
+    {
+        super();
+        data.uSize.value = [width, height];
+        data.uSpacing.value = [PerspectiveGrid.spacingX, PerspectiveGrid.spacingY];
+        data.uScroll.value = [0, 0];
+        data.uVanishY.value = [0];
+        data.uThickness.value = [2];
+        data.uLineColor.value = [1, 1, 1, 1];
     }
     
-    // non negative mod //
-    inline function mod(a:Float, b:Float):Float
-        return ((a % b) + b) % b;
-        
-    function redraw():Void
+    public function updateGrid(scrollX:Float, scrollY:Float, spacingX:Float, spacingY:Float, vanishY:Float, thickness:Float, color:FlxColor):Void
     {
-        FlxSpriteUtil.fill(this, FlxColor.TRANSPARENT);
+        data.uScroll.value[0] = scrollX;
+        data.uScroll.value[1] = scrollY;
+        data.uSpacing.value[0] = spacingX;
+        data.uSpacing.value[1] = spacingY;
+        data.uVanishY.value[0] = vanishY;
+        data.uThickness.value[0] = thickness;
         
-        final w:Int = frameWidth;
-        final h:Int = frameHeight;
-        var style:LineStyle = {color: lineColor, thickness: thickness};
-        
-        final edge:Float = thickness * 0.5;
-        FlxSpriteUtil.drawLine(this, 0, edge, w, edge, style);
-        
-        // horizontais: espaçamento igual, só deslocam em Y
-        var y:Float = mod(scrollY, spacingY);
-        while (y < h)
-        {
-            FlxSpriteUtil.drawLine(this, 0, y, w, y, style);
-            y += spacingY;
-        }
-        
-        // verticais: da base até o ponto de fuga (centro, lá em cima)
-        var vx:Float = w * 0.5;
-        var bx:Float = -w + mod(scrollX, spacingX);
-        while (bx < w * 2)
-        {
-            // onde a linha cruza y = 0
-            var topX = bx + (vx - bx) * (h / (h - vanishY));
-            FlxSpriteUtil.drawLine(this, bx, h, topX, 0, style);
-            bx += spacingX;
-        }
+        data.uLineColor.value[0] = color.redFloat;
+        data.uLineColor.value[1] = color.greenFloat;
+        data.uLineColor.value[2] = color.blueFloat;
+        data.uLineColor.value[3] = color.alphaFloat;
     }
 }

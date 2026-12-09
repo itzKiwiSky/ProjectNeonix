@@ -69,6 +69,9 @@ class LevelSelectSubstate extends MusicSyncedSubstate
     override function create()
     {
         super.create();
+        _parentState.persistentDraw = false;
+        _parentState.persistentUpdate = false;
+        currentlySelectedSong = Std.int(FlxMath.bound(currentlySelectedSong, 0, songList.length - 1));
         
         transitionLeft = new TransitionSprite();
         transitionRight = new TransitionSprite();
@@ -106,10 +109,11 @@ class LevelSelectSubstate extends MusicSyncedSubstate
         musInfo = new MusicInfoSprite(songList);
         add(musInfo);
         
+        songTitles = [];
         for (songName in songList)
             songTitles.push(getSongData(songName));
             
-        songListMenu = new SongListMenu(songTitles.map(n -> n.meta.title), songTitles);
+        songListMenu = new SongListMenu(songTitles.map(n -> n.meta.title), songTitles, currentlySelectedSong);
         songListMenu.x = FlxG.width * 2;
         add(songListMenu);
         
@@ -165,7 +169,6 @@ class LevelSelectSubstate extends MusicSyncedSubstate
         if (music == null)
         {
             music = FlxG.sound.create('assets/embed/music/${songList[currentlySelectedSong]}.ogg');
-            music.persist = true;
             music.looped = false;
             loadedSongIndex = currentlySelectedSong;
         }
@@ -234,12 +237,12 @@ class LevelSelectSubstate extends MusicSyncedSubstate
             ease: FlxEase.sineOut,
             onComplete: (_) ->
             {
-                _parentState.persistentDraw = false;
-                _parentState.persistentUpdate = false;
                 FlxTween.tween(songListMenu, {x: 340}, 0.75, {
                     ease: FlxEase.sineOut,
                     onComplete: (_) ->
                     {
+                        _parentState.persistentDraw = false;
+                        _parentState.persistentUpdate = false;
                         updateSong();
                         canSelect = true;
                     },
@@ -269,12 +272,12 @@ class LevelSelectSubstate extends MusicSyncedSubstate
                     ease: FlxEase.sineIn,
                     onComplete: (_) ->
                     {
-                        _parentState.persistentDraw = true;
-                        _parentState.persistentUpdate = true;
-                        
                         if (FlxG.sound.music != null)
                             FlxG.sound.music.fadeIn(1);
                             
+                        _parentState.persistentDraw = true;
+                        _parentState.persistentUpdate = true;
+                        
                         FlxTween.tween(transitionLeft, {x: lastBGLeftX}, 0.5, {
                             ease: FlxEase.sineIn,
                             onComplete: (_) -> close(),
@@ -318,11 +321,9 @@ class LevelSelectSubstate extends MusicSyncedSubstate
         }
         if (FlxG.keys.justPressed.ESCAPE)
         {
-            if (music != null)
-                music.stop();
-                
             isLeaving = true;
             canSelect = false;
+            cleanupPreview();
             
             FlxG.sound.play("assets/sounds/sfx_back.ogg", UserPreferences.sfxVolume);
             
@@ -338,6 +339,23 @@ class LevelSelectSubstate extends MusicSyncedSubstate
         }
         
         musInfo.y = FlxMath.lerp(musInfo.y, 0, 0.068);
+    }
+    
+    function cleanupPreview():Void
+    {
+        previewGeneration++;
+        if (music != null)
+        {
+            music.stop();
+            music.destroy();
+            music = null;
+        }
+    }
+    
+    override public function destroy():Void
+    {
+        cleanupPreview();
+        super.destroy();
     }
     
     override function onBeatHit()

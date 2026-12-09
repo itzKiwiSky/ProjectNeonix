@@ -37,12 +37,12 @@ class SongListMenu extends FlxTypedSpriteGroup<FlxSprite>
     var selectedRow:Int = 0;
     var selectorInitialized:Bool = false;
     
-    public function new(songList:Array<String>, songs:Array<LevelData>)
+    public function new(songList:Array<String>, songs:Array<LevelData>, initialIndex:Int = 0)
     {
         super();
         
         this.songList = songList;
-        selectedIndex = songList.length > 0 ? 0 : -1;
+        selectedIndex = songList.length > 0 ? Std.int(FlxMath.bound(initialIndex, 0, songList.length - 1)) : -1;
         x = 340;
         y = 128;
         
