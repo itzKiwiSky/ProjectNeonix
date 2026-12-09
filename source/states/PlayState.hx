@@ -30,7 +30,7 @@ import ui.GameUIButton;
 
 class PlayState extends MusicSyncedState
 {
-    public static var levelName:String = "turn_around";
+    public static var levelName:String = "life_is_game";
     public static var needRestart:Bool = false;
     
     var levelPath:String = "";

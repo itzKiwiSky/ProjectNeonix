@@ -204,12 +204,15 @@ class LevelRuntime
 
             var found:Bool = false;
             for (a in all)
-                if (a.event.id == target)
+            {
+                var actor:Null<LevelActor> = findTimelineActor(a, target);
+                if (actor != null)
                 {
-                    if (!a.addTimelineTransform(source))
+                    if (!actor.addTimelineTransform(source))
                         trace('Parâmetros inválidos em transform_actor para o ator "${target}".');
                     found = true;
                 }
+            }
             if (!found)
                 trace('Nenhum ator encontrado com o ID "${target}" para transform_actor.');
             return;
@@ -225,11 +228,14 @@ class LevelRuntime
 
             var found:Bool = false;
             for (a in all)
-                if (a.event.id == target)
+            {
+                var actor:Null<LevelActor> = findTimelineActor(a, target);
+                if (actor != null)
                 {
-                    a.receiveTimelineKill(source);
+                    actor.receiveTimelineKill(source);
                     found = true;
                 }
+            }
             if (!found)
                 trace('Nenhum ator encontrado com o ID "${target}" para kill_actor.');
             return;
@@ -246,10 +252,25 @@ class LevelRuntime
         }
         for (a in all)
         {
-            if (Std.isOfType(target, String) && target != "" && a.event.id != target)
+            if (Std.isOfType(target, String) && target != "")
+            {
+                var actor:Null<LevelActor> = findTimelineActor(a, target);
+                if (actor != null)
+                    actor.onTimelineEvent(name, source);
                 continue;
+            }
             a.onTimelineEvent(name, source);
         }
+    }
+
+    function findTimelineActor(root:LevelActor, id:String):Null<LevelActor>
+    {
+        var actor:Null<LevelActor> = root.findActor(id);
+        if (actor != null)
+            return actor;
+        if (root.event != null && root.event.id == id)
+            return root;
+        return null;
     }
     
     public function collide(obj:FlxObject):Bool

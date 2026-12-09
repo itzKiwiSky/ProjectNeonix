@@ -24,6 +24,8 @@ interface ILevelActor
 
 class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
 {
+    public var memberId(default, set):String = "";
+    public var parentActor(default, null):Null<LevelActor>;
     public var time:Float = 0;
     public var warningTime:Float = 0;
     public var duration:Float = 0;
@@ -71,6 +73,67 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
         this.duration = duration;
         this.outroDuration = outroDuration;
         outroStartTime = time + duration;
+    }
+
+    function set_memberId(value:String):String
+    {
+        memberId = value == null ? "" : value;
+        return memberId;
+    }
+
+    public function addChildActor(child:LevelActor, ?id:String):LevelActor
+    {
+        if (child == null)
+            return null;
+        if (child.parentActor != null)
+            child.parentActor.removeChildActor(child);
+
+        child.parentActor = this;
+        child.memberId = id == null ? "" : id;
+        add(child);
+        return child;
+    }
+
+    public function removeChildActor(child:LevelActor):Bool
+    {
+        if (child == null)
+            return false;
+        var removed:Bool = remove(child, true);
+        if (removed)
+            child.parentActor = null;
+        return removed;
+    }
+
+    public function findActor(id:String):Null<LevelActor>
+    {
+        if (id == null || id == "")
+            return null;
+        if (memberId == id)
+            return this;
+
+        for (member in members)
+        {
+            var child:LevelActor = Std.downcast(member, LevelActor);
+            if (child != null)
+            {
+                var found:Null<LevelActor> = child.findActor(id);
+                if (found != null)
+                    return found;
+            }
+        }
+        return null;
+    }
+
+    public function childActors():Array<LevelActor>
+    {
+        var children:Array<LevelActor> = [];
+        for (member in members)
+        {
+            var child:LevelActor = Std.downcast(member, LevelActor);
+            if (child != null)
+                children.push(child);
+        }
+        return children;
     }
     
     function phaseAt(now:Float):Phase
@@ -201,17 +264,27 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
     
     public function onOutroUpdate() {}
 
-    public function resetTimelineEvents() {}
+    public function resetTimelineEvents()
+    {
+        for (child in childActors())
+            child.resetTimelineEvents();
+    }
 
     public function onTimelineEvent(name:String, source:TimelineEvent) {}
 
     public function resetActorTransforms()
+    {
         transformEvents = [];
+        for (child in childActors())
+            child.resetActorTransforms();
+    }
 
     public function resetTimelineLifetime()
     {
         hasTimelineKill = false;
         outroStartTime = time + duration;
+        for (child in childActors())
+            child.resetTimelineLifetime();
     }
 
     public function addTimelineTransform(source:TimelineEvent):Bool
