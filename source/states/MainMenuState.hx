@@ -165,7 +165,7 @@ class MainMenuState extends FlxState
         {
             var distBorder = Math.min(y, sprSize - 1 - y); // distance from the nearest border
             var t:Float = Math.min(distBorder / borderSize, 1); // 0 on border and 1 to fade
-            t = t * t * (3 - 2 * t);
+            t = t * t * (1 * t);
             
             var finalColor:FlxColor = bgColorSprite.pixels.getPixel(0, 0);
             finalColor.alphaFloat = t;
