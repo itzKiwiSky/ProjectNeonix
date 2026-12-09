@@ -48,7 +48,7 @@ typedef EditorPlaytestSession =
     var selectedEvents:Array<TimelineEvent>;
 }
 
-class EditorState extends MusicSyncedState implements EngineUIEvent
+class EditorState_old extends MusicSyncedState implements EngineUIEvent
 {
     public static var playtestSession:Null<EditorPlaytestSession>;
     
@@ -805,14 +805,12 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     function saveLevel(path:String)
     {
         final selectedName:String = Path.withoutDirectory(path).toLowerCase();
-        var packageDir:String = selectedName == "meta.json"
-            ? Path.directory(path)
-            : Path.withoutExtension(path);
+        var packageDir:String = selectedName == "meta.json" ? Path.directory(path) : Path.withoutExtension(path);
         if (packageDir == "")
             packageDir = ".";
         if (!FileSystem.exists(packageDir))
             FileSystem.createDirectory(packageDir);
-
+            
         final songRef:String = levelData.meta.songFilename ?? "";
         final songScheme:Null<String> = Paths.split(songRef).scheme;
         if (loadedMusicPath != "" && songScheme == null)
@@ -824,7 +822,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         }
         else if (songScheme == "builtin")
             levelData.meta.songFilename = Paths.canonicalSongRef(songRef);
-        
+            
         if (levelData.editorMeta == null)
             levelData.editorMeta = Level.emptyEditorMetadata();
         levelData.editorMeta.eventLanes = editorTimeline.getLaneOverrides();
