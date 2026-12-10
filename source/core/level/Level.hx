@@ -43,6 +43,7 @@ typedef EditorMeta =
     var audioPath:String;
     var lastSavedTime:Float;
     var ?eventLanes:Array<Null<Int>>;
+    var ?groupEventLanes:Dynamic;
 }
 
 typedef LevelData =
@@ -59,6 +60,7 @@ class Level
             audioPath: "",
             lastSavedTime: 0,
             eventLanes: [],
+            groupEventLanes: {},
         }
         
     public inline static function emptyLevel():LevelData
@@ -204,6 +206,22 @@ class Level
                 if (!Std.isOfType(eventLanes, Array))
                     throw 'Invalid editor metadata in "$editorSource": "eventLanes" must be an array.';
                 editorMeta.eventLanes = cast eventLanes;
+            }
+            if (Reflect.hasField(rawEditor, "groupEventLanes"))
+            {
+                final groupEventLanes:Dynamic = Reflect.field(rawEditor, "groupEventLanes");
+                if (groupEventLanes == null || !Reflect.isObject(groupEventLanes) || Std.isOfType(groupEventLanes, Array))
+                    throw 'Invalid editor metadata in "$editorSource": "groupEventLanes" must be an object.';
+                for (groupID in Reflect.fields(groupEventLanes))
+                {
+                    final lanes:Dynamic = Reflect.field(groupEventLanes, groupID);
+                    if (!Std.isOfType(lanes, Array))
+                        throw 'Invalid editor metadata in "$editorSource": group lane overrides for "$groupID" must be an array.';
+                    for (lane in (cast lanes:Array<Dynamic>))
+                        if (lane != null && (!Std.isOfType(lane, Int) || lane < 0))
+                            throw 'Invalid editor metadata in "$editorSource": group lane overrides for "$groupID" must contain non-negative integers or null.';
+                }
+                editorMeta.groupEventLanes = groupEventLanes;
             }
         }
         

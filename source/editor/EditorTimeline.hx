@@ -23,6 +23,7 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
     
     var ticks:Array<FlxSprite> = [];
     var eventSprites:Array<EditorTimelineEvent> = [];
+    var eventTimeOffsets:Map<TimelineEvent, Float> = [];
     var sortedEventSprites:Array<EditorTimelineEvent> = [];
     var prefixMaxEventEnd:Array<Float> = [];
     var visibleEventSprites:Array<EditorTimelineEvent> = [];
@@ -83,8 +84,9 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
                     var outro = param(e, "outro");
                     var isInstant = e.object == "send_event" || e.object == "kill_actor";
 
-                    var hitMin = timeToX(isInstant ? e.time : e.time - lead);
-                    var hitMax = timeToX(isInstant ? e.time + EVENT_LABEL_MS : e.time + duration + outro);
+                    var eventTime:Float = displayTime(e);
+                    var hitMin = timeToX(isInstant ? eventTime : eventTime - lead);
+                    var hitMax = timeToX(isInstant ? eventTime + EVENT_LABEL_MS : eventTime + duration + outro);
                     if (mouseX >= hitMin - 4 && mouseX <= hitMax + 4)
                         return e;
 
@@ -107,6 +109,7 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
     public function setEvents(events:Array<TimelineEvent>, ?laneOverrides:Array<Null<Int>>)
     {
         destroyEventSprites();
+        eventTimeOffsets = [];
         laneOffset = 0;
         
         for (i in 0...events.length)
@@ -115,6 +118,12 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
             addEvent(events[i], false, lane);
         }
         
+        relayout();
+    }
+
+    public function setEventTimeOffsets(offsets:Map<TimelineEvent, Float>)
+    {
+        eventTimeOffsets = offsets == null ? [] : offsets;
         relayout();
     }
     
@@ -308,10 +317,13 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
     }
     
     inline function startOf(e:TimelineEvent):Float
-        return e.time - (e.lead == null ? 0 : e.lead);
+        return displayTime(e) - (e.lead == null ? 0 : e.lead);
         
     inline function endOf(e:TimelineEvent):Float
-        return e.time + (e.object == "send_event" || e.object == "kill_actor" ? EVENT_LABEL_MS : param(e, "duration") + param(e, "outro"));
+        return displayTime(e) + (e.object == "send_event" || e.object == "kill_actor" ? EVENT_LABEL_MS : param(e, "duration") + param(e, "outro"));
+
+    inline function displayTime(e:TimelineEvent):Float
+        return e.time + (eventTimeOffsets.get(e) ?? 0);
         
     override function update(elapsed:Float)
     {
@@ -399,12 +411,13 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
         var isInstant = e.object == "send_event" || e.object == "kill_actor";
         var visibleLane = s.lane - laneOffset;
         var barY = this.y + LANES_TOP + visibleLane * LANE_HEIGHT;
+        var eventTime:Float = displayTime(e);
 
-        placeBar(s.warn, e.time - lead, lead, barY);
-        placeBar(s.attack, e.time, duration, barY, 6);
-        placeBar(s.outro, e.time + duration, outro, barY);
+        placeBar(s.warn, eventTime - lead, lead, barY);
+        placeBar(s.attack, eventTime, duration, barY, 6);
+        placeBar(s.outro, eventTime + duration, outro, barY);
 
-        var startX = timeToX(e.time - lead);
+        var startX = timeToX(eventTime - lead);
         var totalWidth = isInstant ? EVENT_LABEL_MS * pixelsPerMs : (lead + duration + outro) * pixelsPerMs;
         var labelFits = totalWidth >= s.naturalNameWidth;
         s.nameLabel.fieldWidth = isInstant || labelFits ? s.naturalNameWidth : totalWidth;

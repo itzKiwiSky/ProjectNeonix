@@ -47,6 +47,8 @@ class EditorTimelineEvent
     
     static function displayName(event:TimelineEvent):String
     {
+        if (event.object == "actor_group")
+            return "Group";
         if (event.object == "send_event" && event.params != null)
         {
             var name:Dynamic = Reflect.field(event.params, "name");

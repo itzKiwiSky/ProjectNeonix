@@ -28,6 +28,7 @@ class LevelRuntime
     var all:Array<LevelActor> = [];
     var activeActors:Map<LevelActor, Bool> = [];
     var timelineEvents:Array<TimelineEvent> = [];
+    var timelineEventOrder:Map<TimelineEvent, Int> = [];
     var nextTimelineEvent:Int = 0;
     var currentTime:Float = 0;
     var lastTimelineTime:Null<Float>;
@@ -74,6 +75,7 @@ class LevelRuntime
         all = [];
         activeActors = [];
         timelineEvents = [];
+        timelineEventOrder = [];
         nextTimelineEvent = 0;
         currentTime = 0;
         lastTimelineTime = null;
@@ -82,17 +84,49 @@ class LevelRuntime
     
     public function eventsChanged()
     {
-        effects.rebuild(data.events);
-        timelineEvents = [for (e in data.events) if (e.object == "send_event" || e.object == "transform_actor" || e.object == "kill_actor") e];
+        var flattenedEvents:Array<TimelineEvent> = flattenEvents(data.events);
+        effects.rebuild(flattenedEvents);
+        timelineEvents = [for (e in flattenedEvents) if (e.object == "send_event" || e.object == "transform_actor" || e.object == "kill_actor") e];
+        timelineEventOrder = [];
+        for (i in 0...timelineEvents.length)
+            timelineEventOrder.set(timelineEvents[i], i);
         timelineEvents.sort((a, b) ->
         {
             if (a.time != b.time)
                 return a.time < b.time ? -1 : 1;
-            return data.events.indexOf(a) - data.events.indexOf(b);
+            return (timelineEventOrder.get(a) ?? 0) - (timelineEventOrder.get(b) ?? 0);
         });
         resetAndReplayTimelineEvents(currentTime);
         lastTimelineTime = currentTime;
         actorsNeedSync = true;
+    }
+
+    function flattenEvents(events:Array<TimelineEvent>, timeOffset:Float = 0):Array<TimelineEvent>
+    {
+        var flattened:Array<TimelineEvent> = [];
+        for (source in events)
+        {
+            var absoluteTime:Float = source.time + timeOffset;
+            if (source.object == "actor_group")
+            {
+                var children:Dynamic = source.params == null ? null : Reflect.field(source.params, "children");
+                // Nested event times become absolute before entering shared runtime timelines.
+                if (Std.isOfType(children, Array))
+                    flattened = flattened.concat(flattenEvents(cast children, absoluteTime));
+                continue;
+            }
+
+            flattened.push({
+                time: absoluteTime,
+                object: source.object,
+                id: source.id,
+                persistent: source.persistent,
+                lead: source.lead,
+                params: source.params,
+                tracks: source.tracks
+            });
+        }
+        return flattened;
     }
         
     public function rebuildActor(e:TimelineEvent)
@@ -172,14 +206,31 @@ class LevelRuntime
 
     function resetAndReplayTimelineEvents(now:Float)
     {
-        for (a in all)
+        forEachActor(a ->
         {
             a.resetTimelineEvents();
             a.resetActorTransforms();
             a.resetTimelineLifetime();
-        }
+        });
         nextTimelineEvent = 0;
         dispatchTimelineEventsThrough(now);
+    }
+
+    function forEachActor(callback:LevelActor->Void)
+    {
+        function visit(actor:LevelActor)
+        {
+            callback(actor);
+            for (member in actor.members)
+            {
+                var child:LevelActor = Std.downcast(member, LevelActor);
+                if (child != null)
+                    visit(child);
+            }
+        }
+
+        for (actor in all)
+            visit(actor);
     }
 
     function dispatchTimelineEventsThrough(now:Float)
@@ -203,13 +254,15 @@ class LevelRuntime
             }
 
             var found:Bool = false;
-            for (a in all)
+            forEachActor(a ->
+            {
                 if (a.event.id == target)
                 {
                     if (!a.addTimelineTransform(source))
                         trace('Parâmetros inválidos em transform_actor para o ator "${target}".');
                     found = true;
                 }
+            });
             if (!found)
                 trace('Nenhum ator encontrado com o ID "${target}" para transform_actor.');
             return;
@@ -224,12 +277,14 @@ class LevelRuntime
             }
 
             var found:Bool = false;
-            for (a in all)
+            forEachActor(a ->
+            {
                 if (a.event.id == target)
                 {
                     a.receiveTimelineKill(source);
                     found = true;
                 }
+            });
             if (!found)
                 trace('Nenhum ator encontrado com o ID "${target}" para kill_actor.');
             return;
@@ -244,12 +299,12 @@ class LevelRuntime
             trace('Target inválido no evento de timeline "${name}".');
             return;
         }
-        for (a in all)
+        forEachActor(a ->
         {
             if (Std.isOfType(target, String) && target != "" && a.event.id != target)
-                continue;
+                return;
             a.onTimelineEvent(name, source);
-        }
+        });
     }
     
     public function collide(obj:FlxObject):Bool

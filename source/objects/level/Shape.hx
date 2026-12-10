@@ -25,6 +25,7 @@ class Shape extends LevelActor
     var baseW:Float;
     var baseH:Float;
     var circle:Bool;
+    var noDamage:Bool;
     
     // o estado calculado no frame; o hits usa o mesmo que o desenho
     var curX:Float;
@@ -37,12 +38,13 @@ class Shape extends LevelActor
     var lastCollisionX:Null<Float>;
     var lastCollisionY:Null<Float>;
     
-    public function new(x:Float, y:Float, w:Int, h:Int, circle:Bool, isSolid:Bool, time:Float, warningTime:Float, duration:Float, outroDuration:Float)
+    public function new(x:Float, y:Float, w:Int, h:Int, circle:Bool, isSolid:Bool, noDamage:Bool, time:Float, warningTime:Float, duration:Float, outroDuration:Float)
     {
         // o ator fica em (0, 0) e a forma usa coordenadas absolutas
         super(0, 0, time, warningTime, duration, outroDuration);
         
         this.circle = circle;
+        this.noDamage = noDamage;
         baseX = curX = x;
         baseY = curY = y;
         baseW = w;
@@ -100,8 +102,8 @@ class Shape extends LevelActor
     // consulta a geometria já transformada do sprite; plataformas sólidas continuam no Flixel
     override function hits(obj:FlxBasic):Bool
     {
-        if (solid)
-            return false; // sólido não machuca
+        if (noDamage)
+            return false;
             
         var target:FlxSprite = Std.downcast(obj, FlxSprite);
         if (phase != Active || target == null || !body.visible)
@@ -139,9 +141,15 @@ class Shape extends LevelActor
     
     public static function selfRegister()
     {
-        ActorManager.registerActor("shape", e -> new Shape(ActorManager.num(e, "x", 640), ActorManager.num(e, "y", 360), Std.int(ActorManager.num(e, "w", 96)), Std.int(ActorManager.num(e, "h", 96)), e.params != null
-            && Reflect.field(e.params, "circle") == true, e.params != null
-            && Reflect.field(e.params, "solid") == true, e.time, e.lead ?? 750, ActorManager.num(e, "duration", 4000), ActorManager.num(e, "outro", 300)), EventCategory.Obstacle, [
+        ActorManager.registerActor("shape", e ->
+        {
+            var circle:Bool = e.params != null && Reflect.field(e.params, "circle") == true;
+            var isSolid:Bool = e.params != null && Reflect.field(e.params, "solid") == true;
+            var noDamage:Bool = e.params != null && Reflect.hasField(e.params, "noDamage")
+                ? Reflect.field(e.params, "noDamage") == true
+                : isSolid && !circle;
+            return new Shape(ActorManager.num(e, "x", 640), ActorManager.num(e, "y", 360), Std.int(ActorManager.num(e, "w", 96)), Std.int(ActorManager.num(e, "h", 96)), circle, isSolid, noDamage, e.time, e.lead ?? 750, ActorManager.num(e, "duration", 4000), ActorManager.num(e, "outro", 300));
+        }, EventCategory.Obstacle, [
             {
                 key: "x",
                 label: "X",
@@ -157,6 +165,12 @@ class Shape extends LevelActor
             {
                 key: "solid",
                 label: "Solid",
+                kind: FieldKind.Checkbox,
+                defaultValue: false
+            },
+            {
+                key: "noDamage",
+                label: "No Damage",
                 kind: FieldKind.Checkbox,
                 defaultValue: false
             },

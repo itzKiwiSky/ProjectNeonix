@@ -46,6 +46,28 @@ typedef EditorPlaytestSession =
     var musicAsset:Null<Sound>;
     var selectedEvent:Null<TimelineEvent>;
     var selectedEvents:Array<TimelineEvent>;
+    var editContexts:Array<EditorEditContext>;
+    var activeTimelineEvents:Array<TimelineEvent>;
+    var activeEventContainer:Array<TimelineEvent>;
+    var activeEventTimeOffsets:Map<TimelineEvent, Float>;
+    var activeContainerTimeOffset:Float;
+    var activeLaneOverrides:Array<Null<Int>>;
+}
+
+typedef EditorEditContext =
+{
+    var focusEvent:TimelineEvent;
+    var container:Array<TimelineEvent>;
+    var visibleEvents:Array<TimelineEvent>;
+    var timeOffsets:Map<TimelineEvent, Float>;
+    var containerTimeOffset:Float;
+    var laneOverrides:Array<Null<Int>>;
+    var selectedEvent:Null<TimelineEvent>;
+    var selectedEvents:Array<TimelineEvent>;
+    var cursorMusicTime:Float;
+    var musicTime:Float;
+    var musicVolume:Float;
+    var musicWasPlaying:Bool;
 }
 
 class EditorState extends MusicSyncedState implements EngineUIEvent
@@ -85,6 +107,12 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     public var selectedEvent(default, null):Null<TimelineEvent>;
     
     var selectedEvents:Array<TimelineEvent> = [];
+    var activeTimelineEvents:Array<TimelineEvent> = [];
+    var activeEventContainer:Array<TimelineEvent> = [];
+    var activeEventTimeOffsets:Map<TimelineEvent, Float> = [];
+    var activeContainerTimeOffset:Float = 0;
+    var editContexts:Array<EditorEditContext> = [];
+    var activeRuntimeData:LevelData;
     
     var isEventUIDirty:Bool = false; // set if the ui need to be rebuilt
     
@@ -419,7 +447,13 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             musicWasPlaying: music != null && music.playing,
             musicAsset: musicAsset,
             selectedEvent: selectedEvent,
-            selectedEvents: selectedEvents.copy()
+            selectedEvents: selectedEvents.copy(),
+            editContexts: editContexts.copy(),
+            activeTimelineEvents: activeTimelineEvents,
+            activeEventContainer: activeEventContainer,
+            activeEventTimeOffsets: activeEventTimeOffsets,
+            activeContainerTimeOffset: activeContainerTimeOffset,
+            activeLaneOverrides: editorTimeline.getLaneOverrides()
         };
         
         if (music != null)
@@ -441,14 +475,24 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         musicAsset = session.musicAsset;
         music = musicAsset == null ? null : FlxG.sound.create(musicAsset);
         
-        runtime.load(levelData);
+        editContexts = session.editContexts;
+        activeTimelineEvents = session.activeTimelineEvents;
+        activeEventContainer = session.activeEventContainer;
+        activeEventTimeOffsets = session.activeEventTimeOffsets;
+        activeContainerTimeOffset = session.activeContainerTimeOffset;
+        activeRuntimeData = levelData;
+        if (editContexts.length == 0)
+            runtime.load(levelData);
+        else
+            refreshPreviewRuntime();
         Conductor.changeBPM(levelData.meta.bpm ?? 110);
         
         if (levelData.meta.backgroundID > 0)
             updateBackground(levelData.meta.backgroundID);
             
-        var laneOverrides:Array<Null<Int>> = levelData.editorMeta == null ? null : levelData.editorMeta.eventLanes;
-        editorTimeline.setEvents(levelData.events, laneOverrides);
+        var laneOverrides:Array<Null<Int>> = editContexts.length == 0 ? (levelData.editorMeta == null ? null : levelData.editorMeta.eventLanes) : session.activeLaneOverrides;
+        editorTimeline.setEvents(activeTimelineEvents, laneOverrides);
+        editorTimeline.setEventTimeOffsets(activeEventTimeOffsets);
         editorTimeline.cursorMusicTime = cursorMusicTime;
         Conductor.songPosition = cursorMusicTime;
         selectEvents(session.selectedEvents ?? (session.selectedEvent == null ? [] : [session.selectedEvent]), session.selectedEvent);
@@ -549,10 +593,20 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         {
             if (FlxG.keys.justPressed.N)
                 createEventAtCursor();
+            if (FlxG.keys.justPressed.G)
+                groupSelectedEvents();
+            if (FlxG.keys.justPressed.ENTER && selectedEvent != null)
+                enterObjectEdit(selectedEvent);
+            if (FlxG.keys.justPressed.ESCAPE && editContexts.length > 0)
+                exitObjectEdit();
             if (FlxG.keys.justPressed.DELETE)
                 deleteSelected();
             if (FlxG.keys.justPressed.C && selectedEvents.length > 0)
+            {
                 lastCopiedEvents = [for (e in selectedEvents) cloneEvent(e)];
+                for (i in 0...lastCopiedEvents.length)
+                    lastCopiedEvents[i].time += eventTimeOffset(selectedEvents[i]);
+            }
             if (FlxG.keys.justPressed.V)
                 createEventCopyAtCursor();
             if (FlxG.keys.justPressed.X)
@@ -596,7 +650,9 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             
         runtime.update(cursorMusicTime); // janela de atores + efeitos, igual ao jogo
         
-        timeText.text = 'CurrentTime:${Math.round(cursorMusicTime)} | step: $curStep | playing: ${music != null && music.playing} | Copied events: ${lastCopiedEvents.length}';
+        var editStatus:String = editContexts.length == 0 ? " | G: group | Enter: edit" : " | Editing: "
+            + editContexts[editContexts.length - 1].focusEvent.object + " [Enter: edit, Esc: back]";
+        timeText.text = 'CurrentTime:${Math.round(cursorMusicTime)} | step: $curStep | playing: ${music != null && music.playing} | Copied events: ${lastCopiedEvents.length}${editStatus}';
         
         super.update(elapsed);
     }
@@ -618,13 +674,13 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     
     function goToLastEvent()
     {
-        if (levelData.events.length == 0)
+        if (activeTimelineEvents.length == 0)
             return;
             
-        var lastEventTime:Float = levelData.events[0].time;
-        for (event in levelData.events)
-            if (event.time > lastEventTime)
-                lastEventTime = event.time;
+        var lastEventTime:Float = eventDisplayTime(activeTimelineEvents[0]);
+        for (event in activeTimelineEvents)
+            if (eventDisplayTime(event) > lastEventTime)
+                lastEventTime = eventDisplayTime(event);
                 
         setSongTime(lastEventTime);
     }
@@ -636,7 +692,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     {
         final type:String = "pulse_square";
         var e:TimelineEvent = {
-            time: snapTime(cursorMusicTime),
+            time: snapTime(cursorMusicTime) - activeContainerTimeOffset,
             object: type,
             lead: 750,
             params: ActorManager.defaultParams(type)
@@ -649,14 +705,25 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     {
         if (events.length == 0)
             return;
-            
+
+        var laneByEvent:Null<Map<TimelineEvent, Null<Int>>> = isEditingGroup() ? currentLaneMap() : null;
         for (e in events)
         {
-            levelData.events.push(e);
-            editorTimeline.addEvent(e, false);
+            activeEventContainer.push(e);
+            if (laneByEvent != null)
+                laneByEvent.set(e, null);
+            else
+            {
+                activeTimelineEvents.push(e);
+                activeEventTimeOffsets.set(e, activeContainerTimeOffset);
+                editorTimeline.addEvent(e, false);
+            }
             rebuildActor(e);
         }
-        editorTimeline.relayout();
+        if (laneByEvent != null)
+            rebuildActiveEditTimeline(laneByEvent);
+        else
+            editorTimeline.relayout();
         selectEvents(events, events[events.length - 1]);
         onEventsChanged();
     }
@@ -669,7 +736,10 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         if (lastCopiedEvents.length == 0)
             return;
             
-        pushEvents([for (e in lastCopiedEvents) cloneEvent(e)]);
+        var copies:Array<TimelineEvent> = [for (e in lastCopiedEvents) cloneEvent(e)];
+        for (copy in copies)
+            copy.time -= activeContainerTimeOffset;
+        pushEvents(copies);
     }
     
     function moveSelectedEventsToCursor()
@@ -679,7 +749,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             
         for (e in selectedEvents)
         {
-            e.time = cursorMusicTime;
+            e.time = cursorMusicTime - eventTimeOffset(e);
             rebuildActor(e);
         }
         editorTimeline.relayout();
@@ -701,7 +771,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         for (source in lastCopiedEvents)
         {
             var copy = cloneEvent(source);
-            copy.time += offset;
+            copy.time += offset - activeContainerTimeOffset;
             copies.push(copy);
         }
         pushEvents(copies);
@@ -711,34 +781,470 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     {
         if (selectedEvents.length == 0)
             return;
-            
+
+        var laneByEvent:Null<Map<TimelineEvent, Null<Int>>> = isEditingGroup() ? currentLaneMap() : null;
+        var deletesFocus:Bool = editContexts.length > 0 && selectedEvents.indexOf(editContexts[editContexts.length - 1].focusEvent) >= 0;
+
         for (e in selectedEvents.copy())
         {
             removeActorOf(e);
             editorTimeline.removeEvent(e);
-            levelData.events.remove(e);
+            removeEventFromContainer(e);
+            activeTimelineEvents.remove(e);
+            activeEventTimeOffsets.remove(e);
         }
         selectEvents([]);
+        if (deletesFocus)
+        {
+            exitObjectEdit();
+            return;
+        }
+        if (laneByEvent != null)
+            rebuildActiveEditTimeline(laneByEvent);
         onEventsChanged();
     }
     
     // o runtime é dono dos atores e dos efeitos; o editor só avisa quando o dado muda
     function rebuildActor(e:TimelineEvent)
-        runtime.rebuildActor(e);
-        
+    {
+        if (editContexts.length == 0)
+            runtime.rebuildActor(e);
+    }
+
     function removeActorOf(e:TimelineEvent)
-        runtime.removeActorOf(e);
-        
+    {
+        if (editContexts.length == 0)
+            runtime.removeActorOf(e);
+    }
+
     function onEventsChanged()
-        runtime.eventsChanged();
+    {
+        if (editContexts.length == 0)
+            runtime.eventsChanged();
+        else
+            refreshPreviewRuntime();
+    }
+
+    function groupSelectedEvents()
+    {
+        if (selectedEvents.length == 0)
+            return;
+        if (editContexts.length > 0 && editContexts[editContexts.length - 1].focusEvent.object != "actor_group")
+            return;
+
+        var container:Null<Array<TimelineEvent>> = findEventContainer(selectedEvents[0], levelData.events);
+        if (container == null)
+            return;
+        for (event in selectedEvents)
+            if (findEventContainer(event, levelData.events) != container)
+                return;
+
+        var selectedInOrder:Array<TimelineEvent> = [for (event in container) if (selectedEvents.indexOf(event) >= 0) event];
+        if (selectedInOrder.length == 0)
+            return;
+
+        var earliestTime:Float = selectedInOrder[0].time;
+        var pivotX:Float = 0;
+        var pivotY:Float = 0;
+        for (event in selectedInOrder)
+        {
+            earliestTime = Math.min(earliestTime, event.time);
+            pivotX += ActorManager.posX(event);
+            pivotY += ActorManager.posY(event);
+        }
+        pivotX /= selectedInOrder.length;
+        pivotY /= selectedInOrder.length;
+
+        var childEvents:Array<TimelineEvent> = [];
+        for (event in selectedInOrder)
+        {
+            var child:TimelineEvent = cloneEvent(event);
+            child.time -= earliestTime;
+            childEvents.push(child);
+        }
+
+        var params:Dynamic = ActorManager.defaultParams("actor_group");
+        Reflect.setField(params, "children", childEvents);
+        Reflect.setField(params, "x", pivotX);
+        Reflect.setField(params, "y", pivotY);
+        var group:TimelineEvent = {
+            time: earliestTime,
+            object: "actor_group",
+            id: nextGroupID(),
+            lead: 0,
+            params: params
+        };
         
+        var laneByEvent:Map<TimelineEvent, Null<Int>> = currentLaneMap();
+
+        for (event in selectedInOrder)
+            container.remove(event);
+        container.push(group);
+
+        if (editContexts.length == 0)
+        {
+            activeEventContainer = levelData.events;
+            activeTimelineEvents = levelData.events;
+            activeContainerTimeOffset = 0;
+            activeEventTimeOffsets = [];
+            var lanes:Array<Null<Int>> = [for (event in activeTimelineEvents) laneByEvent.get(event)];
+            editorTimeline.setEvents(activeTimelineEvents, lanes);
+            editorTimeline.setEventTimeOffsets(activeEventTimeOffsets);
+            runtime.load(levelData);
+        }
+        else
+        {
+            rebuildActiveEditTimeline(laneByEvent);
+            refreshPreviewRuntime();
+        }
+        selectEvents([group], group);
+    }
+
+    function enterObjectEdit(focusEvent:TimelineEvent)
+    {
+        if (ActorManager.categoryOf(focusEvent.object) != EventCategory.Obstacle)
+            return;
+        var owner:Null<Array<TimelineEvent>> = findEventContainer(focusEvent, levelData.events);
+        if (owner == null)
+            return;
+
+        persistActiveGroupLanes();
+        var absoluteTime:Float = eventDisplayTime(focusEvent);
+        var container:Array<TimelineEvent> = focusEvent.object == "actor_group" ? groupChildren(focusEvent) : owner;
+        if (container == null)
+            return;
+
+        var context:EditorEditContext = {
+            focusEvent: focusEvent,
+            container: activeEventContainer,
+            visibleEvents: activeTimelineEvents.copy(),
+            timeOffsets: activeEventTimeOffsets,
+            containerTimeOffset: activeContainerTimeOffset,
+            laneOverrides: editorTimeline.getLaneOverrides(),
+            selectedEvent: selectedEvent,
+            selectedEvents: selectedEvents.copy(),
+            cursorMusicTime: cursorMusicTime,
+            musicTime: music == null ? cursorMusicTime : music.time,
+            musicVolume: music == null ? 1 : music.volume,
+            musicWasPlaying: music != null && music.playing};
+        editContexts.push(context);
+
+        activeEventContainer = container;
+        activeContainerTimeOffset = focusEvent.object == "actor_group" ? absoluteTime : eventTimeOffset(focusEvent);
+        refreshActiveEditTimeline();
+        editorTimeline.setEvents(activeTimelineEvents, focusEvent.object == "actor_group" ? groupLaneOverrides(focusEvent) : null);
+        editorTimeline.setEventTimeOffsets(activeEventTimeOffsets);
+        selectEvents([]);
+
+        if (music != null && music.playing)
+            music.pause();
+        cursorMusicTime = music == null ? Math.max(0, absoluteTime) : FlxMath.bound(absoluteTime, 0, music.length);
+        if (music != null)
+            music.time = cursorMusicTime;
+        editorTimeline.cursorMusicTime = cursorMusicTime;
+        Conductor.songPosition = cursorMusicTime;
+        refreshPreviewRuntime();
+    }
+
+    function exitObjectEdit()
+    {
+        if (editContexts.length == 0)
+            return;
+
+        persistActiveGroupLanes();
+        var context:EditorEditContext = editContexts.pop();
+        activeEventContainer = context.container;
+        activeTimelineEvents = context.visibleEvents;
+        activeEventTimeOffsets = context.timeOffsets;
+        activeContainerTimeOffset = context.containerTimeOffset;
+        cursorMusicTime = context.cursorMusicTime;
+        Conductor.songPosition = cursorMusicTime;
+
+        var laneByEvent:Map<TimelineEvent, Null<Int>> = [];
+        for (i in 0...context.visibleEvents.length)
+            laneByEvent.set(context.visibleEvents[i], i < context.laneOverrides.length ? context.laneOverrides[i] : null);
+        if (editContexts.length == 0)
+        {
+            activeEventContainer = levelData.events;
+            activeTimelineEvents = levelData.events;
+            activeEventTimeOffsets = [];
+            activeContainerTimeOffset = 0;
+        }
+        else
+            refreshActiveEditTimeline();
+        var restoredLanes:Array<Null<Int>> = [for (event in activeTimelineEvents) laneByEvent.get(event)];
+        editorTimeline.setEvents(activeTimelineEvents, restoredLanes);
+        editorTimeline.setEventTimeOffsets(activeEventTimeOffsets);
+        var restoredSelection:Array<TimelineEvent> = [
+            for (event in context.selectedEvents)
+                if (findEventContainer(event, levelData.events) != null) event
+        ];
+        var restoredPrimary:Null<TimelineEvent> = context.selectedEvent != null
+            && restoredSelection.indexOf(context.selectedEvent) >= 0 ? context.selectedEvent : null;
+        selectEvents(restoredSelection, restoredPrimary);
+
+        if (editContexts.length == 0)
+        {
+            activeRuntimeData = levelData;
+            runtime.load(levelData);
+        }
+        else
+            refreshPreviewRuntime();
+
+        if (music != null)
+        {
+            music.volume = context.musicVolume;
+            if (context.musicWasPlaying)
+                music.play(true, context.musicTime);
+            else
+            {
+                if (music.playing)
+                    music.pause();
+                music.time = context.musicTime;
+            }
+        }
+    }
+
+    function refreshActiveEditTimeline()
+    {
+        if (editContexts.length == 0)
+            return;
+
+        var focusEvent:TimelineEvent = editContexts[editContexts.length - 1].focusEvent;
+        var container:Null<Array<TimelineEvent>> = focusEvent.object == "actor_group" ? groupChildren(focusEvent) : findEventContainer(focusEvent, levelData.events);
+        if (container == null)
+            return;
+
+        activeEventContainer = container;
+        activeContainerTimeOffset = focusEvent.object == "actor_group" ? eventDisplayTime(focusEvent) : eventTimeOffset(focusEvent);
+
+        var visibleEvents:Array<TimelineEvent> = focusEvent.object == "actor_group" ? container.copy() : [focusEvent];
+        for (event in relatedEvents(focusEvent))
+            if (visibleEvents.indexOf(event) < 0)
+                visibleEvents.push(event);
+
+        activeTimelineEvents = visibleEvents;
+        activeEventTimeOffsets = [];
+        for (event in visibleEvents)
+            activeEventTimeOffsets.set(event, findEventTimeOffset(event, levelData.events));
+    }
+
+    function isEditingGroup():Bool
+        return editContexts.length > 0 && editContexts[editContexts.length - 1].focusEvent.object == "actor_group";
+
+    function currentLaneMap():Map<TimelineEvent, Null<Int>>
+    {
+        var laneByEvent:Map<TimelineEvent, Null<Int>> = [];
+        var lanes:Array<Null<Int>> = editorTimeline.getLaneOverrides();
+        for (i in 0...activeTimelineEvents.length)
+            laneByEvent.set(activeTimelineEvents[i], i < lanes.length ? lanes[i] : null);
+        return laneByEvent;
+    }
+
+    function rebuildActiveEditTimeline(laneByEvent:Map<TimelineEvent, Null<Int>>)
+    {
+        refreshActiveEditTimeline();
+        var lanes:Array<Null<Int>> = [for (event in activeTimelineEvents) laneByEvent.get(event)];
+        editorTimeline.setEvents(activeTimelineEvents, lanes);
+        editorTimeline.setEventTimeOffsets(activeEventTimeOffsets);
+    }
+
+    function refreshPreviewRuntime()
+    {
+        if (editContexts.length == 0)
+        {
+            activeRuntimeData = levelData;
+            runtime.load(levelData);
+            return;
+        }
+
+        var focusEvent:TimelineEvent = editContexts[editContexts.length - 1].focusEvent;
+        var previewEvents:Array<TimelineEvent> = [previewEvent(focusEvent)];
+        for (event in relatedEvents(focusEvent))
+            previewEvents.push(previewEvent(event));
+
+        activeRuntimeData = {
+            meta: levelData.meta,
+            events: previewEvents,
+            editorMeta: levelData.editorMeta
+        };
+        runtime.load(activeRuntimeData);
+    }
+
+    function previewEvent(event:TimelineEvent):TimelineEvent
+    {
+        var params:Dynamic = null;
+        if (event.params != null)
+        {
+            params = {};
+            for (key in Reflect.fields(event.params))
+                Reflect.setField(params, key, Reflect.field(event.params, key));
+        }
+        return {
+            time: eventDisplayTime(event),
+            object: event.object,
+            id: event.id,
+            persistent: event.persistent,
+            lead: event.lead,
+            params: params,
+            tracks: event.tracks
+        };
+    }
+
+    function relatedEvents(focusEvent:TimelineEvent):Array<TimelineEvent>
+    {
+        var ids:Array<String> = [];
+        collectActorIDs(focusEvent, ids);
+        var descendants:Array<TimelineEvent> = [];
+        collectDescendants(focusEvent, descendants);
+        var related:Array<TimelineEvent> = [];
+        for (event in collectAllEvents(levelData.events))
+        {
+            if (event == focusEvent || descendants.indexOf(event) >= 0 || event.params == null)
+                continue;
+            var target:Dynamic = Reflect.field(event.params, "target");
+            if (Std.isOfType(target, String) && ids.indexOf(target) >= 0)
+                related.push(event);
+        }
+        return related;
+    }
+
+    function collectActorIDs(event:TimelineEvent, ids:Array<String>)
+    {
+        if (event.id != null && event.id != "" && ids.indexOf(event.id) < 0)
+            ids.push(event.id);
+        for (child in groupChildren(event) ?? [])
+            collectActorIDs(child, ids);
+    }
+
+    function collectDescendants(event:TimelineEvent, result:Array<TimelineEvent>)
+    {
+        for (child in groupChildren(event) ?? [])
+        {
+            result.push(child);
+            collectDescendants(child, result);
+        }
+    }
+
+    function collectAllEvents(events:Array<TimelineEvent>):Array<TimelineEvent>
+    {
+        var result:Array<TimelineEvent> = [];
+        for (event in events)
+        {
+            result.push(event);
+            result = result.concat(collectAllEvents(groupChildren(event) ?? []));
+        }
+        return result;
+    }
+
+    function groupChildren(event:TimelineEvent):Null<Array<TimelineEvent>>
+    {
+        if (event.object != "actor_group" || event.params == null)
+            return null;
+        var children:Dynamic = Reflect.field(event.params, "children");
+        if (children == null)
+            return [];
+        if (!Std.isOfType(children, Array))
+            throw 'Invalid actor_group "${event.id}": "children" must be an array.';
+        return cast children;
+    }
+
+    function groupLaneOverrides(event:TimelineEvent):Null<Array<Null<Int>>>
+    {
+        if (event.id == null || levelData.editorMeta == null || levelData.editorMeta.groupEventLanes == null)
+            return null;
+        var lanes:Dynamic = Reflect.field(levelData.editorMeta.groupEventLanes, event.id);
+        return Std.isOfType(lanes, Array) ? cast lanes : null;
+    }
+
+    function persistActiveGroupLanes()
+    {
+        if (editContexts.length == 0)
+            return;
+        var group:TimelineEvent = editContexts[editContexts.length - 1].focusEvent;
+        if (group.object != "actor_group" || group.id == null)
+            return;
+        if (levelData.editorMeta == null)
+            levelData.editorMeta = Level.emptyEditorMetadata();
+        if (levelData.editorMeta.groupEventLanes == null)
+            levelData.editorMeta.groupEventLanes = {};
+        Reflect.setField(levelData.editorMeta.groupEventLanes, group.id, editorTimeline.getLaneOverrides());
+    }
+
+    function findEventContainer(target:TimelineEvent, events:Array<TimelineEvent>):Null<Array<TimelineEvent>>
+    {
+        for (event in events)
+        {
+            if (event == target)
+                return events;
+            var children:Array<TimelineEvent> = groupChildren(event) ?? [];
+            var result:Null<Array<TimelineEvent>> = findEventContainer(target, children);
+            if (result != null)
+                return result;
+        }
+        return null;
+    }
+
+    function findEventTimeOffset(target:TimelineEvent, events:Array<TimelineEvent>, parentOffset:Float = 0):Null<Float>
+    {
+        for (event in events)
+        {
+            if (event == target)
+                return parentOffset;
+            var children:Array<TimelineEvent> = groupChildren(event) ?? [];
+            var result:Null<Float> = findEventTimeOffset(target, children, parentOffset + event.time);
+            if (result != null)
+                return result;
+        }
+        return null;
+    }
+
+    inline function eventTimeOffset(event:TimelineEvent):Float
+        return activeEventTimeOffsets.get(event) ?? findEventTimeOffset(event, levelData.events) ?? 0;
+
+    inline function eventDisplayTime(event:TimelineEvent):Float
+        return event.time + eventTimeOffset(event);
+
+    function removeEventFromContainer(event:TimelineEvent)
+    {
+        var container:Null<Array<TimelineEvent>> = findEventContainer(event, levelData.events);
+        if (container != null)
+            container.remove(event);
+        clearGroupLaneOverrides(event);
+    }
+
+    function clearGroupLaneOverrides(event:TimelineEvent)
+    {
+        if (event.object != "actor_group")
+            return;
+        if (event.id != null && levelData.editorMeta != null && levelData.editorMeta.groupEventLanes != null)
+            Reflect.deleteField(levelData.editorMeta.groupEventLanes, event.id);
+        for (child in groupChildren(event) ?? [])
+            clearGroupLaneOverrides(child);
+    }
+
+    function nextGroupID():String
+    {
+        var suffix:Int = 1;
+        var ids:Array<String> = [for (event in collectAllEvents(levelData.events)) if (event.id != null) event.id];
+        while (ids.indexOf('group_${suffix}') >= 0)
+            suffix++;
+        return 'group_${suffix}';
+    }
+
     function resetEditor()
     {
         // if there's any music playing, stop now //
         stopSong();
+        editContexts = [];
         
         // we set the level data as empty level
         levelData = Level.emptyLevel();
+        activeTimelineEvents = levelData.events;
+        activeEventContainer = levelData.events;
+        activeEventTimeOffsets = [];
+        activeContainerTimeOffset = 0;
+        activeRuntimeData = levelData;
         runtime.load(levelData);
         
         // clear the selected one //
@@ -767,6 +1273,12 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         
         currentLevelDir = levelDir;
         levelData = data;
+        activeTimelineEvents = levelData.events;
+        activeEventContainer = levelData.events;
+        activeEventTimeOffsets = [];
+        activeContainerTimeOffset = 0;
+        editContexts = [];
+        activeRuntimeData = levelData;
         runtime.load(levelData);
         Conductor.changeBPM(levelData.meta.bpm ?? 110);
         
@@ -775,7 +1287,8 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             updateBackground(bgID);
             
         var laneOverrides:Array<Null<Int>> = levelData.editorMeta == null ? null : levelData.editorMeta.eventLanes;
-        editorTimeline.setEvents(levelData.events, laneOverrides);
+        editorTimeline.setEvents(activeTimelineEvents, laneOverrides);
+        editorTimeline.setEventTimeOffsets(activeEventTimeOffsets);
         
         trace(currentLevelDir);
         
@@ -805,14 +1318,12 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     function saveLevel(path:String)
     {
         final selectedName:String = Path.withoutDirectory(path).toLowerCase();
-        var packageDir:String = selectedName == "meta.json"
-            ? Path.directory(path)
-            : Path.withoutExtension(path);
+        var packageDir:String = selectedName == "meta.json" ? Path.directory(path) : Path.withoutExtension(path);
         if (packageDir == "")
             packageDir = ".";
         if (!FileSystem.exists(packageDir))
             FileSystem.createDirectory(packageDir);
-
+            
         final songRef:String = levelData.meta.songFilename ?? "";
         final songScheme:Null<String> = Paths.split(songRef).scheme;
         if (loadedMusicPath != "" && songScheme == null)
@@ -824,10 +1335,11 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         }
         else if (songScheme == "builtin")
             levelData.meta.songFilename = Paths.canonicalSongRef(songRef);
-        
+            
         if (levelData.editorMeta == null)
             levelData.editorMeta = Level.emptyEditorMetadata();
-        levelData.editorMeta.eventLanes = editorTimeline.getLaneOverrides();
+        persistActiveGroupLanes();
+        levelData.editorMeta.eventLanes = editContexts.length == 0 ? editorTimeline.getLaneOverrides() : editContexts[0].laneOverrides;
         
         currentLevelDir = packageDir;
         trace(currentLevelDir);
@@ -880,7 +1392,15 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     {
         var holder = holderOf(f);
         var v:Dynamic = holder == null ? null : Reflect.field(holder, f.key);
-        if (v == null && holder != null && f.key == "useRandomX")
+        if (f.target == FieldTarget.Root && f.key == "time" && v != null && selectedEvent != null)
+            v += eventTimeOffset(selectedEvent);
+        if (v == null && holder != null && f.key == "noDamage" && selectedEvent != null && selectedEvent.object == "shape")
+        {
+            var oldSolid:Bool = Reflect.field(holder, "solid") == true;
+            var oldCircle:Bool = Reflect.field(holder, "circle") == true;
+            v = oldSolid && !oldCircle;
+        }
+        else if (v == null && holder != null && f.key == "useRandomX")
             v = Reflect.field(holder, "randomX");
         else if (v == null && holder != null && f.key == "useRandomY")
             v = Reflect.field(holder, "randomY");
@@ -899,7 +1419,10 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             }
             if (holder != null)
             {
-                Reflect.setField(holder, f.key, value);
+                var storedValue:Dynamic = value;
+                if (f.target == FieldTarget.Root && f.key == "time")
+                    storedValue = value - eventTimeOffset(e);
+                Reflect.setField(holder, f.key, storedValue);
                 if (f.key == "property" && e.object == "transform_actor")
                 {
                     if (value == "scale_x" || value == "scale_y")
@@ -1074,6 +1597,14 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         if (selectedEvent == null || selectedEvents.length == 0)
             return;
             
+        if (newType != "actor_group")
+            for (event in selectedEvents)
+                if (event.object == "actor_group" && (groupChildren(event) ?? []).length > 0)
+                {
+                    trace("Cant change type of gropup that has object");
+                    return;
+                }
+
         for (e in selectedEvents)
         {
             if (e.object == newType)
@@ -1088,6 +1619,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
                     if (Reflect.hasField(old, k))
                         Reflect.setField(fresh, k, Reflect.field(old, k));
                         
+            clearGroupLaneOverrides(e);
             e.object = newType;
             e.params = fresh;
             if (ActorManager.categoryOf(newType) == EventCategory.Map)

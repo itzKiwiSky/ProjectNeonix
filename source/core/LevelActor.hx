@@ -214,6 +214,37 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
         outroStartTime = time + duration;
     }
 
+    public function transformOriginX():Float
+        return actorOriginX;
+
+    public function transformOriginY():Float
+        return actorOriginY;
+
+    public function applyTimelineMove(moveX:Float, moveY:Float)
+    {
+        if (moveX != 0)
+            x = actorOriginX + moveX;
+        if (moveY != 0)
+            y = actorOriginY + moveY;
+    }
+
+    public function undoTimelineMove(moveX:Float, moveY:Float)
+    {
+        if (moveX != 0)
+            x = actorOriginX;
+        if (moveY != 0)
+            y = actorOriginY;
+    }
+
+    public function translateLeaves(moveX:Float, moveY:Float)
+    {
+        transformGroup(this, sprite ->
+        {
+            sprite.x += moveX;
+            sprite.y += moveY;
+        });
+    }
+
     public function addTimelineTransform(source:TimelineEvent):Bool
     {
         var property:Dynamic = source.params == null ? null : Reflect.field(source.params, "property");
@@ -288,15 +319,12 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
     {
         if (appliedScaleX != 1 || appliedScaleY != 1 || appliedRotation != 0)
         {
-            var pivotX:Float = actorOriginX + appliedMoveX;
-            var pivotY:Float = actorOriginY + appliedMoveY;
+            var pivotX:Float = transformOriginX() + appliedMoveX;
+            var pivotY:Float = transformOriginY() + appliedMoveY;
             transformLeaves(0, 1 / appliedScaleX, 1 / appliedScaleY, pivotX, pivotY);
             transformLeaves(-appliedRotation, 1, 1, pivotX, pivotY);
         }
-        if (appliedMoveX != 0)
-            x = actorOriginX;
-        if (appliedMoveY != 0)
-            y = actorOriginY;
+        undoTimelineMove(appliedMoveX, appliedMoveY);
     }
 
     function applyTimelineTransform(now:Float)
@@ -307,12 +335,9 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
         var scaleX = Math.max(0.01, transformValue("scale_x", 1, now));
         var scaleY = Math.max(0.01, transformValue("scale_y", 1, now));
 
-        if (moveX != 0)
-            x = actorOriginX + moveX;
-        if (moveY != 0)
-            y = actorOriginY + moveY;
+        applyTimelineMove(moveX, moveY);
         if (rotation != 0 || scaleX != 1 || scaleY != 1)
-            transformLeaves(rotation, scaleX, scaleY, x, y);
+            transformLeaves(rotation, scaleX, scaleY, transformOriginX() + moveX, transformOriginY() + moveY);
         appliedMoveX = moveX;
         appliedMoveY = moveY;
         appliedRotation = rotation;
