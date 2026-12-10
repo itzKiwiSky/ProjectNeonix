@@ -4,6 +4,7 @@ import core.managers.ActorManager;
 import core.managers.EffectManager;
 import flixel.FlxObject;
 import core.managers.Timeline.TimelineEvent;
+import core.level.Level;
 import core.level.Level.LevelData;
 import flixel.FlxBasic;
 import flixel.FlxCamera;
@@ -22,9 +23,12 @@ class LevelRuntime
     public var effects(default, null):EffectManager;
     public var active(default, null):FlxTypedGroup<LevelActor>; // só quem está dentro da janela de tempo
     public var actorsColor(default, null):FlxColor = FlxColor.WHITE; // a cor do momento, decidida pelo efeito
+    public var channelColors(default, null):Map<String, FlxColor> = [];
     public var cameraOffsetX(default, null):Float = 0;
     public var cameraOffsetY(default, null):Float = 0;
     
+    var background:FlxSprite;
+    var platform:FlxSprite;
     var all:Array<LevelActor> = [];
     var activeActors:Map<LevelActor, Bool> = [];
     var timelineEvents:Array<TimelineEvent> = [];
@@ -36,12 +40,14 @@ class LevelRuntime
     
     public function new(background:FlxSprite, platform:FlxSprite, camera:FlxCamera)
     {
+        this.background = background;
+        this.platform = platform;
         active = new FlxTypedGroup<LevelActor>();
         effects = EffectManager.createDefault(background, platform, camera, c -> actorsColor = c, (offsetX, offsetY) ->
         {
             cameraOffsetX = offsetX;
             cameraOffsetY = offsetY;
-        });
+        }, (id:String, color:FlxColor) -> channelColors.set(id, color));
     }
     
     public function load(data:LevelData)
@@ -59,17 +65,23 @@ class LevelRuntime
     // lê as cores iniciais do meta; o editor chama de novo quando você muda uma delas
     public function applyMeta()
     {
+        var channels = Level.ensureColorChannels(data.meta);
         var bg:Array<Int> = data.meta.backgroundColor ?? DEFAULT_BG;
         var plat:Array<Int> = data.meta.platformColor ?? DEFAULT_PLATFORM;
         var act:Array<Int> = data.meta.actorsColor ?? DEFAULT_ACTORS;
         effects.setBase("bg_color", [bg[0], bg[1], bg[2]]);
         effects.setBase("platform_color", [plat[0], plat[1], plat[2]]);
         effects.setBase("actors_color", [act[0], act[1], act[2]]);
+        effects.setColorChannels(channels);
+        for (channel in channels)
+            channelColors.set(channel.id, FlxColor.fromRGB(channel.color[0], channel.color[1], channel.color[2]));
+        effects.rebuild(flattenEvents(data.events));
     }
     
     public function clear()
     {
         active.clear();
+        channelColors = [];
         for (a in all)
             a.destroy();
         all = [];
@@ -86,7 +98,7 @@ class LevelRuntime
     {
         var flattenedEvents:Array<TimelineEvent> = flattenEvents(data.events);
         effects.rebuild(flattenedEvents);
-        timelineEvents = [for (e in flattenedEvents) if (e.object == "send_event" || e.object == "transform_actor" || e.object == "kill_actor") e];
+        timelineEvents = [for (e in flattenedEvents) if (e.object == "send_event" || e.object == "transform_actor" || e.object == "kill_actor" || e.object == "alpha") e];
         timelineEventOrder = [];
         for (i in 0...timelineEvents.length)
             timelineEventOrder.set(timelineEvents[i], i);
@@ -197,11 +209,34 @@ class LevelRuntime
         lastTimelineTime = now;
         
         effects.apply(now);
-        
-        // o grupo só repassa a cor aos sprites quando ela muda, então isso custa quase nada
+        channelColors.set(Level.BACKGROUND_CHANNEL, background.color);
+        channelColors.set(Level.PLATFORM_CHANNEL, platform.color);
+        channelColors.set(Level.ACTOR_COLOR_CHANNEL, actorsColor);
+
         for (a in active)
-            if (a.tintByActorsColor)
-                a.color = actorsColor;
+            applyActorColor(a, Level.ACTOR_COLOR_CHANNEL);
+    }
+
+    function applyActorColor(actor:LevelActor, inheritedChannel:String)
+    {
+        var assignedChannel:Dynamic = actor.event == null || actor.event.params == null ? null : Reflect.field(actor.event.params, "colorChannel");
+        var channel:String = Std.isOfType(assignedChannel, String) && assignedChannel != "" ? assignedChannel : inheritedChannel;
+        var hasActorChildren:Bool = false;
+        for (member in actor.members)
+            if (Std.downcast(member, LevelActor) != null)
+                hasActorChildren = true;
+
+        if (hasActorChildren)
+        {
+            for (member in actor.members)
+            {
+                var child:LevelActor = Std.downcast(member, LevelActor);
+                if (child != null)
+                    applyActorColor(child, channel);
+            }
+        }
+        else if (actor.tintByActorsColor)
+            actor.color = channelColors.get(channel) ?? actorsColor;
     }
 
     function resetAndReplayTimelineEvents(now:Float)
@@ -265,6 +300,29 @@ class LevelRuntime
             });
             if (!found)
                 trace('Nenhum ator encontrado com o ID "${target}" para transform_actor.');
+            return;
+        }
+
+        if (source.object == "alpha")
+        {
+            if (!Std.isOfType(target, String) || target == "")
+            {
+                trace("Evento alpha precisa de um Target ID.");
+                return;
+            }
+
+            var found:Bool = false;
+            forEachActor(a ->
+            {
+                if (a.event.id == target)
+                {
+                    if (!a.addTimelineAlpha(source))
+                        trace('Parâmetros inválidos em alpha para o ator "${target}".');
+                    found = true;
+                }
+            });
+            if (!found)
+                trace('Nenhum ator encontrado com o ID "${target}" para alpha.');
             return;
         }
 

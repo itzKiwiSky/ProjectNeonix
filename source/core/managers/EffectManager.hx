@@ -3,6 +3,7 @@ package core.managers;
 import flixel.FlxCamera;
 import core.managers.ActorManager;
 import core.managers.Timeline.TimelineEvent;
+import core.level.Level.LevelColorChannel;
 import flixel.FlxSprite;
 import flixel.math.FlxMath;
 import flixel.tweens.FlxEase;
@@ -42,44 +43,47 @@ class Track
         return names;
     }
     
-    inline function progress(now:Float, start:Float, len:Float):Float
-        return len <= 0 ? 1 : Math.max(0, Math.min(1, (now - start) / len));
-        
     public function setKeys(k:Array<Keyframe>)
     {
         keys = k;
         keys.sort((a, b) -> a.time < b.time ? -1 : (a.time > b.time ? 1 : 0));
     }
     
-    static function easedProgress(easingType:String, t:Float):Float
-    {
-        var ease = Shared.easingFunctions.get(easingType);
-        if (ease == null)
-            ease = Shared.easingFunctions.get("linear");
-        return ease(t);
-    }
-    
     public function valueAt(now:Float):Float
     {
-        var low = 0;
-        var high = keys.length;
-        while (low < high)
+        var segmentStart:Float = 0;
+        var segmentFrom:Float = base;
+        var segmentTo:Float = base;
+        var segmentDuration:Float = 0;
+        var segmentEase:Float->Float = Shared.easingFunctions.get("linear");
+
+        for (key in keys)
         {
-            var mid = (low + high) >> 1;
-            if (keys[mid].time <= now)
-                low = mid + 1;
-            else
-                high = mid;
+            if (key.time > now)
+                break;
+
+            var from:Float = valueOnSegment(key.time, segmentStart, segmentFrom, segmentTo, segmentDuration, segmentEase);
+            segmentStart = key.time;
+            segmentFrom = from;
+            segmentTo = key.value;
+            segmentDuration = key.duration;
+            segmentEase = easingFunction(key.easingType);
         }
 
-        if (low == 0)
-            return base;
+        return valueOnSegment(now, segmentStart, segmentFrom, segmentTo, segmentDuration, segmentEase);
+    }
 
-        var index = low - 1;
-        var key = keys[index];
-        var from = index == 0 ? base : keys[index - 1].value;
-        var t = progress(now, key.time, key.duration);
-        return from + (key.value - from) * easedProgress(key.easingType, t);
+    static function easingFunction(easingType:String):Float->Float
+    {
+        var ease = Shared.easingFunctions.get(easingType);
+        return ease == null ? Shared.easingFunctions.get("linear") : ease;
+    }
+
+    static inline function valueOnSegment(now:Float, start:Float, from:Float, to:Float, duration:Float, ease:Float->Float):Float
+    {
+        if (duration <= 0 || now >= start + duration)
+            return to;
+        return from + (to - from) * ease(Math.max(0, Math.min(1, (now - start) / duration)));
     }
 }
 
@@ -124,14 +128,16 @@ class TrackEffect extends Effect
     var onApply:Array<Float>->Void;
     var supportsEasing:Bool;
     var relativeValues:Bool;
+    var colorPicker:Bool;
     
-    public function new(id:String, channels:Array<ChannelDef>, onApply:Array<Float>->Void, supportsEasing:Bool = false, relativeValues:Bool = false)
+    public function new(id:String, channels:Array<ChannelDef>, onApply:Array<Float>->Void, supportsEasing:Bool = false, relativeValues:Bool = false, colorPicker:Bool = false)
     {
         super(id);
         this.channels = channels;
         this.onApply = onApply;
         this.supportsEasing = supportsEasing;
         this.relativeValues = relativeValues;
+        this.colorPicker = colorPicker;
         for (c in channels)
         {
             var t = new Track();
@@ -152,17 +158,27 @@ class TrackEffect extends Effect
     override function fields():Array<FieldDef>
     {
         var list:Array<FieldDef> = [];
-        for (c in channels)
-        {
+        if (colorPicker)
             list.push({
-                key: c.key,
-                label: c.label,
-                kind: FieldKind.Number,
-                step: c.step,
-                min: c.min,
-                decimals: c.decimals,
-                defaultValue: c.def,
+                key: "color",
+                label: "Color",
+                kind: FieldKind.Color,
+                defaultValue: [255, 255, 255]
             });
+        else
+        {
+            for (c in channels)
+            {
+                list.push({
+                    key: c.key,
+                    label: c.label,
+                    kind: FieldKind.Number,
+                    step: c.step,
+                    min: c.min,
+                    decimals: c.decimals,
+                    defaultValue: c.def,
+                });
+            }
         }
         if (supportsEasing)
             list.push({
@@ -202,7 +218,11 @@ class TrackEffect extends Effect
             for (i in 0...channels.length)
             {
                 var channel = channels[i];
-                var value:Float = Effect.param(e, channel.key, channel.def);
+                var color:Dynamic = e.params == null ? null : Reflect.field(e.params, "color");
+                var colorIndex:Int = channel.key == "r" ? 0 : (channel.key == "g" ? 1 : (channel.key == "b" ? 2 : -1));
+                var value:Float = Std.isOfType(color, Array) && colorIndex >= 0 && (cast color:Array<Dynamic>).length >= 3
+                    ? (cast color:Array<Dynamic>)[colorIndex]
+                    : Effect.param(e, channel.key, channel.def);
                 if (relativeValues)
                 {
                     accumulated[i] += value;
@@ -228,6 +248,122 @@ class TrackEffect extends Effect
     }
 }
 
+class ColorChannelsEffect extends Effect
+{
+    var channels:Array<LevelColorChannel> = [];
+    var tracks:Map<String, Array<Track>> = [];
+    var onApply:(String, FlxColor)->Void;
+
+    public function new(onApply:(String, FlxColor)->Void)
+    {
+        super("color_channel");
+        this.onApply = onApply;
+    }
+
+    public function setChannels(value:Array<LevelColorChannel>)
+    {
+        channels = [for (channel in value) if (channel.id != "bg" && channel.id != "platform" && channel.id != "actorColor") channel];
+        tracks = [];
+        for (channel in channels)
+        {
+            var rgb:Array<Int> = channel.color;
+            tracks.set(channel.id, [
+                makeTrack(rgb[0]),
+                makeTrack(rgb[1]),
+                makeTrack(rgb[2])
+            ]);
+        }
+
+        ActorManager.registerMapEvent(id, fields());
+    }
+
+    function makeTrack(value:Int):Track
+    {
+        var track:Track = new Track();
+        track.base = value;
+        return track;
+    }
+
+    override function fields():Array<FieldDef>
+    {
+        return [
+            {
+                key: "channel",
+                label: "Channel",
+                kind: FieldKind.DropdownString,
+                options: [for (channel in channels) channel.id],
+                defaultValue: channels.length == 0 ? "" : channels[0].id
+            },
+            {
+                key: "color",
+                label: "Color",
+                kind: FieldKind.Color,
+                defaultValue: [255, 255, 255]
+            },
+            {
+                key: "duration",
+                label: "Duration",
+                kind: FieldKind.Number,
+                step: 100,
+                defaultValue: 0
+            },
+            {
+                key: "easing",
+                label: "Easing",
+                kind: FieldKind.DropdownString,
+                options: Track.easingNames(),
+                defaultValue: "linear"
+            }
+        ];
+    }
+
+    override function rebuild(events:Array<TimelineEvent>)
+    {
+        for (channel in channels)
+        {
+            var channelTracks:Array<Track> = tracks.get(channel.id);
+            var keys:Array<Array<Keyframe>> = [[], [], []];
+            for (event in events)
+            {
+                if (event.object != id || event.params == null || Reflect.field(event.params, "channel") != channel.id)
+                    continue;
+
+                var color:Dynamic = Reflect.field(event.params, "color");
+                var duration:Float = Effect.param(event, "duration", 0);
+                var easing:String = Effect.stringParam(event, "easing", "linear");
+                for (i in 0...3)
+                {
+                    var value:Float;
+                    if (Std.isOfType(color, Array) && (cast color:Array<Dynamic>).length >= 3)
+                        value = (cast color:Array<Dynamic>)[i];
+                    else
+                        value = Effect.param(event, ["r", "g", "b"][i], 255);
+                    keys[i].push({
+                        time: event.time,
+                        duration: duration,
+                        value: value,
+                        easingType: easing
+                    });
+                }
+            }
+            for (i in 0...3)
+                channelTracks[i].setKeys(keys[i]);
+        }
+    }
+
+    override function apply(now:Float)
+    {
+        for (channel in channels)
+        {
+            var channelTracks:Array<Track> = tracks.get(channel.id);
+            var red:Int = Std.int(FlxMath.bound(channelTracks[0].valueAt(now), 0, 255));
+            var green:Int = Std.int(FlxMath.bound(channelTracks[1].valueAt(now), 0, 255));
+            var blue:Int = Std.int(FlxMath.bound(channelTracks[2].valueAt(now), 0, 255));
+            onApply(channel.id, FlxColor.fromRGB(red, green, blue));
+        }
+    }
+}
+
 class EffectManager
 {
     var effects:Array<Effect> = [];
@@ -240,12 +376,13 @@ class EffectManager
         
     // os efeitos do jogo; editor e jogo chamam isto, então a lista nunca diverge
     public static function createDefault(background:FlxSprite, platform:FlxSprite, camera:FlxCamera, onActorsColor:FlxColor->Void,
-        onCameraOffset:(Float, Float)->Void):EffectManager
+        onCameraOffset:(Float, Float)->Void, onColorChannel:(String, FlxColor)->Void):EffectManager
     {
         var m = new EffectManager();
         m.add(colorEffect("bg_color", background));
         m.add(colorEffect("platform_color", platform));
         m.add(colorEffectFn("actors_color", onActorsColor));
+        m.add(new ColorChannelsEffect(onColorChannel));
         m.add(new TrackEffect("camera_offset", [
             {
                 key: "x",
@@ -298,6 +435,13 @@ class EffectManager
         if (e != null && Std.isOfType(e, TrackEffect))
             cast(e, TrackEffect).setBase(base);
     }
+
+    public function setColorChannels(channels:Array<LevelColorChannel>)
+    {
+        var effect:Effect = byId.get("color_channel");
+        if (effect != null)
+            cast(effect, ColorChannelsEffect).setChannels(channels);
+    }
     
     public function rebuild(events:Array<TimelineEvent>)
     {
@@ -327,7 +471,7 @@ class EffectManager
         inline function c(v:Float):Int
             return Std.int(FlxMath.bound(v, 0, 255));
             
-        return new TrackEffect(id, [ch("r", "Red"), ch("g", "Green"), ch("b", "Blue")], v -> apply(FlxColor.fromRGB(c(v[0]), c(v[1]), c(v[2]))));
+        return new TrackEffect(id, [ch("r", "Red"), ch("g", "Green"), ch("b", "Blue")], v -> apply(FlxColor.fromRGB(c(v[0]), c(v[1]), c(v[2]))), false, false, true);
     }
     
     public static function colorEffect(id:String, sprite:FlxSprite):TrackEffect

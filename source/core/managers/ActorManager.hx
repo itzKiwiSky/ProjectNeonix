@@ -20,6 +20,7 @@ enum FieldKind
     Number; // time, lead, duration...
     Checkbox; // randomX, randomY
     DropdownString;
+    Color;
     Text;
 }
 
@@ -140,6 +141,38 @@ class ActorManager
                 label: "Target ID",
                 kind: Text,
                 defaultValue: ""
+            }
+        ]);
+        registerMapEvent("alpha", [
+            {
+                key: "target",
+                label: "Target ID",
+                kind: Text,
+                defaultValue: ""
+            },
+            {
+                key: "value",
+                label: "Alpha",
+                kind: Number,
+                step: 0.05,
+                min: 0,
+                max: 1,
+                decimals: 2,
+                defaultValue: 1
+            },
+            {
+                key: "duration",
+                label: "Duration",
+                kind: Number,
+                step: 100,
+                defaultValue: 500
+            },
+            {
+                key: "easing",
+                label: "Easing",
+                kind: DropdownString,
+                options: EffectManager.easingNames(),
+                defaultValue: "linear"
             }
         ]);
     }

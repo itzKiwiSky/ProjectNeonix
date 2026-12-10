@@ -40,6 +40,8 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
     
     var trackSet:TrackSet = new TrackSet(null);
     var transformEvents:Array<TimelineEvent> = [];
+    var alphaEvents:Array<TimelineEvent> = [];
+    var appliedAlphas:Array<{sprite:FlxSprite, value:Float}> = [];
     var actorOriginX:Float;
     var actorOriginY:Float;
     var appliedMoveX:Float = 0;
@@ -124,6 +126,7 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
         
     override function update(elapsed:Float)
     {
+        undoTimelineAlpha();
         undoTimelineTransform();
         currentTime = Conductor.songPosition;
         var p = phaseAt(currentTime);
@@ -160,6 +163,7 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
         
         super.update(elapsed);
         applyTimelineTransform(currentTime);
+        applyTimelineAlpha(currentTime);
     }
     
     inline function progress(now:Float, start:Float, len:Float):Float
@@ -206,7 +210,25 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
     public function onTimelineEvent(name:String, source:TimelineEvent) {}
 
     public function resetActorTransforms()
+    {
         transformEvents = [];
+        alphaEvents = [];
+    }
+
+    public function addTimelineAlpha(source:TimelineEvent):Bool
+    {
+        var value:Dynamic = source.params == null ? null : Reflect.field(source.params, "value");
+        var duration:Dynamic = source.params == null ? null : Reflect.field(source.params, "duration");
+        var easing:Dynamic = source.params == null ? null : Reflect.field(source.params, "easing");
+        if ((!Std.isOfType(value, Int) && !Std.isOfType(value, Float)) || value < 0 || value > 1)
+            return false;
+        if (duration != null && ((!Std.isOfType(duration, Int) && !Std.isOfType(duration, Float)) || duration < 0))
+            return false;
+        if (easing != null && !Std.isOfType(easing, String))
+            return false;
+        alphaEvents.push(source);
+        return true;
+    }
 
     public function resetTimelineLifetime()
     {
@@ -348,6 +370,59 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
         timelineRotation = rotation;
         timelineScaleX = scaleX;
         timelineScaleY = scaleY;
+    }
+
+    function alphaAt(now:Float):Float
+    {
+        var segmentStart:Float = 0;
+        var segmentFrom:Float = 1;
+        var segmentTo:Float = 1;
+        var segmentDuration:Float = 0;
+        var segmentEase:Float->Float = Shared.easingFunctions.get("linear");
+
+        for (source in alphaEvents)
+        {
+            if (source.time > now)
+                break;
+
+            var target:Float = Reflect.field(source.params, "value");
+            var duration:Float = Reflect.field(source.params, "duration") ?? 0;
+            var easingName:String = Reflect.field(source.params, "easing") ?? "linear";
+            var ease = Shared.easingFunctions.get(easingName);
+            if (ease == null)
+                ease = Shared.easingFunctions.get("linear");
+
+            var from:Float = valueOnSegment(source.time, segmentStart, segmentFrom, segmentTo, segmentDuration, segmentEase);
+            if (Reflect.field(source.params, "relative") == true)
+                target += from;
+            segmentStart = source.time;
+            segmentFrom = from;
+            segmentTo = Math.max(0, Math.min(1, target));
+            segmentDuration = duration;
+            segmentEase = ease;
+        }
+
+        return Math.max(0, Math.min(1, valueOnSegment(now, segmentStart, segmentFrom, segmentTo, segmentDuration, segmentEase)));
+    }
+
+    function undoTimelineAlpha()
+    {
+        for (applied in appliedAlphas)
+            applied.sprite.alpha = applied.value;
+        appliedAlphas = [];
+    }
+
+    function applyTimelineAlpha(now:Float)
+    {
+        var alpha:Float = alphaAt(now);
+        if (alpha >= 1)
+            return;
+
+        transformGroup(this, sprite ->
+        {
+            appliedAlphas.push({sprite: sprite, value: sprite.alpha});
+            sprite.alpha *= alpha;
+        });
     }
 
     function transformLeaves(rotation:Float, scaleX:Float, scaleY:Float, pivotX:Float, pivotY:Float)

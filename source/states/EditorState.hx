@@ -3,6 +3,8 @@ package states;
 
 import core.utils.Paths;
 import ui.GameUINumericStepper;
+import ui.composite.GameUIColorPicker;
+import core.level.Level.LevelColorChannel;
 import haxe.io.Path;
 import core.LevelRuntime;
 import core.managers.EffectManager;
@@ -103,6 +105,9 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     var eventWidgets:Array<FlxSprite> = [];
     var eventWidgetBaseYs:Map<FlxSprite, Float> = [];
     var levelDataWidgets:Array<FlxSprite> = [];
+    var levelWidgetBaseYs:Map<FlxSprite, Float> = [];
+    var levelPanelScroll:Float = 0;
+    var levelPanelContentHeight:Float = 0;
     
     public var selectedEvent(default, null):Null<TimelineEvent>;
     
@@ -235,6 +240,8 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         setUICamera(w, hudCam);
         boxConfig.add(w);
         levelDataWidgets.push(w);
+        levelWidgetBaseYs.set(w, w.y);
+        levelPanelContentHeight = Math.max(levelPanelContentHeight, w.y + w.height);
     }
     
     function clearLevelUI()
@@ -244,9 +251,14 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             boxConfig.remove(w, true);
             if (Std.isOfType(w, GameUIInputText) && GameUIInputText.focusOn == cast(w, GameUIInputText))
                 GameUIInputText.focusOn = null;
+            if (Std.isOfType(w, GameUIColorPicker))
+                cast(w, GameUIColorPicker).blur();
             w.destroy();
         }
         levelDataWidgets = [];
+        levelWidgetBaseYs = [];
+        levelPanelScroll = 0;
+        levelPanelContentHeight = 0;
     }
     
     // recria o painel a partir do levelData; chame depois de carregar ou criar um level
@@ -259,6 +271,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         meta.backgroundColor = meta.backgroundColor ?? LevelRuntime.DEFAULT_BG.copy();
         meta.platformColor = meta.platformColor ?? LevelRuntime.DEFAULT_PLATFORM.copy();
         meta.actorsColor = meta.actorsColor ?? LevelRuntime.DEFAULT_ACTORS.copy();
+        var colorChannels = Level.ensureColorChannels(meta);
         meta.songStarting = meta.songStarting ?? 0;
         meta.songEnding = meta.songEnding ?? -1;
         runtime.applyMeta();
@@ -285,11 +298,75 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         rowY += 36;
         addLabeledNumericStepper(rowY, "Song end (ms)", 100, meta.songEnding, -9999999, 9999999, 0, (v:Float) -> levelData.meta.songEnding = v);
         rowY += 52;
-        addColorRow("Background", meta.backgroundColor, rowY);
+        addColorRow("Background", colorChannel(Level.BACKGROUND_CHANNEL).color, rowY);
         rowY += 36;
-        addColorRow("Platform", meta.platformColor, rowY);
+        addColorRow("Platform", colorChannel(Level.PLATFORM_CHANNEL).color, rowY);
         rowY += 36;
-        addColorRow("Actors", meta.actorsColor, rowY);
+        addColorRow("Actors", colorChannel(Level.ACTOR_COLOR_CHANNEL).color, rowY);
+        rowY += 36;
+        
+        for (channel in colorChannels)
+        {
+            if (channel.id == Level.BACKGROUND_CHANNEL || channel.id == Level.PLATFORM_CHANNEL || channel.id == Level.ACTOR_COLOR_CHANNEL)
+                continue;
+            addCustomColorChannelRow(channel, rowY);
+            rowY += 36;
+        }
+        
+        addLevelWidget(new GameUIButton(8, rowY, "Add color channel", () ->
+        {
+            var nextId:Int = 1;
+            var channelID:String = "";
+            var idExists:Bool = true;
+            while (idExists)
+            {
+                channelID = 'custom_$nextId';
+                nextId++;
+                idExists = false;
+                for (channel in colorChannels)
+                    if (channel.id == channelID)
+                    {
+                        idExists = true;
+                        break;
+                    }
+            }
+            colorChannels.push({id: channelID, name: "Color channel", color: [255, 255, 255]});
+            runtime.applyMeta();
+            rebuildLevelUI();
+            rebuildEventUI();
+        }, 150, 24));
+        levelPanelContentHeight = Math.max(levelPanelContentHeight, rowY + 24);
+        applyLevelPanelScroll();
+    }
+    
+    function applyLevelPanelScroll()
+    {
+        var maxScroll:Float = Math.max(0, levelPanelContentHeight - boxConfig.bg.height);
+        levelPanelScroll = FlxMath.bound(levelPanelScroll, 0, maxScroll);
+        for (widget in levelDataWidgets)
+        {
+            var baseY:Null<Float> = levelWidgetBaseYs.get(widget);
+            if (baseY == null)
+                continue;
+            widget.y = baseY - levelPanelScroll;
+            var visible:Bool = widget.y + widget.height >= 0 && widget.y <= boxConfig.bg.height;
+            if (!visible)
+            {
+                if (Std.isOfType(widget, GameUIInputText) && GameUIInputText.focusOn == cast(widget, GameUIInputText))
+                    GameUIInputText.focusOn = null;
+                if (Std.isOfType(widget, GameUIColorPicker))
+                    cast(widget, GameUIColorPicker).blur();
+            }
+            widget.visible = widget.active = visible;
+        }
+    }
+    
+    function colorChannel(id:String):LevelColorChannel
+    {
+        for (channel in Level.ensureColorChannels(levelData.meta))
+            if (channel.id == id)
+                return channel;
+        throw 'Missing required color channel "$id".';
     }
     
     function addLabeledInputText(posY:Float, text:String = "", initial:String = "", changed:String->Void)
@@ -315,31 +392,84 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     function addColorRow(label:String, rgb:Array<Int>, rowY:Float)
     {
         addLevelWidget(new FlxText(8, rowY, 110, label, 16));
-        
-        var swatch:FlxSprite = new FlxSprite(112, rowY);
-        swatch.makeGraphic(28, 28, FlxColor.WHITE);
-        inline function refresh()
-            swatch.color = FlxColor.fromRGB(rgb[0], rgb[1], rgb[2]);
-            
-        refresh();
-        addLevelWidget(swatch);
-        
-        var channelNames:Array<String> = ["R", "G", "B"];
-        for (i in 0...3)
+        addLevelWidget(new GameUIColorPicker(112, rowY, rgb, (color:Array<Int>) ->
         {
-            var channelIndex:Int = i;
-            var x0:Float = 148 + i * 104;
-            addLevelWidget(new FlxText(x0, rowY + 5, 24, channelNames[i], 14));
-            
-            var numeric:GameUINumericStepper = new GameUINumericStepper(x0 + 24, rowY, 1, rgb[channelIndex], 0, 255, 0);
-            numeric.onValueChange = () ->
+            for (i in 0...3)
+                rgb[i] = color[i];
+            runtime.applyMeta();
+        }));
+    }
+    
+    function addCustomColorChannelRow(channel:LevelColorChannel, rowY:Float)
+    {
+        var nameInput:GameUIInputText = new GameUIInputText(8, rowY + 4, 94, channel.name, 12);
+        nameInput.onChange = (oldValue:String, newValue:String) -> channel.name = newValue;
+        addLevelWidget(nameInput);
+        
+        addLevelWidget(new GameUIColorPicker(110, rowY, channel.color, (color:Array<Int>) ->
+        {
+            channel.color = color;
+            runtime.applyMeta();
+        }));
+        
+        addLevelWidget(new GameUIButton(400, rowY + 3, "Remove", () ->
+        {
+            var laneByEvent:Map<TimelineEvent, Null<Int>> = currentLaneMap();
+            removeColorChannel(channel.id);
+            selectEvents([
+                for (event in selectedEvents)
+                    if (findEventContainer(event, levelData.events) != null) event
+            ]);
+            if (editContexts.length > 0)
+                rebuildActiveEditTimeline(laneByEvent);
+            else
             {
-                rgb[channelIndex] = Std.int(FlxMath.bound(numeric.value, 0, 255));
-                refresh();
-                runtime.applyMeta();
-            };
-            addLevelWidget(numeric);
+                activeTimelineEvents = levelData.events;
+                activeEventTimeOffsets = [];
+                editorTimeline.setEvents(activeTimelineEvents, [for (event in activeTimelineEvents) laneByEvent.get(event)]);
+                editorTimeline.setEventTimeOffsets(activeEventTimeOffsets);
+            }
+            runtime.applyMeta();
+            onEventsChanged();
+            rebuildLevelUI();
+            rebuildEventUI();
+        }, 64, 24));
+    }
+    
+    function removeColorChannel(channelID:String)
+    {
+        var channels = Level.ensureColorChannels(levelData.meta);
+        for (i in 0...channels.length)
+            if (channels[i].id == channelID)
+            {
+                channels.splice(i, 1);
+                break;
+            }
+            
+        function clean(events:Array<TimelineEvent>)
+        {
+            var index:Int = 0;
+            while (index < events.length)
+            {
+                var event:TimelineEvent = events[index];
+                if (event.object == "color_channel" && event.params != null && Reflect.field(event.params, "channel") == channelID)
+                {
+                    events.splice(index, 1);
+                    continue;
+                }
+                
+                if (event.params != null)
+                {
+                    if (Reflect.field(event.params, "colorChannel") == channelID)
+                        Reflect.setField(event.params, "colorChannel", Level.ACTOR_COLOR_CHANNEL);
+                    var children:Dynamic = Reflect.field(event.params, "children");
+                    if (event.object == "actor_group" && Std.isOfType(children, Array))
+                        clean(cast children);
+                }
+                index++;
+            }
         }
+        clean(levelData.events);
     }
     
     inline function setUICamera(obj:FlxBasic, camera:FlxCamera)
@@ -437,6 +567,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     
     function startPlaytest()
     {
+        var playtestData:LevelData = Json.parse(Json.stringify(levelData));
         playtestSession = {
             levelData: levelData,
             currentLevelDir: currentLevelDir,
@@ -463,7 +594,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             music = null;
         }
         
-        FlxG.switchState(() -> new PlayState(levelData, musicAsset, cursorMusicTime));
+        FlxG.switchState(() -> new PlayState(playtestData, musicAsset, cursorMusicTime));
     }
     
     function restorePlaytestSession(session:EditorPlaytestSession)
@@ -554,6 +685,18 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         if (scrollLanes)
             editorTimeline.scrollLanes(-FlxG.mouse.wheel);
             
+        var overLevelConfig = boxConfig != null
+            && boxConfig.visible
+            && mouseHudX >= boxConfig.x
+            && mouseHudX <= boxConfig.x + boxConfig.bg.width
+            && mouseHudY >= boxConfig.y
+            && mouseHudY <= boxConfig.y + boxConfig.bg.height;
+        if (overLevelConfig && FlxG.mouse.wheel != 0)
+        {
+            levelPanelScroll -= FlxG.mouse.wheel * 32;
+            applyLevelPanelScroll();
+        }
+        
         var overEventPanel = boxCurrentSelectedEvent != null
             && boxCurrentSelectedEvent.visible
             && mouseHudX >= boxCurrentSelectedEvent.x
@@ -705,7 +848,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     {
         if (events.length == 0)
             return;
-
+            
         var laneByEvent:Null<Map<TimelineEvent, Null<Int>>> = isEditingGroup() ? currentLaneMap() : null;
         for (e in events)
         {
@@ -781,10 +924,10 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     {
         if (selectedEvents.length == 0)
             return;
-
+            
         var laneByEvent:Null<Map<TimelineEvent, Null<Int>>> = isEditingGroup() ? currentLaneMap() : null;
         var deletesFocus:Bool = editContexts.length > 0 && selectedEvents.indexOf(editContexts[editContexts.length - 1].focusEvent) >= 0;
-
+        
         for (e in selectedEvents.copy())
         {
             removeActorOf(e);
@@ -810,13 +953,13 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         if (editContexts.length == 0)
             runtime.rebuildActor(e);
     }
-
+    
     function removeActorOf(e:TimelineEvent)
     {
         if (editContexts.length == 0)
             runtime.removeActorOf(e);
     }
-
+    
     function onEventsChanged()
     {
         if (editContexts.length == 0)
@@ -824,25 +967,25 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         else
             refreshPreviewRuntime();
     }
-
+    
     function groupSelectedEvents()
     {
         if (selectedEvents.length == 0)
             return;
         if (editContexts.length > 0 && editContexts[editContexts.length - 1].focusEvent.object != "actor_group")
             return;
-
+            
         var container:Null<Array<TimelineEvent>> = findEventContainer(selectedEvents[0], levelData.events);
         if (container == null)
             return;
         for (event in selectedEvents)
             if (findEventContainer(event, levelData.events) != container)
                 return;
-
+                
         var selectedInOrder:Array<TimelineEvent> = [for (event in container) if (selectedEvents.indexOf(event) >= 0) event];
         if (selectedInOrder.length == 0)
             return;
-
+            
         var earliestTime:Float = selectedInOrder[0].time;
         var pivotX:Float = 0;
         var pivotY:Float = 0;
@@ -854,7 +997,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         }
         pivotX /= selectedInOrder.length;
         pivotY /= selectedInOrder.length;
-
+        
         var childEvents:Array<TimelineEvent> = [];
         for (event in selectedInOrder)
         {
@@ -862,7 +1005,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             child.time -= earliestTime;
             childEvents.push(child);
         }
-
+        
         var params:Dynamic = ActorManager.defaultParams("actor_group");
         Reflect.setField(params, "children", childEvents);
         Reflect.setField(params, "x", pivotX);
@@ -876,11 +1019,11 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         };
         
         var laneByEvent:Map<TimelineEvent, Null<Int>> = currentLaneMap();
-
+        
         for (event in selectedInOrder)
             container.remove(event);
         container.push(group);
-
+        
         if (editContexts.length == 0)
         {
             activeEventContainer = levelData.events;
@@ -899,7 +1042,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         }
         selectEvents([group], group);
     }
-
+    
     function enterObjectEdit(focusEvent:TimelineEvent)
     {
         if (ActorManager.categoryOf(focusEvent.object) != EventCategory.Obstacle)
@@ -907,13 +1050,13 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         var owner:Null<Array<TimelineEvent>> = findEventContainer(focusEvent, levelData.events);
         if (owner == null)
             return;
-
+            
         persistActiveGroupLanes();
         var absoluteTime:Float = eventDisplayTime(focusEvent);
         var container:Array<TimelineEvent> = focusEvent.object == "actor_group" ? groupChildren(focusEvent) : owner;
         if (container == null)
             return;
-
+            
         var context:EditorEditContext = {
             focusEvent: focusEvent,
             container: activeEventContainer,
@@ -928,14 +1071,14 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             musicVolume: music == null ? 1 : music.volume,
             musicWasPlaying: music != null && music.playing};
         editContexts.push(context);
-
+        
         activeEventContainer = container;
         activeContainerTimeOffset = focusEvent.object == "actor_group" ? absoluteTime : eventTimeOffset(focusEvent);
         refreshActiveEditTimeline();
         editorTimeline.setEvents(activeTimelineEvents, focusEvent.object == "actor_group" ? groupLaneOverrides(focusEvent) : null);
         editorTimeline.setEventTimeOffsets(activeEventTimeOffsets);
         selectEvents([]);
-
+        
         if (music != null && music.playing)
             music.pause();
         cursorMusicTime = music == null ? Math.max(0, absoluteTime) : FlxMath.bound(absoluteTime, 0, music.length);
@@ -945,12 +1088,12 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         Conductor.songPosition = cursorMusicTime;
         refreshPreviewRuntime();
     }
-
+    
     function exitObjectEdit()
     {
         if (editContexts.length == 0)
             return;
-
+            
         persistActiveGroupLanes();
         var context:EditorEditContext = editContexts.pop();
         activeEventContainer = context.container;
@@ -959,7 +1102,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         activeContainerTimeOffset = context.containerTimeOffset;
         cursorMusicTime = context.cursorMusicTime;
         Conductor.songPosition = cursorMusicTime;
-
+        
         var laneByEvent:Map<TimelineEvent, Null<Int>> = [];
         for (i in 0...context.visibleEvents.length)
             laneByEvent.set(context.visibleEvents[i], i < context.laneOverrides.length ? context.laneOverrides[i] : null);
@@ -982,7 +1125,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         var restoredPrimary:Null<TimelineEvent> = context.selectedEvent != null
             && restoredSelection.indexOf(context.selectedEvent) >= 0 ? context.selectedEvent : null;
         selectEvents(restoredSelection, restoredPrimary);
-
+        
         if (editContexts.length == 0)
         {
             activeRuntimeData = levelData;
@@ -990,7 +1133,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         }
         else
             refreshPreviewRuntime();
-
+            
         if (music != null)
         {
             music.volume = context.musicVolume;
@@ -1004,34 +1147,34 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             }
         }
     }
-
+    
     function refreshActiveEditTimeline()
     {
         if (editContexts.length == 0)
             return;
-
+            
         var focusEvent:TimelineEvent = editContexts[editContexts.length - 1].focusEvent;
         var container:Null<Array<TimelineEvent>> = focusEvent.object == "actor_group" ? groupChildren(focusEvent) : findEventContainer(focusEvent, levelData.events);
         if (container == null)
             return;
-
+            
         activeEventContainer = container;
         activeContainerTimeOffset = focusEvent.object == "actor_group" ? eventDisplayTime(focusEvent) : eventTimeOffset(focusEvent);
-
+        
         var visibleEvents:Array<TimelineEvent> = focusEvent.object == "actor_group" ? container.copy() : [focusEvent];
         for (event in relatedEvents(focusEvent))
             if (visibleEvents.indexOf(event) < 0)
                 visibleEvents.push(event);
-
+                
         activeTimelineEvents = visibleEvents;
         activeEventTimeOffsets = [];
         for (event in visibleEvents)
             activeEventTimeOffsets.set(event, findEventTimeOffset(event, levelData.events));
     }
-
+    
     function isEditingGroup():Bool
         return editContexts.length > 0 && editContexts[editContexts.length - 1].focusEvent.object == "actor_group";
-
+        
     function currentLaneMap():Map<TimelineEvent, Null<Int>>
     {
         var laneByEvent:Map<TimelineEvent, Null<Int>> = [];
@@ -1040,7 +1183,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             laneByEvent.set(activeTimelineEvents[i], i < lanes.length ? lanes[i] : null);
         return laneByEvent;
     }
-
+    
     function rebuildActiveEditTimeline(laneByEvent:Map<TimelineEvent, Null<Int>>)
     {
         refreshActiveEditTimeline();
@@ -1048,7 +1191,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         editorTimeline.setEvents(activeTimelineEvents, lanes);
         editorTimeline.setEventTimeOffsets(activeEventTimeOffsets);
     }
-
+    
     function refreshPreviewRuntime()
     {
         if (editContexts.length == 0)
@@ -1057,12 +1200,12 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             runtime.load(levelData);
             return;
         }
-
+        
         var focusEvent:TimelineEvent = editContexts[editContexts.length - 1].focusEvent;
         var previewEvents:Array<TimelineEvent> = [previewEvent(focusEvent)];
         for (event in relatedEvents(focusEvent))
             previewEvents.push(previewEvent(event));
-
+            
         activeRuntimeData = {
             meta: levelData.meta,
             events: previewEvents,
@@ -1070,7 +1213,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         };
         runtime.load(activeRuntimeData);
     }
-
+    
     function previewEvent(event:TimelineEvent):TimelineEvent
     {
         var params:Dynamic = null;
@@ -1090,7 +1233,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             tracks: event.tracks
         };
     }
-
+    
     function relatedEvents(focusEvent:TimelineEvent):Array<TimelineEvent>
     {
         var ids:Array<String> = [];
@@ -1108,7 +1251,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         }
         return related;
     }
-
+    
     function collectActorIDs(event:TimelineEvent, ids:Array<String>)
     {
         if (event.id != null && event.id != "" && ids.indexOf(event.id) < 0)
@@ -1116,7 +1259,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         for (child in groupChildren(event) ?? [])
             collectActorIDs(child, ids);
     }
-
+    
     function collectDescendants(event:TimelineEvent, result:Array<TimelineEvent>)
     {
         for (child in groupChildren(event) ?? [])
@@ -1125,7 +1268,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             collectDescendants(child, result);
         }
     }
-
+    
     function collectAllEvents(events:Array<TimelineEvent>):Array<TimelineEvent>
     {
         var result:Array<TimelineEvent> = [];
@@ -1136,7 +1279,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         }
         return result;
     }
-
+    
     function groupChildren(event:TimelineEvent):Null<Array<TimelineEvent>>
     {
         if (event.object != "actor_group" || event.params == null)
@@ -1148,7 +1291,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             throw 'Invalid actor_group "${event.id}": "children" must be an array.';
         return cast children;
     }
-
+    
     function groupLaneOverrides(event:TimelineEvent):Null<Array<Null<Int>>>
     {
         if (event.id == null || levelData.editorMeta == null || levelData.editorMeta.groupEventLanes == null)
@@ -1156,7 +1299,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         var lanes:Dynamic = Reflect.field(levelData.editorMeta.groupEventLanes, event.id);
         return Std.isOfType(lanes, Array) ? cast lanes : null;
     }
-
+    
     function persistActiveGroupLanes()
     {
         if (editContexts.length == 0)
@@ -1170,7 +1313,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             levelData.editorMeta.groupEventLanes = {};
         Reflect.setField(levelData.editorMeta.groupEventLanes, group.id, editorTimeline.getLaneOverrides());
     }
-
+    
     function findEventContainer(target:TimelineEvent, events:Array<TimelineEvent>):Null<Array<TimelineEvent>>
     {
         for (event in events)
@@ -1184,7 +1327,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         }
         return null;
     }
-
+    
     function findEventTimeOffset(target:TimelineEvent, events:Array<TimelineEvent>, parentOffset:Float = 0):Null<Float>
     {
         for (event in events)
@@ -1198,13 +1341,13 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         }
         return null;
     }
-
+    
     inline function eventTimeOffset(event:TimelineEvent):Float
         return activeEventTimeOffsets.get(event) ?? findEventTimeOffset(event, levelData.events) ?? 0;
-
+        
     inline function eventDisplayTime(event:TimelineEvent):Float
         return event.time + eventTimeOffset(event);
-
+        
     function removeEventFromContainer(event:TimelineEvent)
     {
         var container:Null<Array<TimelineEvent>> = findEventContainer(event, levelData.events);
@@ -1212,7 +1355,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             container.remove(event);
         clearGroupLaneOverrides(event);
     }
-
+    
     function clearGroupLaneOverrides(event:TimelineEvent)
     {
         if (event.object != "actor_group")
@@ -1222,7 +1365,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         for (child in groupChildren(event) ?? [])
             clearGroupLaneOverrides(child);
     }
-
+    
     function nextGroupID():String
     {
         var suffix:Int = 1;
@@ -1231,7 +1374,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             suffix++;
         return 'group_${suffix}';
     }
-
+    
     function resetEditor()
     {
         // if there's any music playing, stop now //
@@ -1370,6 +1513,8 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             boxCurrentSelectedEvent.remove(w, true);
             if (Std.isOfType(w, GameUIInputText) && GameUIInputText.focusOn == cast(w, GameUIInputText))
                 GameUIInputText.focusOn = null;
+            if (Std.isOfType(w, GameUIColorPicker))
+                cast(w, GameUIColorPicker).blur();
             w.destroy();
         }
         eventWidgets = [];
@@ -1404,6 +1549,16 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             v = Reflect.field(holder, "randomX");
         else if (v == null && holder != null && f.key == "useRandomY")
             v = Reflect.field(holder, "randomY");
+        else if (v == null && holder != null && f.kind == FieldKind.Color && selectedEvent != null)
+        {
+            var red:Dynamic = Reflect.field(holder, "r");
+            var green:Dynamic = Reflect.field(holder, "g");
+            var blue:Dynamic = Reflect.field(holder, "b");
+            if ((Std.isOfType(red, Int) || Std.isOfType(red, Float))
+                && (Std.isOfType(green, Int) || Std.isOfType(green, Float))
+                && (Std.isOfType(blue, Int) || Std.isOfType(blue, Float)))
+                v = [red, green, blue];
+        }
         return v ?? f.defaultValue;
     }
     
@@ -1420,6 +1575,8 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             if (holder != null)
             {
                 var storedValue:Dynamic = value;
+                if (f.kind == FieldKind.Color && Std.isOfType(value, Array))
+                    storedValue = (cast value : Array<Int>).copy();
                 if (f.target == FieldTarget.Root && f.key == "time")
                     storedValue = value - eventTimeOffset(e);
                 Reflect.setField(holder, f.key, storedValue);
@@ -1465,6 +1622,14 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
                 target: FieldTarget.Root,
                 defaultValue: false
             });
+            if (selectionHasType(selectedEvent.object))
+                fields.push({
+                    key: "colorChannel",
+                    label: "Color channel",
+                    kind: FieldKind.DropdownString,
+                    options: [for (channel in Level.ensureColorChannels(levelData.meta)) channel.id],
+                    defaultValue: Level.ACTOR_COLOR_CHANNEL
+                });
         }
         if (selectionHasType(selectedEvent.object))
             fields = fields.concat(ActorManager.fieldsOf(selectedEvent.object));
@@ -1480,17 +1645,29 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
                     box.checked = getValue(f) == true;
                     addWidget(box);
                 case DropdownString:
-                    final options:Array<String> = f.options ?? EffectManager.easingNames();
+                    final channelOptions:Array<LevelColorChannel> = colorChannelOptions(f);
+                    final options:Array<String> = channelOptions.length > 0 ? [for (channel in channelOptions) channel.name] : (f.options ?? EffectManager.easingNames());
                     var boxW:Float = boxCurrentSelectedEvent.bg.width;
                     addWidget(new FlxText(8, rowY, 80, f.label, 14));
-                    var dropdown:GameUIDropdownMenu = new GameUIDropdownMenu(boxW - 108, rowY, options, (idx:Int, name:String) -> setValue(f, name));
+                    var dropdown:GameUIDropdownMenu = new GameUIDropdownMenu(boxW - 108, rowY, options, (idx:Int, name:String) ->
+                    {
+                        var value:String = name;
+                        if (idx >= 0 && idx < channelOptions.length)
+                            value = channelOptions[idx].id;
+                        setValue(f, value);
+                    });
                     
                     var selected:Dynamic = getValue(f);
                     var selectedName:String = selected == null ? "" : Std.string(selected);
+                    for (channel in channelOptions)
+                        if (channel.id == selectedName)
+                            selectedName = channel.name;
                     if (options.indexOf(selectedName) < 0)
                         selectedName = options.indexOf("linear") >= 0 ? "linear" : (options.length > 0 ? options[0] : "");
                     dropdown.selectedLabel = selectedName;
                     addWidget(dropdown);
+                case Color:
+                    addColorFieldRow(f, rowY);
                 case Text:
                     addTextRow(f, rowY);
             }
@@ -1563,6 +1740,33 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         addWidget(stepper);
     }
     
+    function addColorFieldRow(f:FieldDef, rowY:Float)
+    {
+        var boxW:Float = boxCurrentSelectedEvent.bg.width;
+        var colorValue:Dynamic = getValue(f);
+        var rgb:Array<Int> = Std.isOfType(colorValue, Array)
+            && (cast colorValue : Array<Dynamic>).length >= 3 ? cast colorValue : [255, 255, 255];
+            
+        addWidget(new FlxText(8, rowY + 5, 80, f.label, 14));
+        addWidget(new GameUIColorPicker(boxW - 148, rowY, rgb, (color:Array<Int>) -> setValue(f, color)));
+    }
+    
+    function colorChannelOptions(f:FieldDef):Array<LevelColorChannel>
+    {
+        var channelField:Bool = f.key == "colorChannel" || (selectedEvent.object == "color_channel" && f.key == "channel");
+        if (!channelField)
+            return [];
+            
+        var customOnly:Bool = f.key == "channel";
+        return [
+            for (channel in Level.ensureColorChannels(levelData.meta))
+                if (!customOnly
+                    || (channel.id != Level.BACKGROUND_CHANNEL
+                        && channel.id != Level.PLATFORM_CHANNEL
+                        && channel.id != Level.ACTOR_COLOR_CHANNEL)) channel
+        ];
+    }
+    
     function addWidget(w:FlxSprite)
     {
         setUICamera(w, hudCam);
@@ -1604,7 +1808,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
                     trace("Cant change type of gropup that has object");
                     return;
                 }
-
+                
         for (e in selectedEvents)
         {
             if (e.object == newType)

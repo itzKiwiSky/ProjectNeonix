@@ -20,6 +20,13 @@ typedef DifficultyMetaData =
     var label:String;
 }
 
+typedef LevelColorChannel =
+{
+    var id:String;
+    var name:String;
+    var color:Array<Int>;
+}
+
 typedef LevelMetaData =
 {
     var title:String;
@@ -31,6 +38,7 @@ typedef LevelMetaData =
     var backgroundColor:Array<Int>;
     var platformColor:Array<Int>;
     var actorsColor:Array<Int>;
+    var ?colorChannels:Array<LevelColorChannel>;
     var bpm:Float;
     var songStarting:Float;
     var songEnding:Float;
@@ -55,6 +63,13 @@ typedef LevelData =
 
 class Level
 {
+    public static inline var BACKGROUND_CHANNEL:String = "bg";
+    public static inline var PLATFORM_CHANNEL:String = "platform";
+    public static inline var ACTOR_COLOR_CHANNEL:String = "actorColor";
+    static final DEFAULT_BACKGROUND:Array<Int> = [166, 80, 148];
+    static final DEFAULT_PLATFORM:Array<Int> = [255, 255, 255];
+    static final DEFAULT_ACTOR_COLOR:Array<Int> = [255, 0, 129];
+
     public inline static function emptyEditorMetadata():EditorMeta
         return {
             audioPath: "",
@@ -75,6 +90,11 @@ class Level
                 backgroundColor: [62, 118, 158],
                 platformColor: [186, 211, 230],
                 actorsColor: [255, 255, 255],
+                colorChannels: [
+                    {id: BACKGROUND_CHANNEL, name: "Background", color: [62, 118, 158]},
+                    {id: PLATFORM_CHANNEL, name: "Platform", color: [186, 211, 230]},
+                    {id: ACTOR_COLOR_CHANNEL, name: "Actors", color: [255, 255, 255]},
+                ],
                 bpm: 100.0,
                 songStarting: 0.0,
                 songEnding: -1.0,
@@ -84,6 +104,70 @@ class Level
             events: [],
             editorMeta: emptyEditorMetadata(),
         }
+
+    public static function ensureColorChannels(meta:LevelMetaData):Array<LevelColorChannel>
+    {
+        if (meta.backgroundColor == null)
+            meta.backgroundColor = DEFAULT_BACKGROUND.copy();
+        if (meta.platformColor == null)
+            meta.platformColor = DEFAULT_PLATFORM.copy();
+        if (meta.actorsColor == null)
+            meta.actorsColor = DEFAULT_ACTOR_COLOR.copy();
+
+        if (meta.colorChannels == null)
+            meta.colorChannels = [];
+
+        for (channel in meta.colorChannels)
+            if (channel == null)
+                throw "Invalid level color channel: channel entries cannot be null.";
+
+        ensureBaseChannel(meta, BACKGROUND_CHANNEL, "Background", meta.backgroundColor);
+        ensureBaseChannel(meta, PLATFORM_CHANNEL, "Platform", meta.platformColor);
+        ensureBaseChannel(meta, ACTOR_COLOR_CHANNEL, "Actors", meta.actorsColor);
+
+        var channelIDs:Map<String, Bool> = [];
+        for (channel in meta.colorChannels)
+        {
+            if (channel == null || channel.id == null || channel.id == "" || channel.name == null)
+                throw "Invalid level color channel: each channel needs an id and name.";
+            if (channelIDs.exists(channel.id))
+                throw 'Duplicate level color channel id "${channel.id}".';
+            channelIDs.set(channel.id, true);
+            if (channel.color == null || channel.color.length < 3)
+                throw 'Invalid color for level color channel "${channel.id}": expected RGB values.';
+            for (value in channel.color)
+                if (value < 0 || value > 255)
+                    throw 'Invalid color for level color channel "${channel.id}": RGB values must be between 0 and 255.';
+        }
+        return meta.colorChannels;
+    }
+
+    static function ensureBaseChannel(meta:LevelMetaData, id:String, name:String, legacyColor:Array<Int>)
+    {
+        for (channel in meta.colorChannels)
+        {
+            if (channel.id == id)
+            {
+                channel.name = name;
+                if (channel.color == null || channel.color.length < 3)
+                    channel.color = legacyColor.copy();
+                else
+                {
+                    switch (id)
+                    {
+                        case BACKGROUND_CHANNEL:
+                            meta.backgroundColor = channel.color.copy();
+                        case PLATFORM_CHANNEL:
+                            meta.platformColor = channel.color.copy();
+                        case ACTOR_COLOR_CHANNEL:
+                            meta.actorsColor = channel.color.copy();
+                    }
+                }
+                return;
+            }
+        }
+        meta.colorChannels.push({id: id, name: name, color: legacyColor.copy()});
+    }
         
     public static function loadJsonData(filename:String, rawJson:Bool = false):LevelData
     {
