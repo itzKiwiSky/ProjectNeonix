@@ -758,6 +758,8 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
                 moveSelectedEventsToCursor();
             if (FlxG.keys.justPressed.END)
                 goToLastEvent();
+            if (FlxG.keys.justPressed.HOME)
+                setSongTime(0);
             if (FlxG.keys.justPressed.UP)
                 for (e in selectedEvents)
                     editorTimeline.moveEventToLane(e, -1);
