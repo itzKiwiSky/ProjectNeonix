@@ -205,7 +205,7 @@ class EditorState extends MusicSyncedState
     function refreshTimeline():Void
     {
         var laneOverrides:Array<Null<Int>> = levelData.editorMeta == null ? null : levelData.editorMeta.eventLanes;
-        editorUI.timeline.setEvents(levelData.events, activeLayer, laneOverrides);
+        editorUI.timeline.setLayerEvents(levelData.events, activeLayer, laneOverrides);
         editorUI.timeline.setSelected(timeline.selectedEvents);
         editorUI.timeline.cursorMusicTime = cursorMusicTime;
     }
@@ -214,7 +214,7 @@ class EditorState extends MusicSyncedState
     {
         if (levelData.editorMeta == null)
             levelData.editorMeta = Level.emptyEditorMetadata();
-        levelData.editorMeta.eventLanes = editorUI.timeline.getLaneOverrides(timeline.events);
+        levelData.editorMeta.eventLanes = editorUI.timeline.getLaneOverridesFor(timeline.events);
     }
 
     function seekBy(delta:Float):Void

@@ -1,4 +1,4 @@
-package editor;
+package editor.ui;
 
 import core.managers.Timeline.TimelineEvent;
 import flixel.FlxSprite;
@@ -17,6 +17,7 @@ class EditorTimelineEvent
     public var lane:Int = 0;
     public var laneIsManual:Bool = false;
     public var drawOrder:Int = 0;
+    public var sourceIndex:Int = -1;
     public var inView:Bool = false;
     public var displayed:Bool = false;
     
@@ -72,7 +73,7 @@ class EditorTimelineEvent
     {
         var s = new FlxSprite();
         s.makeGraphic(1, 32, FlxColor.WHITE);
-        s.origin.set(0, 0); // estica para a direita a partir do x
+        s.origin.set(0, 0); // Scale the bar to the right from its start position.
         s.visible = false;
         return s;
     }

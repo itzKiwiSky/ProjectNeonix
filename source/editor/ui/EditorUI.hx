@@ -25,7 +25,7 @@ class EditorUI extends FlxTypedSpriteGroup<FlxSprite>
     public function setCamera(camera:FlxCamera):Void
     {
         cameras = [camera];
-        timeline.cameras = [camera];
+        timeline.setCamera(camera);
         layerTabs.cameras = [camera];
         collisionCheckbox.cameras = [camera];
     }
