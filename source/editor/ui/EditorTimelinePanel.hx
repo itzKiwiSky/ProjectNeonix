@@ -116,12 +116,15 @@ class EditorTimelinePanel extends FlxTypedSpriteGroup<FlxSprite>
     }
 
     public function setEvents(events:Array<TimelineEvent>, ?laneOverrides:Array<Null<Int>>):Void
-        setTimelineEvents(events, null, laneOverrides);
+        setTimelineEvents(events, null, laneOverrides, null);
 
     public function setLayerEvents(events:Array<TimelineEvent>, layer:String, laneOverrides:Array<Null<Int>>):Void
-        setTimelineEvents(events, layer, laneOverrides);
+        setTimelineEvents(events, layer, laneOverrides, null);
 
-    function setTimelineEvents(events:Array<TimelineEvent>, layer:Null<String>, laneOverrides:Array<Null<Int>>):Void
+    public function setObjectEvents(events:Array<TimelineEvent>, layer:String, laneOverrides:Array<Null<Int>>, visibleEvents:Array<TimelineEvent>):Void
+        setTimelineEvents(events, layer, laneOverrides, visibleEvents);
+
+    function setTimelineEvents(events:Array<TimelineEvent>, layer:Null<String>, laneOverrides:Array<Null<Int>>, visibleEvents:Null<Array<TimelineEvent>>):Void
     {
         destroyEventSprites();
         laneOffset = 0;
@@ -136,11 +139,16 @@ class EditorTimelinePanel extends FlxTypedSpriteGroup<FlxSprite>
             var lane:Null<Int> = laneOverrides != null && i < laneOverrides.length ? laneOverrides[i] : null;
             eventLanes.push(lane);
             var event:TimelineEvent = events[i];
-            if (layer == null || eventLayer(event) == layer)
+            var matchesLayer:Bool = visibleEvents != null || layer == null || eventLayer(event) == layer;
+            var isVisible:Bool = visibleEvents == null || visibleEvents.indexOf(event) >= 0;
+            if (matchesLayer && isVisible)
                 addEvent(event, false, lane, i);
         }
 
         relayout();
+        for (visual in eventSprites)
+            if (visual.laneIsManual)
+                ensureLaneVisible(visual.lane);
     }
 
     public function addEvent(e:TimelineEvent, doLayout:Bool = true, ?laneOverride:Null<Int>, ?sourceIndex:Null<Int>):Void
@@ -204,6 +212,15 @@ class EditorTimelinePanel extends FlxTypedSpriteGroup<FlxSprite>
             laneOffset = newOffset;
             layoutDirty = true;
         }
+    }
+
+    public function getLaneScrollOffset():Int
+        return laneOffset;
+
+    public function setLaneScrollOffset(offset:Int):Void
+    {
+        laneOffset = Std.int(Math.max(0, offset));
+        layoutDirty = true;
     }
 
     public function getLaneOverrides():Array<Null<Int>>
