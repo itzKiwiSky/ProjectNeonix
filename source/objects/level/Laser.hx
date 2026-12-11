@@ -5,6 +5,7 @@ import core.managers.ActorManager;
 import core.managers.ActorManager.EventCategory;
 import core.managers.ActorManager.FieldKind;
 import core.utils.Collision;
+import flixel.FlxCamera;
 import flixel.FlxBasic;
 import flixel.FlxG;
 import flixel.FlxSprite;
@@ -84,18 +85,35 @@ class Laser extends LevelActor
     function makeBeam():FlxSprite
     {
         var beam:FlxSprite = new FlxSprite();
-        beam.makeGraphic(beamWidth, FlxG.height, FlxColor.TRANSPARENT, true);
-        FlxSpriteUtil.drawRect(beam, 0, 0, beamWidth, FlxG.height * 2, FlxColor.WHITE);
+        var height:Int = cameraBeamHeight();
+        beam.makeGraphic(beamWidth, height, FlxColor.TRANSPARENT, true);
+        FlxSpriteUtil.drawRect(beam, 0, 0, beamWidth, height, FlxColor.WHITE);
         beam.updateHitbox();
         syncBeam(beam);
         return beam;
     }
+
+    inline function actorCamera():FlxCamera
+        return ActorManager.defaultCamera == null ? FlxG.camera : ActorManager.defaultCamera;
+
+    inline function cameraBeamHeight():Int
+    {
+        var camera = actorCamera();
+        return camera == null ? FlxG.height : Std.int(Math.ceil(camera.viewHeight)) + 2;
+    }
     
     inline function syncBeam(beam:FlxSprite):Void
     {
+        var camera = actorCamera();
+        var height:Int = cameraBeamHeight();
+        if (Std.int(Math.ceil(beam.height)) != height)
+        {
+            beam.makeGraphic(beamWidth, height, FlxColor.TRANSPARENT, true);
+            FlxSpriteUtil.drawRect(beam, 0, 0, beamWidth, height, FlxColor.WHITE);
+        }
         beam.updateHitbox();
-        beam.setPosition(xPosition - beam.width * 0.5, cy - beam.height * 0.5);
-        beam.screenCenter(Y);
+        var top:Float = camera == null ? 0 : camera.viewY;
+        beam.setPosition(xPosition - beam.width * 0.5, top - 1);
     }
     
     function setBeamScale(beam:FlxSprite, scaleX:Float):Void
@@ -149,6 +167,13 @@ class Laser extends LevelActor
     override function onOutroUpdate()
     {
         activeSprite.alpha = 1 - FlxEase.quadIn(progress(currentTime, outroStartTime, outroDuration));
+    }
+
+    override function update(elapsed:Float)
+    {
+        syncBeam(warningSprite);
+        syncBeam(activeSprite);
+        super.update(elapsed);
     }
     
     override function hits(obj:FlxBasic):Bool
