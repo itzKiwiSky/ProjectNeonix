@@ -156,4 +156,7 @@ class Laser extends LevelActor
         var target:FlxSprite = Std.downcast(obj, FlxSprite);
         return phase == Active && target != null && Collision.spriteSprite(activeSprite, target);
     }
+
+    override public function collisionShapes():Array<echo.Shape>
+        return phase == Active && activeSprite.visible ? [Collision.shapeFromSprite(activeSprite)] : [];
 }

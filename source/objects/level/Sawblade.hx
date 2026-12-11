@@ -201,4 +201,7 @@ class Sawblade extends LevelActor
             
         return Collision.circleSprite(cx, cy, HITBOX_SIZE * 0.5, target);
     }
+
+    override public function collisionShapes():Array<echo.Shape>
+        return phase == Active && sawSprite.visible ? [Collision.circleShape(cx, cy, HITBOX_SIZE * 0.5)] : [];
 }

@@ -112,6 +112,22 @@ class Shape extends LevelActor
             return Collision.ellipseSprite(body.x + body.width * 0.5, body.y + body.height * 0.5, body.width * 0.5, body.height * 0.5, body.angle, target);
         return Collision.spriteSprite(body, target);
     }
+
+    override public function collisionShapes():Array<echo.Shape>
+    {
+        if (phase != Active || !body.visible || (noDamage && !solid))
+            return [];
+
+        if (circle)
+        {
+            var radiusX:Float = body.width * 0.5;
+            var radiusY:Float = body.height * 0.5;
+            if (radiusX <= 0 || radiusY <= 0)
+                return [];
+            return [Collision.ellipseShape(body.x + radiusX, body.y + radiusY, radiusX, radiusY, body.angle)];
+        }
+        return [Collision.shapeFromSprite(body)];
+    }
     
     override function collide(obj:FlxObject):Bool
     {

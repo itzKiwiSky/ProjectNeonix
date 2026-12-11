@@ -146,4 +146,16 @@ class SpikePit extends LevelActor
                 return true;
         return false;
     }
+
+    override public function collisionShapes():Array<echo.Shape>
+    {
+        if (phase != Active && phase != Outro)
+            return [];
+
+        var shapes:Array<echo.Shape> = [];
+        for (spike in spikes)
+            if (spike.raise > DANGER)
+                shapes.push(Collision.shapeFromSprite(spike.spikeHitbox));
+        return shapes;
+    }
 }

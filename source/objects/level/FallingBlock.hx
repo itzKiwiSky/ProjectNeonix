@@ -189,4 +189,7 @@ class FallingBlock extends LevelActor
         var target:FlxSprite = Std.downcast(obj, FlxSprite);
         return phase == Active && target != null && Collision.spriteSprite(target, movingBlock);
     }
+
+    override public function collisionShapes():Array<echo.Shape>
+        return phase == Active && movingBlock.visible ? [Collision.shapeFromSprite(movingBlock)] : [];
 }

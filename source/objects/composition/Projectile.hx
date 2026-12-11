@@ -260,4 +260,9 @@ class Projectile extends LevelActor
             && projectileSprite.visible
             && Collision.circleSprite(projectileSprite.x + projectileSprite.width * 0.5, projectileSprite.y + projectileSprite.height * 0.5, projectileSprite.width * 0.5, target);
     }
+
+    override public function collisionShapes():Array<echo.Shape>
+        return phase == Active && projectileSprite.visible
+            ? [Collision.circleShape(projectileSprite.x + projectileSprite.width * 0.5, projectileSprite.y + projectileSprite.height * 0.5, projectileSprite.width * 0.5)]
+            : [];
 }

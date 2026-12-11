@@ -122,4 +122,7 @@ class SpikyBlock extends LevelActor
         var target:FlxSprite = Std.downcast(obj, FlxSprite);
         return canDamage && phase == Active && target != null && Collision.spriteSprite(block, target);
     }
+
+    override public function collisionShapes():Array<echo.Shape>
+        return canDamage && phase == Active && block.visible ? [Collision.shapeFromSprite(block)] : [];
 }

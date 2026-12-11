@@ -255,4 +255,19 @@ class BulletEmitter extends LevelActor
         }
         return false;
     }
+
+    override public function collisionShapes():Array<echo.Shape>
+    {
+        var shapes:Array<echo.Shape> = [];
+        for (bullet in bullets)
+            if (bullet.visible)
+                shapes.push(Collision.ellipseShape(
+                    bullet.x + bullet.width * 0.5,
+                    bullet.y + bullet.height * 0.5,
+                    bullet.width * 0.5,
+                    bullet.height * 0.5,
+                    bullet.angle
+                ));
+        return shapes;
+    }
 }

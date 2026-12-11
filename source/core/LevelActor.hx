@@ -5,6 +5,7 @@ import flixel.FlxG;
 import flixel.FlxBasic;
 import core.managers.Timeline.TimelineEvent;
 import core.Conductor;
+import echo.Shape as EchoShape;
 import flixel.FlxSprite;
 import flixel.group.FlxSpriteGroup.FlxTypedSpriteGroup;
 
@@ -171,6 +172,22 @@ class LevelActor extends FlxTypedSpriteGroup<FlxSprite>
         
     public function hits(obj:FlxBasic):Bool
         return false;
+
+    public function collisionShapes():Array<EchoShape>
+        return [];
+
+    public function allCollisionShapes():Array<EchoShape>
+    {
+        var shapes:Array<EchoShape> = collisionShapes();
+        for (member in members)
+        {
+            var child:LevelActor = Std.downcast(member, LevelActor);
+            if (child != null)
+                for (shape in child.allCollisionShapes())
+                    shapes.push(shape);
+        }
+        return shapes;
+    }
         
     // colisão sólida com um objeto que se move (o jogador); devolve se houve contato
     public function collide(obj:FlxObject):Bool

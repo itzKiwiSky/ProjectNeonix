@@ -2,6 +2,7 @@
 package states;
 
 import core.utils.Paths;
+import flash.events.KeyboardEvent;
 import ui.GameUINumericStepper;
 import ui.composite.GameUIColorPicker;
 import core.level.Level.LevelColorChannel;
@@ -11,6 +12,7 @@ import core.managers.EffectManager;
 import ui.GameUIInputText;
 import ui.GameUICheckbox;
 import ui.GameUIDropdownMenu;
+import editor.EchoCollisionOverlay;
 import haxe.Json;
 import sys.FileSystem;
 import sys.io.File;
@@ -95,6 +97,9 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     var btnLoadLevel:GameUIButton;
     var btnSaveLevel:GameUIButton;
     var btnLoadSong:GameUIButton;
+    var echoCollisionCheckbox:GameUICheckbox;
+    var echoCollisionOverlay:EchoCollisionOverlay;
+    var enterHandledByTextInput:Bool = false;
     
     var boxCurrentSelectedEvent:GameUIBox;
     var boxConfig:GameUIBox;
@@ -168,13 +173,16 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         
         ActorManager.defaultCamera = editorGameCamera;
         
-        // FlxG.debugger.drawDebug = true;
-        
         createPreviewSprites();
         
         // os efeitos precisam existir antes de qualquer load: é o que registra bg_color, camera_offset...
         runtime = new LevelRuntime(background, platformSprite, editorGameCamera);
         add(runtime.active);
+
+        echoCollisionOverlay = new EchoCollisionOverlay();
+        echoCollisionOverlay.cameras = [editorGameCamera];
+        echoCollisionOverlay.visible = false;
+        add(echoCollisionOverlay);
         
         editorTimeline = new EditorTimeline();
         editorTimeline.cameras = [hudCam];
@@ -236,6 +244,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     
     function addLevelWidget(w:FlxSprite)
     {
+        bindInputEnter(w);
         setUICamera(w, hudCam);
         boxConfig.add(w);
         levelDataWidgets.push(w);
@@ -548,6 +557,13 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         
         space = padding + btnLevelSettings.x + btnLevelSettings.width;
         var btnPlayLevel:GameUIButton = new GameUIButton(space, 8, "Playtest", startPlaytest);
+        space = padding + btnPlayLevel.x + btnPlayLevel.width;
+        echoCollisionCheckbox = new GameUICheckbox(space, 8, "Echo collisions", 110, (enabled:Bool) ->
+        {
+            echoCollisionOverlay.visible = enabled;
+            if (!enabled)
+                echoCollisionOverlay.clearShapes();
+        });
         
         setUICamera(btnLoadLevel, hudCam);
         setUICamera(btnSaveLevel, hudCam);
@@ -555,6 +571,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         setUICamera(btnCreateLevel, hudCam);
         setUICamera(btnLevelSettings, hudCam);
         setUICamera(btnPlayLevel, hudCam);
+        setUICamera(echoCollisionCheckbox, hudCam);
         
         add(btnLoadLevel);
         add(btnSaveLevel);
@@ -562,6 +579,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         add(btnCreateLevel);
         add(btnLevelSettings);
         add(btnPlayLevel);
+        add(echoCollisionCheckbox);
     }
     
     function startPlaytest()
@@ -737,7 +755,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
                 createEventAtCursor();
             if (FlxG.keys.justPressed.G)
                 groupSelectedEvents();
-            if (FlxG.keys.justPressed.ENTER && selectedEvent != null)
+            if (FlxG.keys.justPressed.ENTER && !enterHandledByTextInput && selectedEvent != null && selectedEvent.object == "actor_group")
                 enterObjectEdit(selectedEvent);
             if (FlxG.keys.justPressed.ESCAPE && editContexts.length > 0)
                 exitObjectEdit();
@@ -754,7 +772,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             if (FlxG.keys.justPressed.X)
                 createExactEventCopy();
             if (FlxG.keys.justPressed.T)
-                moveSelectedEventsToCursor();
+                moveSelectedEventsToCursor(FlxG.keys.pressed.CONTROL);
             if (FlxG.keys.justPressed.END)
                 goToLastEvent();
             if (FlxG.keys.justPressed.HOME)
@@ -766,6 +784,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
                 for (e in selectedEvents)
                     editorTimeline.moveEventToLane(e, 1);
         }
+        enterHandledByTextInput = false;
         
         // select event //
         if (FlxG.mouse.justPressed && mouseHudY >= editorTimeline.y)
@@ -799,6 +818,16 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         timeText.text = 'CurrentTime:${Math.round(cursorMusicTime)} | step: $curStep | playing: ${music != null && music.playing} | Copied events: ${lastCopiedEvents.length}${editStatus}';
         
         super.update(elapsed);
+
+        if (echoCollisionCheckbox.checked)
+        {
+            var shapes:Array<echo.Shape> = [];
+            for (actor in runtime.active.members)
+                if (actor != null)
+                    for (shape in actor.allCollisionShapes())
+                        shapes.push(shape);
+            echoCollisionOverlay.renderShapes(shapes);
+        }
     }
     
     // the only way to move on the time //
@@ -886,15 +915,32 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         pushEvents(copies);
     }
     
-    function moveSelectedEventsToCursor()
+    function moveSelectedEventsToCursor(alignAll:Bool)
     {
         if (selectedEvents.length == 0)
             return;
-            
-        for (e in selectedEvents)
+
+        var cursorTime:Float = timelineCursorTime();
+        if (selectedEvents.length > 1 && !alignAll)
         {
-            e.time = timelineCursorTime() - eventTimeOffset(e);
-            rebuildActor(e);
+            var earliestTime:Float = eventDisplayTime(selectedEvents[0]);
+            for (e in selectedEvents)
+                earliestTime = Math.min(earliestTime, eventDisplayTime(e));
+
+            var delta:Float = cursorTime - earliestTime;
+            for (e in selectedEvents)
+            {
+                e.time += delta;
+                rebuildActor(e);
+            }
+        }
+        else
+        {
+            for (e in selectedEvents)
+            {
+                e.time = cursorTime - eventTimeOffset(e);
+                rebuildActor(e);
+            }
         }
         editorTimeline.relayout();
         onEventsChanged();
@@ -1046,7 +1092,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     
     function enterObjectEdit(focusEvent:TimelineEvent)
     {
-        if (ActorManager.categoryOf(focusEvent.object) != EventCategory.Obstacle)
+        if (focusEvent.object != "actor_group")
             return;
         var owner:Null<Array<TimelineEvent>> = findEventContainer(focusEvent, levelData.events);
         if (owner == null)
@@ -1774,10 +1820,24 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     
     function addWidget(w:FlxSprite)
     {
+        bindInputEnter(w);
         setUICamera(w, hudCam);
         eventWidgetBaseYs.set(w, w.y - boxCurrentSelectedEvent.y);
         boxCurrentSelectedEvent.add(w);
         eventWidgets.push(w);
+    }
+
+    function bindInputEnter(w:FlxSprite)
+    {
+        if (Std.isOfType(w, GameUIInputText))
+        {
+            var input:GameUIInputText = cast w;
+            input.onPressEnter = (e:KeyboardEvent) ->
+            {
+                enterHandledByTextInput = true;
+                GameUIInputText.focusOn = null;
+            };
+        }
     }
     
     function createTypeDropdown()

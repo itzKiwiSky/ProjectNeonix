@@ -265,7 +265,9 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
         sorted.sort((a, b) ->
         {
             var d = startOf(a.event) - startOf(b.event);
-            return d < 0 ? -1 : (d > 0 ? 1 : 0);
+            if (d != 0)
+                return d < 0 ? -1 : 1;
+            return a.drawOrder - b.drawOrder;
         });
         sortedEventSprites = sorted;
         
@@ -282,14 +284,17 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
                 events.push(s);
             }
 
-        for (s in sorted)
+        var autoEvents = [for (s in sorted) if (!s.laneIsManual) s];
+        autoEvents.sort((a, b) -> a.drawOrder - b.drawOrder);
+        for (s in autoEvents)
         {
-            if (s.laneIsManual)
-                continue;
-                
-            var lane = 0;
-            while (laneHasOverlap(laneEvents.get(lane), s))
-                lane++;
+            var lane = s.lane;
+            if (lane < 0 || laneHasOverlap(laneEvents.get(lane), s))
+            {
+                lane = 0;
+                while (laneHasOverlap(laneEvents.get(lane), s))
+                    lane++;
+            }
                 
             s.lane = lane;
             var events = laneEvents.get(lane);
