@@ -148,6 +148,7 @@ class MainMenuState extends FlxState
         
         PerspectiveGrid.spacingX = 100;
         PerspectiveGrid.spacingY = 60;
+        PerspectiveGrid.fadeHeight = 0.64;
         
         botGrid = new PerspectiveGrid(0, 0, FlxG.width, 200);
         botGrid.lineColor = 0xFFD821E5;
@@ -162,29 +163,6 @@ class MainMenuState extends FlxState
         topGrid.updateHitbox();
         topGrid.screenCenter(X);
         add(topGrid);
-        
-        final sprSize:Int = 512;
-        final borderSize:Int = 110; // gradient size
-        
-        var bgSpr:FlxSprite = new FlxSprite();
-        bgSpr.makeGraphic(1, sprSize, FlxColor.TRANSPARENT, true);
-        
-        for (y in 0...sprSize)
-        {
-            var distBorder = Math.min(y, sprSize - 1 - y); // distance from the nearest border
-            var t:Float = Math.min(distBorder / borderSize, 1); // 0 on border and 1 to fade
-            t = t * t * (1 * t);
-            
-            var finalColor:FlxColor = bgColorSprite.pixels.getPixel(0, 0);
-            finalColor.alphaFloat = t;
-            bgSpr.pixels.setPixel32(0, y, finalColor);
-        }
-        bgSpr.dirty = true;
-        
-        bgSpr.scale.x = FlxG.width;
-        bgSpr.updateHitbox();
-        bgSpr.screenCenter(Y);
-        add(bgSpr);
         
         sun = new FlxSprite();
         sun.loadGraphic("assets/images/menu/sun.png");
@@ -325,6 +303,8 @@ class MainMenuState extends FlxState
         textTitle.text = items[Math.floor(scrollTarget)].title;
         textTitle.screenCenter(X);
     }
+    
+    function flashItem() {}
     
     override function closeSubState()
     {
