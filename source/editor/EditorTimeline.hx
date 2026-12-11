@@ -79,9 +79,9 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
                 if (mouseY >= barY && mouseY <= barY + 32)
                 {
                     var e = s.event;
-                    var lead:Float = e.lead == null ? 0 : e.lead;
-                    var duration = param(e, "duration");
-                    var outro = param(e, "outro");
+                    var lead:Float = eventLead(e);
+                    var duration:Float = eventDuration(e);
+                    var outro:Float = eventOutro(e);
                     var isInstant = e.object == "send_event" || e.object == "kill_actor";
 
                     var eventTime:Float = displayTime(e);
@@ -112,8 +112,12 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
         eventTimeOffsets = [];
         laneOffset = 0;
         
+        var addedEvents:Array<TimelineEvent> = [];
         for (i in 0...events.length)
         {
+            if (addedEvents.indexOf(events[i]) >= 0)
+                continue;
+            addedEvents.push(events[i]);
             var lane:Null<Int> = laneOverrides != null && i < laneOverrides.length ? laneOverrides[i] : null;
             addEvent(events[i], false, lane);
         }
@@ -129,6 +133,10 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
     
     public function addEvent(e:TimelineEvent, doLayout:Bool = true, ?laneOverride:Null<Int>)
     {
+        for (sprite in eventSprites)
+            if (sprite.event == e)
+                return;
+
         var s = new EditorTimelineEvent(e);
         s.drawOrder = eventSprites.length;
         if (laneOverride != null && laneOverride >= 0)
@@ -317,10 +325,10 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
     }
     
     inline function startOf(e:TimelineEvent):Float
-        return displayTime(e) - (e.lead == null ? 0 : e.lead);
+        return displayTime(e) - eventLead(e);
         
     inline function endOf(e:TimelineEvent):Float
-        return displayTime(e) + (e.object == "send_event" || e.object == "kill_actor" ? EVENT_LABEL_MS : param(e, "duration") + param(e, "outro"));
+        return displayTime(e) + (e.object == "send_event" || e.object == "kill_actor" ? EVENT_LABEL_MS : eventDuration(e) + eventOutro(e));
 
     inline function displayTime(e:TimelineEvent):Float
         return e.time + (eventTimeOffsets.get(e) ?? 0);
@@ -405,9 +413,9 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
     function updateEventSprite(s:EditorTimelineEvent)
     {
         var e = s.event;
-        var lead:Float = e.lead == null ? 0 : e.lead;
-        var duration = param(e, "duration");
-        var outro = param(e, "outro");
+        var lead:Float = eventLead(e);
+        var duration:Float = eventDuration(e);
+        var outro:Float = eventOutro(e);
         var isInstant = e.object == "send_event" || e.object == "kill_actor";
         var visibleLane = s.lane - laneOffset;
         var barY = this.y + LANES_TOP + visibleLane * LANE_HEIGHT;
@@ -466,6 +474,58 @@ class EditorTimeline extends FlxTypedSpriteGroup<FlxSprite>
             return 0;
         var v:Dynamic = Reflect.field(e.params, name);
         return v == null ? 0 : v;
+    }
+
+    function eventDuration(e:TimelineEvent):Float
+    {
+        if (e.object != "actor_group" || e.params == null)
+            return actorParam(e, "duration");
+
+        var children:Dynamic = Reflect.field(e.params, "children");
+        if (!Std.isOfType(children, Array))
+            return 0;
+
+        var end:Float = 0;
+        for (child in (cast children:Array<TimelineEvent>))
+            end = Math.max(end, child.time + eventDuration(child) + eventOutro(child));
+        return end;
+    }
+
+    function eventLead(e:TimelineEvent):Float
+    {
+        if (e.object != "actor_group" || e.params == null)
+            return e.lead ?? 0;
+
+        var children:Dynamic = Reflect.field(e.params, "children");
+        if (!Std.isOfType(children, Array))
+            return e.lead ?? 0;
+
+        var start:Float = 0;
+        for (child in (cast children:Array<TimelineEvent>))
+            start = Math.min(start, child.time - eventLead(child));
+        return Math.max(e.lead ?? 0, -start);
+    }
+
+    function eventOutro(e:TimelineEvent):Float
+        return e.object == "actor_group" ? 0 : actorParam(e, "outro");
+
+    function actorParam(e:TimelineEvent, key:String):Float
+    {
+        if (e.params != null)
+        {
+            var value:Dynamic = Reflect.field(e.params, key);
+            if (Std.isOfType(value, Int) || Std.isOfType(value, Float))
+                return value;
+        }
+
+        for (field in ActorManager.fieldsOf(e.object))
+            if (field.key == key)
+            {
+                var defaultValue:Dynamic = field.defaultValue;
+                if (Std.isOfType(defaultValue, Int) || Std.isOfType(defaultValue, Float))
+                    return defaultValue;
+            }
+        return 0;
     }
     
     function updateTicks():Void

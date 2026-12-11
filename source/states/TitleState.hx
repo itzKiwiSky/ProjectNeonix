@@ -81,7 +81,7 @@ class TitleState extends MusicSyncedState
         blackObject.y = FlxG.height;
         add(blackObject);
         
-        Global.playMenuAudio("assets/embed/music/miami_sky.ogg", 133);
+        Global.playDefaultMenuSong();
         
         camObj = new FlxObject();
         camObj.screenCenter();

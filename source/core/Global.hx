@@ -19,4 +19,7 @@ class Global
         
         Conductor.changeBPM(bpm);
     }
+    
+    public static inline function playDefaultMenuSong()
+        playMenuAudio("assets/embed/music/miami_sky.ogg", 133);
 }

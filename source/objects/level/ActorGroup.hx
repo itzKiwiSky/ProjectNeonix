@@ -58,7 +58,7 @@ class ActorGroup extends LevelActor
         for (child in children)
             add(child);
             
-        duration = latestEnd;
+        duration = Math.max(0, latestEnd - event.time);
     }
     
     override public function transformOriginX():Float

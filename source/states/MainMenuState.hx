@@ -101,7 +101,15 @@ class MainMenuState extends FlxState
             {
                 title: "Player Customization",
                 iconID: "player_customization",
-                onClick: function() {},
+                onClick: () ->
+                {
+                    FlxG.camera.fade(FlxColor.BLACK, 1, true, () ->
+                    {
+                        if (FlxG.sound.music != null)
+                            FlxG.sound.music.pause();
+                        FlxG.switchState(() -> new EditorState());
+                    });
+                },
                 isLocked: false
             },
             #if EDITOR_ALLOWED
@@ -187,7 +195,7 @@ class MainMenuState extends FlxState
         sun.color = 0xFF818181;
         add(sun);
         
-        Global.playMenuAudio("assets/embed/music/miami_sky.ogg", 133);
+        Global.playDefaultMenuSong();
         
         elements = new FlxTypedGroup<SelectionItem>();
         add(elements);

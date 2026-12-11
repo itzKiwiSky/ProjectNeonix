@@ -1,7 +1,6 @@
 package objects.level;
 
 import core.utils.Collision;
-import flixel.util.FlxSpriteUtil;
 import core.LevelActor;
 import core.managers.ActorManager;
 import core.managers.ActorManager.EventCategory;
@@ -10,7 +9,6 @@ import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.FlxBasic;
 import flixel.tweens.FlxEase;
-import flixel.util.FlxColor;
 
 class Sawblade extends LevelActor
 {
@@ -18,14 +16,14 @@ class Sawblade extends LevelActor
     static inline var HITBOX_SIZE:Int = 96;
     
     var sawSprite:FlxSprite;
-    var sawHitbox:FlxSprite;
     var startX:Float;
     var startY:Float;
     var endX:Float;
     var endY:Float;
     var speed:Float;
+    var sprite:String = "sawblade";
     
-    public function new(x:Float, y:Float, endX:Float, endY:Float, speed:Float, time:Float, warningTime:Float, duration:Float, outroDuration:Float)
+    public function new(x:Float, y:Float, endX:Float, endY:Float, speed:Float, time:Float, warningTime:Float, duration:Float, outroDuration:Float, sprite:String)
     {
         super(0, 0, time, warningTime, duration, outroDuration);
         startX = cx = x;
@@ -34,88 +32,100 @@ class Sawblade extends LevelActor
         this.endY = endY;
         this.speed = Math.max(1, speed);
         
+        this.sprite = sprite;
+        
         sawSprite = new FlxSprite();
-        sawSprite.loadGraphic("assets/images/game/sawblade.png");
+        sawSprite.loadGraphic('assets/images/game/$sprite.png');
         sawSprite.setGraphicSize(BASE_SIZE, BASE_SIZE);
         sawSprite.updateHitbox();
         sawSprite.visible = false;
         add(sawSprite);
-        
-        sawHitbox = new FlxSprite();
-        sawHitbox.makeGraphic(HITBOX_SIZE, HITBOX_SIZE, FlxColor.TRANSPARENT);
-        FlxSpriteUtil.drawCircle(sawHitbox, -1, -1, HITBOX_SIZE);
-        sawHitbox.updateHitbox();
-        sawHitbox.visible = true;
-        sawHitbox.alpha = 0;
-        add(sawHitbox);
         
         syncSprites();
     }
     
     public static function selfRegister():Void
     {
-        ActorManager.registerActor("sawblade", e -> new Sawblade(ActorManager.posX(e), ActorManager.num(e, "y", FlxG.height * 0.5), ActorManager.num(e, "endX", FlxG.width - BASE_SIZE * 0.5), ActorManager.num(e, "endY", FlxG.height * 0.5), ActorManager.num(e, "speed", 300), e.time, e.lead ?? 750, ActorManager.num(e, "duration", 4000), ActorManager.num(e, "outro", 300)), EventCategory.Obstacle, [
+        ActorManager.registerActor("sawblade", e ->
+        {
+            var sprite:String = "sawblade";
+            if (e.params != null)
             {
-                key: "useRandomX",
-                label: "Random X",
-                kind: FieldKind.Checkbox,
-                defaultValue: false
-            },
-            {
-                key: "useRandomY",
-                label: "Random Y",
-                kind: FieldKind.Checkbox,
-                defaultValue: false
-            },
-            {
-                key: "x",
-                label: "Start X",
-                kind: FieldKind.Number,
-                min: -999999,
-                defaultValue: 128
-            },
-            {
-                key: "y",
-                label: "Start Y",
-                kind: FieldKind.Number,
-                min: -999999,
-                defaultValue: 360
-            },
-            {
-                key: "endX",
-                label: "End X",
-                kind: FieldKind.Number,
-                min: -999999,
-                defaultValue: 1152
-            },
-            {
-                key: "endY",
-                label: "End Y",
-                kind: FieldKind.Number,
-                min: -999999,
-                defaultValue: 360
-            },
-            {
-                key: "speed",
-                label: "Speed (px/s)",
-                kind: FieldKind.Number,
-                step: 25,
-                defaultValue: 300
-            },
-            {
-                key: "duration",
-                label: "Duration",
-                kind: FieldKind.Number,
-                step: 250,
-                defaultValue: 4000
-            },
-            {
-                key: "outro",
-                label: "Outro",
-                kind: FieldKind.Number,
-                step: 100,
-                defaultValue: 300
+                var selectedSprite:Dynamic = Reflect.field(e.params, "sprite");
+                if (selectedSprite == "gear" || selectedSprite == "sawblade")
+                    sprite = selectedSprite;
             }
+            
+            return new Sawblade(ActorManager.posX(e), ActorManager.num(e, "y", FlxG.height * 0.5), ActorManager.num(e, "endX", FlxG.width - BASE_SIZE * 0.5), ActorManager.num(e, "endY", FlxG.height * 0.5), ActorManager.num(e, "speed", 300), e.time, e.lead ?? 750, ActorManager.num(e, "duration", 4000), ActorManager.num(e, "outro", 300), sprite);
+        }, EventCategory.Obstacle, [
+                {
+                    key: "useRandomX",
+                    label: "Random X",
+                    kind: FieldKind.Checkbox,
+                    defaultValue: false
+                },
+                {
+                    key: "useRandomY",
+                    label: "Random Y",
+                    kind: FieldKind.Checkbox,
+                    defaultValue: false
+                },
+                {
+                    key: "x",
+                    label: "Start X",
+                    kind: FieldKind.Number,
+                    min: -999999,
+                    defaultValue: 128
+                },
+                {
+                    key: "y",
+                    label: "Start Y",
+                    kind: FieldKind.Number,
+                    min: -999999,
+                    defaultValue: 360
+                },
+                {
+                    key: "endX",
+                    label: "End X",
+                    kind: FieldKind.Number,
+                    min: -999999,
+                    defaultValue: 1152
+                },
+                {
+                    key: "endY",
+                    label: "End Y",
+                    kind: FieldKind.Number,
+                    min: -999999,
+                    defaultValue: 360
+                },
+                {
+                    key: "speed",
+                    label: "Speed (px/s)",
+                    kind: FieldKind.Number,
+                    step: 25,
+                    defaultValue: 300
+                },
+                {
+                    key: "duration",
+                    label: "Duration",
+                    kind: FieldKind.Number,
+                    step: 250,
+                    defaultValue: 4000
+                },
+                {
+                    key: "outro",
+                    label: "Outro",
+                    kind: FieldKind.Number,
+                    step: 100,
+                    defaultValue: 300
+                },
+                {
+                    key: "sprite",
+                    label: "Sprite",
+                    kind: FieldKind.DropdownString,
+                    options: ["gear", "sawblade"],
+                    defaultValue: "sawblade"
+                },
         ]);
     }
     
@@ -123,9 +133,6 @@ class Sawblade extends LevelActor
     {
         sawSprite.updateHitbox();
         sawSprite.setPosition(cx - sawSprite.width * 0.5, cy - sawSprite.height * 0.5);
-        
-        sawHitbox.updateHitbox();
-        sawHitbox.setPosition(cx - sawHitbox.width * 0.5, cy - sawHitbox.height * 0.5);
     }
     
     function moveAt(now:Float):Void
@@ -144,7 +151,6 @@ class Sawblade extends LevelActor
     override function onWaiting()
     {
         sawSprite.visible = false;
-        sawHitbox.visible = false;
     }
     
     override function onWarning()
@@ -153,7 +159,6 @@ class Sawblade extends LevelActor
         cy = startY;
         sawSprite.visible = true;
         sawSprite.alpha = 0.5;
-        sawHitbox.visible = true;
         syncSprites();
     }
     
@@ -161,19 +166,16 @@ class Sawblade extends LevelActor
     {
         sawSprite.visible = true;
         sawSprite.alpha = 1;
-        sawHitbox.visible = true;
     }
     
     override function onOutro()
     {
         sawSprite.visible = true;
-        sawHitbox.visible = true;
     }
     
     override function onDead()
     {
         sawSprite.visible = false;
-        sawHitbox.visible = false;
     }
     
     override function onWaitingUpdate() {}
@@ -197,6 +199,6 @@ class Sawblade extends LevelActor
         if (phase != Active || target == null || !sawSprite.visible)
             return false;
             
-        return Collision.ellipseSprite(sawHitbox.x + sawHitbox.width * 0.5, sawHitbox.y + sawHitbox.height * 0.5, sawHitbox.width * 0.5, sawHitbox.height * 0.5, sawHitbox.angle, target);
+        return Collision.circleSprite(cx, cy, HITBOX_SIZE * 0.5, target);
     }
 }

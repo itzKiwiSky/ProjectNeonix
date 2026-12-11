@@ -71,6 +71,7 @@ class ActorManager
         initialized = true;
         
         ActorAutoRegisterMacro.run("objects.level");
+        ActorAutoRegisterMacro.run("objects.composition");
         registerMapEvent("send_event", [
             {
                 key: "name",
@@ -191,14 +192,14 @@ class ActorManager
         
     public static function posX(e:TimelineEvent):Float
     {
-        if (randomizePositions && paramOf(e, "useRandomX") == true)
+        if (randomizePositions && (paramOf(e, "useRandomX") == true || paramOf(e, "randomX") == true))
             return FlxG.random.float(RANDOM_MARGIN, FlxG.width - RANDOM_MARGIN);
         return paramOf(e, "x") ?? FlxG.width * 0.5;
     }
     
     public static function posY(e:TimelineEvent):Float
     {
-        if (randomizePositions && paramOf(e, "useRandomY") == true)
+        if (randomizePositions && (paramOf(e, "useRandomY") == true || paramOf(e, "randomY") == true))
             return FlxG.random.float(RANDOM_MARGIN, FlxG.height - RANDOM_MARGIN);
         return paramOf(e, "y") ?? FlxG.height * 0.5;
     }

@@ -61,7 +61,6 @@ typedef EditorEditContext =
     var focusEvent:TimelineEvent;
     var container:Array<TimelineEvent>;
     var visibleEvents:Array<TimelineEvent>;
-    var timeOffsets:Map<TimelineEvent, Float>;
     var containerTimeOffset:Float;
     var laneOverrides:Array<Null<Int>>;
     var selectedEvent:Null<TimelineEvent>;
@@ -567,7 +566,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     
     function startPlaytest()
     {
-        var playtestData:LevelData = Json.parse(Json.stringify(levelData));
+        var playtestData:LevelData = levelData;
         playtestSession = {
             levelData: levelData,
             currentLevelDir: currentLevelDir,
@@ -624,7 +623,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         var laneOverrides:Array<Null<Int>> = editContexts.length == 0 ? (levelData.editorMeta == null ? null : levelData.editorMeta.eventLanes) : session.activeLaneOverrides;
         editorTimeline.setEvents(activeTimelineEvents, laneOverrides);
         editorTimeline.setEventTimeOffsets(activeEventTimeOffsets);
-        editorTimeline.cursorMusicTime = cursorMusicTime;
+        editorTimeline.cursorMusicTime = timelineCursorTime();
         Conductor.songPosition = cursorMusicTime;
         selectEvents(session.selectedEvents ?? (session.selectedEvent == null ? [] : [session.selectedEvent]), session.selectedEvent);
         
@@ -669,7 +668,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         if (music != null && music.playing)
             cursorMusicTime = music.time;
             
-        editorTimeline.cursorMusicTime = cursorMusicTime;
+        editorTimeline.cursorMusicTime = timelineCursorTime();
         Conductor.songPosition = cursorMusicTime;
         editorGameCamera.targetOffset.set(runtime.cameraOffsetX, runtime.cameraOffsetY);
         hudCam.scroll.set(0, 0);
@@ -827,7 +826,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             if (eventDisplayTime(event) > lastEventTime)
                 lastEventTime = eventDisplayTime(event);
                 
-        setSongTime(lastEventTime);
+        setSongTime(lastEventTime + activeContainerTimeOffset);
     }
     
     inline function snapTime(t:Float):Float
@@ -837,7 +836,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     {
         final type:String = "pulse_square";
         var e:TimelineEvent = {
-            time: snapTime(cursorMusicTime) - activeContainerTimeOffset,
+            time: snapTime(timelineCursorTime()),
             object: type,
             lead: 750,
             params: ActorManager.defaultParams(type)
@@ -854,12 +853,14 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         var laneByEvent:Null<Map<TimelineEvent, Null<Int>>> = isEditingGroup() ? currentLaneMap() : null;
         for (e in events)
         {
-            activeEventContainer.push(e);
+            if (activeEventContainer.indexOf(e) < 0)
+                activeEventContainer.push(e);
             if (laneByEvent != null)
                 laneByEvent.set(e, null);
             else
             {
-                activeTimelineEvents.push(e);
+                if (activeTimelineEvents != activeEventContainer && activeTimelineEvents.indexOf(e) < 0)
+                    activeTimelineEvents.push(e);
                 activeEventTimeOffsets.set(e, activeContainerTimeOffset);
                 editorTimeline.addEvent(e, false);
             }
@@ -882,8 +883,6 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             return;
             
         var copies:Array<TimelineEvent> = [for (e in lastCopiedEvents) cloneEvent(e)];
-        for (copy in copies)
-            copy.time -= activeContainerTimeOffset;
         pushEvents(copies);
     }
     
@@ -894,7 +893,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             
         for (e in selectedEvents)
         {
-            e.time = cursorMusicTime - eventTimeOffset(e);
+            e.time = timelineCursorTime() - eventTimeOffset(e);
             rebuildActor(e);
         }
         editorTimeline.relayout();
@@ -911,12 +910,12 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             if (e.time < earliestTime)
                 earliestTime = e.time;
                 
-        var offset = snapTime(cursorMusicTime) - earliestTime;
+        var offset = snapTime(timelineCursorTime()) - earliestTime;
         var copies:Array<TimelineEvent> = [];
         for (source in lastCopiedEvents)
         {
             var copy = cloneEvent(source);
-            copy.time += offset - activeContainerTimeOffset;
+            copy.time += offset;
             copies.push(copy);
         }
         pushEvents(copies);
@@ -1054,7 +1053,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             return;
             
         persistActiveGroupLanes();
-        var absoluteTime:Float = eventDisplayTime(focusEvent);
+        var absoluteTime:Float = absoluteEventTime(focusEvent);
         var container:Array<TimelineEvent> = focusEvent.object == "actor_group" ? groupChildren(focusEvent) : owner;
         if (container == null)
             return;
@@ -1063,7 +1062,6 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             focusEvent: focusEvent,
             container: activeEventContainer,
             visibleEvents: activeTimelineEvents.copy(),
-            timeOffsets: activeEventTimeOffsets,
             containerTimeOffset: activeContainerTimeOffset,
             laneOverrides: editorTimeline.getLaneOverrides(),
             selectedEvent: selectedEvent,
@@ -1075,7 +1073,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         editContexts.push(context);
         
         activeEventContainer = container;
-        activeContainerTimeOffset = focusEvent.object == "actor_group" ? absoluteTime : eventTimeOffset(focusEvent);
+        activeContainerTimeOffset = focusEvent.object == "actor_group" ? absoluteTime : absoluteTime - focusEvent.time;
         refreshActiveEditTimeline();
         editorTimeline.setEvents(activeTimelineEvents, focusEvent.object == "actor_group" ? groupLaneOverrides(focusEvent) : null);
         editorTimeline.setEventTimeOffsets(activeEventTimeOffsets);
@@ -1086,7 +1084,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         cursorMusicTime = music == null ? Math.max(0, absoluteTime) : FlxMath.bound(absoluteTime, 0, music.length);
         if (music != null)
             music.time = cursorMusicTime;
-        editorTimeline.cursorMusicTime = cursorMusicTime;
+        editorTimeline.cursorMusicTime = timelineCursorTime();
         Conductor.songPosition = cursorMusicTime;
         refreshPreviewRuntime();
     }
@@ -1099,8 +1097,6 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         persistActiveGroupLanes();
         var context:EditorEditContext = editContexts.pop();
         activeEventContainer = context.container;
-        activeTimelineEvents = context.visibleEvents;
-        activeEventTimeOffsets = context.timeOffsets;
         activeContainerTimeOffset = context.containerTimeOffset;
         cursorMusicTime = context.cursorMusicTime;
         Conductor.songPosition = cursorMusicTime;
@@ -1161,7 +1157,8 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
             return;
             
         activeEventContainer = container;
-        activeContainerTimeOffset = focusEvent.object == "actor_group" ? eventDisplayTime(focusEvent) : eventTimeOffset(focusEvent);
+        var absoluteTime:Float = absoluteEventTime(focusEvent);
+        activeContainerTimeOffset = focusEvent.object == "actor_group" ? absoluteTime : absoluteTime - focusEvent.time;
         
         var visibleEvents:Array<TimelineEvent> = focusEvent.object == "actor_group" ? container.copy() : [focusEvent];
         for (event in relatedEvents(focusEvent))
@@ -1171,7 +1168,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         activeTimelineEvents = visibleEvents;
         activeEventTimeOffsets = [];
         for (event in visibleEvents)
-            activeEventTimeOffsets.set(event, findEventTimeOffset(event, levelData.events));
+            activeEventTimeOffsets.set(event, (findEventTimeOffset(event, levelData.events) ?? 0) - activeContainerTimeOffset);
     }
     
     function isEditingGroup():Bool
@@ -1226,7 +1223,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
                 Reflect.setField(params, key, Reflect.field(event.params, key));
         }
         return {
-            time: eventDisplayTime(event),
+            time: absoluteEventTime(event),
             object: event.object,
             id: event.id,
             persistent: event.persistent,
@@ -1349,6 +1346,12 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         
     inline function eventDisplayTime(event:TimelineEvent):Float
         return event.time + eventTimeOffset(event);
+
+    inline function absoluteEventTime(event:TimelineEvent):Float
+        return event.time + (findEventTimeOffset(event, levelData.events) ?? 0);
+
+    inline function timelineCursorTime():Float
+        return cursorMusicTime - activeContainerTimeOffset;
         
     function removeEventFromContainer(event:TimelineEvent)
     {

@@ -130,8 +130,6 @@ class PlayState extends MusicSyncedState
         }
         #end
         
-        reloadLevelData();
-        
         background.updateHitbox();
         
         FlxG.worldBounds.set(-128, 0, FlxG.width + 256, FlxG.height + 32);
@@ -198,6 +196,8 @@ class PlayState extends MusicSyncedState
                     });
             });
         }
+        
+        reloadLevelData();
         
         super.create();
     }
