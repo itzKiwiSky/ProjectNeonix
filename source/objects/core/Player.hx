@@ -87,8 +87,10 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
         add(playerFadeSprite);
     }
     
-    public function updatePlayer(elapsed:Float)
+    override function update(elapsed:Float)
     {
+        super.update(elapsed);
+        
         hitbox.velocity.x = 0;
         
         if (isKilled)

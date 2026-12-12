@@ -1,5 +1,10 @@
 package objects.menu;
 
+import flixel.tweens.FlxTween;
+import flixel.tweens.FlxEase;
+import flixel.tweens.FlxTween.TweenOptions;
+import flixel.util.FlxColor;
+import flixel.util.FlxSpriteUtil;
 import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.FlxSprite;
 import flixel.group.FlxSpriteGroup.FlxTypedSpriteGroup;
@@ -53,5 +58,24 @@ class SelectionItem extends FlxTypedSpriteGroup<FlxSprite>
         add(bg);
         add(border);
         add(icon);
+    }
+    
+    public function flash(complete:Void->Void)
+    {
+        final tint:FlxColor = FlxColor.WHITE;
+        var color:FlxColor = tint.rgb;
+        final strength:Float = tint.alphaFloat;
+        
+        final options:TweenOptions = {
+            onComplete: (_) -> complete(),
+        };
+        
+        FlxTween.num(0, 1, 0.4, options, (n:Float) ->
+        {
+            color.alphaFloat = strength * (1 - FlxEase.circIn(n));
+            FlxSpriteUtil.setTint(bg, color);
+            FlxSpriteUtil.setTint(border, color);
+            FlxSpriteUtil.setTint(icon, color);
+        });
     }
 }

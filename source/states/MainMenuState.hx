@@ -1,5 +1,6 @@
 package states;
 
+import flixel.input.gamepad.FlxGamepad;
 import flixel.math.FlxMath;
 import core.Global;
 import states.substates.LevelSelectSubState;
@@ -107,7 +108,7 @@ class MainMenuState extends FlxState
                     {
                         if (FlxG.sound.music != null)
                             FlxG.sound.music.pause();
-                        FlxG.switchState(() -> new EditorState());
+                        FlxG.switchState(() -> new CustomizationState());
                     });
                 },
                 isLocked: false
@@ -267,35 +268,35 @@ class MainMenuState extends FlxState
         
         if (canPressButtons)
         {
-            if (FlxG.keys.anyJustPressed([D, RIGHT]))
-            {
-                scrollTarget = Math.min(elements.members.length - 1, scrollTarget + 1);
-                camObj.x += 5;
-            }
-            else if (FlxG.keys.anyJustPressed([A, LEFT]))
-            {
-                scrollTarget = Math.max(0, scrollTarget - 1);
-                camObj.x -= 5;
-            }
-            else if (FlxG.keys.justPressed.ENTER)
+            /*if (FlxG.keys.anyJustPressed([D, RIGHT]))
+                {
+                    scrollTarget = Math.min(elements.members.length - 1, scrollTarget + 1);
+                    camObj.x += 5;
+                }
+                else if (FlxG.keys.anyJustPressed([A, LEFT]))
+                {
+                    scrollTarget = Math.max(0, scrollTarget - 1);
+                    camObj.x -= 5;
+            }*/
+            
+            var activeGamepad:FlxGamepad = FlxG.gamepads.lastActive;
+            var gamepadAxis:Float = 0;
+            if (activeGamepad != null)
+                gamepadAxis = -activeGamepad.getXAxis(LEFT_ANALOG_STICK);
+                
+            var movingRight:Int = FlxG.keys.anyJustPressed([D, RIGHT]) ? 1 : 0;
+            var movingLeft:Int = FlxG.keys.anyJustPressed([A, LEFT]) ? 1 : 0;
+            var delta:Int = movingRight - movingLeft;
+            
+            scrollTarget = Std.int(FlxMath.bound(scrollTarget + delta, 0, elements.members.length - 1));
+            
+            if (FlxG.keys.justPressed.ENTER)
                 if (!items[Math.floor(scrollTarget)].isLocked)
                 {
-                    final tint:FlxColor = FlxColor.WHITE;
-                    var color:FlxColor = tint.rgb;
-                    final strength:Float = tint.alphaFloat;
-                    
-                    final options:TweenOptions = {
-                        onComplete: (t:FlxTween) ->
-                        {
-                            canPressButtons = false;
-                            items[Math.floor(scrollTarget)].onClick();
-                        },
-                    };
-                    
-                    FlxTween.num(0, 1, 0.4, options, (n:Float) ->
+                    elements.members[Std.int(scrollTarget)].flash(() ->
                     {
-                        color.alphaFloat = strength * (1 - FlxEase.circIn(n));
-                        FlxSpriteUtil.setTint(elements.members[Math.floor(scrollTarget)], color);
+                        canPressButtons = false;
+                        items[Math.floor(scrollTarget)].onClick();
                     });
                 }
         }
@@ -303,8 +304,6 @@ class MainMenuState extends FlxState
         textTitle.text = items[Math.floor(scrollTarget)].title;
         textTitle.screenCenter(X);
     }
-    
-    function flashItem() {}
     
     override function closeSubState()
     {

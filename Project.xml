@@ -56,6 +56,7 @@
 
 	<haxelib name="flixel" />
 	<haxelib name="flixel-addons" />
+	<haxelib name="flixel-ux" />
 	<!--<haxelib name="flixel-waveform" /> -->
 	<haxelib name="haxe-addons" />
 
