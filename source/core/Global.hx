@@ -5,12 +5,21 @@ import flixel.FlxG;
 
 class Global
 {
-    public static function tryCreateMusicInstance(path:String)
+    /**
+     * (Helper function) Create the global `FlxG.sound.music` instance
+     * @param path the audio path
+     */
+    public static inline function tryCreateMusicInstance(path:String)
     {
         if (FlxG.sound.music == null)
             FlxG.sound.music = FlxG.sound.load(path);
     }
     
+    /**
+     * Plays a song on menu based on the path, 
+     * @param path the audio path
+     * @param bpm the song BPM
+     */
     public static inline function playMenuAudio(path:String, bpm:Float)
     {
         tryCreateMusicInstance(path);
@@ -25,6 +34,9 @@ class Global
         Conductor.changeBPM(bpm);
     }
     
+    /**
+     * Plays the default song on menu, helper function around `playMenuAudio`
+     */
     public static function playDefaultMenuSong()
     {
         final path:String = "assets/embed/music/miami_sky.ogg";
