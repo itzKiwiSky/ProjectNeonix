@@ -18,32 +18,36 @@ typedef TTFAtlasResult =
     cellH:Int
 }
 
+/**
+ * Simple class to generate `FlxBitmapFonts` 
+ * Used on `Terminal` class
+ */
 class TTFAtlas
 {
-    // o TextField reserva 2px de margem em volta do texto
+    // TextField 2px spacing
     static inline var GUTTER:Int = 2;
     
     public static function build(fontPath:String, size:Int, letters:String):TTFAtlasResult
     {
-        var ttf:Font = Assets.getFont(fontPath);
+        final ttf:Font = Assets.getFont(fontPath);
         
         var tf:TextField = new TextField();
         tf.embedFonts = true;
         tf.defaultTextFormat = new TextFormat(ttf.fontName, size, 0xFFFFFF);
         tf.text = "M";
         
-        // fonte monoespaçada: o "M" mede a célula inteira
-        var m:TextLineMetrics = tf.getLineMetrics(0);
-        var cellW:Int = Math.ceil(m.width);
-        var cellH:Int = Math.ceil(m.ascent + m.descent);
+        // monospaced font
+        final m:TextLineMetrics = tf.getLineMetrics(0);
+        final cellW:Int = Math.ceil(m.width);
+        final cellH:Int = Math.ceil(m.ascent + m.descent);
         
-        var atlas:BitmapData = new BitmapData(cellW * 16, cellH * 16, true, 0x00000000);
-        var matrix:Matrix = new Matrix();
+        final atlas:BitmapData = new BitmapData(cellW * 16, cellH * 16, true, 0x00000000);
+        final matrix:Matrix = new Matrix();
         
         for (i in 0...letters.length)
         {
             if (i == 0)
-                continue; // posição 0 é só a chave falsa (\u0001)
+                continue; // pos 0 is a fake glyph(\u0001)
                 
             tf.text = letters.charAt(i);
             matrix.identity();
@@ -51,8 +55,8 @@ class TTFAtlas
             atlas.draw(tf, matrix);
         }
         
-        var graphic:FlxGraphic = FlxGraphic.fromBitmapData(atlas, false, 'ttf:$fontPath:$size');
-        var font:flixel.text.FlxBitmapFont = FlxBitmapFont.fromMonospace(graphic, letters, FlxPoint.get(cellW, cellH));
+        final graphic:FlxGraphic = FlxGraphic.fromBitmapData(atlas, false, 'ttf:$fontPath:$size');
+        final font:FlxBitmapFont = FlxBitmapFont.fromMonospace(graphic, letters, FlxPoint.get(cellW, cellH));
         
         return {font: font, cellW: cellW, cellH: cellH};
     }
