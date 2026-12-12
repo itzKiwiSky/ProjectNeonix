@@ -104,12 +104,8 @@ class MainMenuState extends FlxState
                 iconID: "player_customization",
                 onClick: () ->
                 {
-                    FlxG.camera.fade(FlxColor.BLACK, 1, false, () ->
-                    {
-                        if (FlxG.sound.music != null)
-                            FlxG.sound.music.pause();
-                        FlxG.switchState(() -> new CustomizationState());
-                    });
+                    FlxG.camera.fade(FlxColor.BLACK, 1, false, () -> FlxG.switchState(() -> new CustomizationState()));
+                    
                 },
                 isLocked: false
             },
