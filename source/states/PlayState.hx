@@ -247,7 +247,7 @@ class PlayState extends MusicSyncedState
         {
             if (playtestMusicAsset != null)
             {
-                music = FlxG.sound.create(playtestMusicAsset);
+                music = FlxG.sound.load(playtestMusicAsset);
                 music.volume = 0.2;
                 configureSongRange(level.meta.songStarting ?? 0, level.meta.songEnding ?? -1);
                 var startAt:Float = FlxMath.bound(playtestStartTime, songStartTime, songEndTime);
@@ -263,7 +263,7 @@ class PlayState extends MusicSyncedState
         var sound:Sound = Paths.loadSong(ref, levelDir);
         if (sound != null)
         {
-            music = FlxG.sound.create(sound);
+            music = FlxG.sound.load(sound);
             music.volume = UserPreferences.musicVolume;
             configureSongRange(level.meta.songStarting ?? 0, level.meta.songEnding ?? -1);
             Conductor.songPosition = songStartTime;

@@ -9,7 +9,7 @@ class Global
     {
         if (FlxG.sound.music == null)
         {
-            FlxG.sound.music = FlxG.sound.create(path);
+            FlxG.sound.music = FlxG.sound.load(path);
             FlxG.sound.music.persist = true;
             FlxG.sound.music.looped = true;
             FlxG.sound.music.volume = UserPreferences.musicVolume;

@@ -178,7 +178,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         // os efeitos precisam existir antes de qualquer load: é o que registra bg_color, camera_offset...
         runtime = new LevelRuntime(background, platformSprite, editorGameCamera);
         add(runtime.active);
-
+        
         echoCollisionOverlay = new EchoCollisionOverlay();
         echoCollisionOverlay.cameras = [editorGameCamera];
         echoCollisionOverlay.visible = false;
@@ -495,7 +495,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     {
         destroyMusic();
         musicAsset = sound;
-        music = FlxG.sound.create(sound);
+        music = FlxG.sound.load(sound);
     }
     
     function destroyMusic()
@@ -621,7 +621,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         loadedMusicPath = session.loadedMusicPath;
         cursorMusicTime = session.cursorMusicTime;
         musicAsset = session.musicAsset;
-        music = musicAsset == null ? null : FlxG.sound.create(musicAsset);
+        music = musicAsset == null ? null : FlxG.sound.load(musicAsset);
         
         editContexts = session.editContexts;
         activeTimelineEvents = session.activeTimelineEvents;
@@ -755,7 +755,10 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
                 createEventAtCursor();
             if (FlxG.keys.justPressed.G)
                 groupSelectedEvents();
-            if (FlxG.keys.justPressed.ENTER && !enterHandledByTextInput && selectedEvent != null && selectedEvent.object == "actor_group")
+            if (FlxG.keys.justPressed.ENTER
+                && !enterHandledByTextInput
+                && selectedEvent != null
+                && selectedEvent.object == "actor_group")
                 enterObjectEdit(selectedEvent);
             if (FlxG.keys.justPressed.ESCAPE && editContexts.length > 0)
                 exitObjectEdit();
@@ -818,7 +821,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         timeText.text = 'CurrentTime:${Math.round(cursorMusicTime)} | step: $curStep | playing: ${music != null && music.playing} | Copied events: ${lastCopiedEvents.length}${editStatus}';
         
         super.update(elapsed);
-
+        
         if (echoCollisionCheckbox.checked)
         {
             var shapes:Array<echo.Shape> = [];
@@ -919,14 +922,14 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     {
         if (selectedEvents.length == 0)
             return;
-
+            
         var cursorTime:Float = timelineCursorTime();
         if (selectedEvents.length > 1 && !alignAll)
         {
             var earliestTime:Float = eventDisplayTime(selectedEvents[0]);
             for (e in selectedEvents)
                 earliestTime = Math.min(earliestTime, eventDisplayTime(e));
-
+                
             var delta:Float = cursorTime - earliestTime;
             for (e in selectedEvents)
             {
@@ -1392,10 +1395,10 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         
     inline function eventDisplayTime(event:TimelineEvent):Float
         return event.time + eventTimeOffset(event);
-
+        
     inline function absoluteEventTime(event:TimelineEvent):Float
         return event.time + (findEventTimeOffset(event, levelData.events) ?? 0);
-
+        
     inline function timelineCursorTime():Float
         return cursorMusicTime - activeContainerTimeOffset;
         
@@ -1826,7 +1829,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         boxCurrentSelectedEvent.add(w);
         eventWidgets.push(w);
     }
-
+    
     function bindInputEnter(w:FlxSprite)
     {
         if (Std.isOfType(w, GameUIInputText))

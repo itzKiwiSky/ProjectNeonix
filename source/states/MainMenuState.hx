@@ -104,7 +104,7 @@ class MainMenuState extends FlxState
                 iconID: "player_customization",
                 onClick: () ->
                 {
-                    FlxG.camera.fade(FlxColor.BLACK, 1, true, () ->
+                    FlxG.camera.fade(FlxColor.BLACK, 1, false, () ->
                     {
                         if (FlxG.sound.music != null)
                             FlxG.sound.music.pause();
@@ -268,17 +268,6 @@ class MainMenuState extends FlxState
         
         if (canPressButtons)
         {
-            /*if (FlxG.keys.anyJustPressed([D, RIGHT]))
-                {
-                    scrollTarget = Math.min(elements.members.length - 1, scrollTarget + 1);
-                    camObj.x += 5;
-                }
-                else if (FlxG.keys.anyJustPressed([A, LEFT]))
-                {
-                    scrollTarget = Math.max(0, scrollTarget - 1);
-                    camObj.x -= 5;
-            }*/
-            
             var activeGamepad:FlxGamepad = FlxG.gamepads.lastActive;
             var gamepadAxis:Float = 0;
             if (activeGamepad != null)
