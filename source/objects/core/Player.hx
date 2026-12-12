@@ -85,11 +85,20 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
         playerFadeSprite.updateHitbox();
         playerFadeSprite.alpha = 0;
         add(playerFadeSprite);
+        
+        updateSkin();
     }
     
-    override function update(elapsed:Float)
+    public function updateSkin()
     {
-        super.update(elapsed);
+        playerSprite.loadGraphic('assets/images/skins/char_${UserPreferences.icon}.png');
+        playerSprite.setGraphicSize(hitbox.width, hitbox.height);
+        playerSprite.updateHitbox();
+    }
+    
+    public function updatePlayer(elapsed:Float)
+    {
+        // super.update(elapsed);
         
         hitbox.velocity.x = 0;
         

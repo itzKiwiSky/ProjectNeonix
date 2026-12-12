@@ -19,10 +19,16 @@ class SaveUtils
 
         for (field in Reflect.fields(defaults))
         {
-            if (Reflect.field(data, field) == null)
+            var savedValue = Reflect.field(data, field);
+
+            if (savedValue == null)
             {
                 Reflect.setField(data, field, Reflect.field(defaults, field));
                 changed = true;
+            }
+            else
+            {
+                Reflect.setField(defaults, field, savedValue);
             }
         }
 

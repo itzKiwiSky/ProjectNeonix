@@ -371,7 +371,7 @@ class PlayState extends MusicSyncedState
         }
         #end
         
-        // player.updatePlayer(elapsed);
+        player.updatePlayer(elapsed);
         
         resetLevel();
     }
