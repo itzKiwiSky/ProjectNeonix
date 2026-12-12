@@ -166,7 +166,7 @@ class LevelSelectSubstate extends MusicSyncedSubstate
         
         if (music == null)
         {
-            music = FlxG.sound.create('assets/embed/music/${songList[currentlySelectedSong]}.ogg');
+            music = FlxG.sound.load('assets/embed/music/${songList[currentlySelectedSong]}.ogg');
             music.looped = false;
             loadedSongIndex = currentlySelectedSong;
         }
